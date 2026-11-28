@@ -927,13 +927,18 @@ repos:
       layers, REQ families, sparse-strip parity numbers, rules) with a fresh 14-line file -
       restored and merged (44e3bf0): estate inventory + 0.8.7 application crates + ADR-0005/0006
       + parity roadmap/comparison links. LESSON: always diff against HEAD before writing
-      repo-root primer files - they exist already and carry estate content. TX-2b + AK-3 RESCOPE
-      (2026-11-28, CI green 87a777e): (TX-2b) the shells now deliver IME to the tree - kestrel
-      routes winit Ime events (Preedit tuple: empty string = cleared; Commit inserts) through
-      panel ime_preedit/ime_commit/ime_cancel; the tree-level state machine was already
-      oracle-covered. (AK-3 RESCOPED to AK-5) the AccessKit bridge builds TreeUpdates but
-      NOTHING delivers them - there is no platform adapter in the tree, so a screen-reader smoke
-      is impossible until delivery exists; new AK-5 increment: atspi delivery adapter
+      repo-root primer files - they exist already and carry estate content. SIBLING LESSON (same
+      day): a fix script with the wrong OUTPUT path clobbered image-fx/src/lib.rs with the
+      a11y_server content (image-fx lost its ops until restored from the committed revision);
+      recovery = git show <committed-rev>:<path> > path, and script hygiene: read path and write
+      path in one line, never reuse a variable across targets. Final state: TX-2b IME delivery +
+      AK-5 atspi delivery adapter + restored image-fx, all green (CI 1b786eb, 536+ tests). TX-2b
+      + AK-3 RESCOPE (2026-11-28, CI green 87a777e): (TX-2b) the shells now deliver IME to the
+      tree - kestrel routes winit Ime events (Preedit tuple: empty string = cleared; Commit
+      inserts) through panel ime_preedit/ime_commit/ime_cancel; the tree-level state machine was
+      already oracle-covered. (AK-3 RESCOPED to AK-5) the AccessKit bridge builds TreeUpdates
+      but NOTHING delivers them - there is no platform adapter in the tree, so a screen-reader
+      smoke is impossible until delivery exists; new AK-5 increment: atspi delivery adapter
       (accesskit_unix 0.24.1 available; verify version pairing against accesskit 0.25.2 core;
       dbus event loop + action handler + tree push; 3+ sessions), then the smoke runs. A53 still
       keyguarded; S7 unplugged. V1 WAVE-KIT SHIPPED (2026-11-28, CI green 6c66af8, 523 tests):
