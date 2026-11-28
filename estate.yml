@@ -910,10 +910,22 @@ repos:
       the gallery's HC golden constant was a value no render ever produced). Real bidi oracles:
       Hebrew cluster coverage + determinism, mixed-script runs, Arabic joining, run direction.
       NEXT: TX-2 IME composition, AK-3 screen-reader smoke, and the shaped-label default flip
-      decision (requires either vendored fonts or a fontless fallback contract). V1 WAVE-KIT
-      SHIPPED (2026-11-28, CI green 6c66af8, 523 tests): new crate wave-kit (app-support
-      numerics layer, publish=false) - the first arc of the science/visualization stack proposed
-      in the ImageMagick/OpenFOAM/ngspice discussion (estate triage: compute cores stay out -
+      decision (requires either vendored fonts or a fontless fallback contract). TX-2 + EC-2
+      SHIPPED (2026-11-28, CI green ce047cf, 536 tests): (TX-2) IME composition state machine -
+      WidgetTree ime_preedit/ime_commit/ime_cancel; the preedit renders appended inline in the
+      focused text field (and the fix exposed that the stock renderer painted NO field text at
+      all - typed content was invisible, the same class as the button-label bug); commit inserts
+      at the caret and clears, cancel discards, non-text-field focus ignores IME events;
+      AccessKit value stays the committed text. Oracles: commit-at-caret,
+      preedit-reaches-pixels, cancel-discards. SPEC REQ-K17. (EC-2) llms.txt shipped at the repo
+      root - the ManimGX-pattern agent primer (layer inventory,
+      SPEC/ARCHITECTURE/comparison/roadmap/ADR links, CI doctrine). OPS: the fresco working line
+      is the phase-4a-strip-parity branch (pushed to main via HEAD:refs/heads/main as always) -
+      a stale local main ref exists but is not used. REMAINING: AK-3 screen-reader smoke (needs
+      a desktop session), publish-deferred decision, GPU trigger-gated. V1 WAVE-KIT SHIPPED
+      (2026-11-28, CI green 6c66af8, 523 tests): new crate wave-kit (app-support numerics layer,
+      publish=false) - the first arc of the science/visualization stack proposed in the
+      ImageMagick/OpenFOAM/ngspice discussion (estate triage: compute cores stay out -
       faer/hickory etc already exist and ngspice/CalculiX/OpenFOAM solvers are the moat; the
       estate builds the deterministic front ends). wave-kit: ngspice ASCII raw parsing into a
       sweep (independent variable plus named traces, exact values), CSV parsing, exact trace
