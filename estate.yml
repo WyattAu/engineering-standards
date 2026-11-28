@@ -922,7 +922,12 @@ repos:
       SPEC/ARCHITECTURE/comparison/roadmap/ADR links, CI doctrine). OPS: the fresco working line
       is the phase-4a-strip-parity branch (pushed to main via HEAD:refs/heads/main as always) -
       a stale local main ref exists but is not used. REMAINING: AK-3 screen-reader smoke (needs
-      a desktop session), publish-deferred decision, GPU trigger-gated. V1 WAVE-KIT SHIPPED
+      a desktop session), publish-deferred decision, GPU trigger-gated. CORRECTION (llms.txt):
+      the TX-2 commit had REPLACED an existing richer llms.txt (the estate inventory with
+      layers, REQ families, sparse-strip parity numbers, rules) with a fresh 14-line file -
+      restored and merged (44e3bf0): estate inventory + 0.8.7 application crates + ADR-0005/0006
+      + parity roadmap/comparison links. LESSON: always diff against HEAD before writing
+      repo-root primer files - they exist already and carry estate content. V1 WAVE-KIT SHIPPED
       (2026-11-28, CI green 6c66af8, 523 tests): new crate wave-kit (app-support numerics layer,
       publish=false) - the first arc of the science/visualization stack proposed in the
       ImageMagick/OpenFOAM/ngspice discussion (estate triage: compute cores stay out -
