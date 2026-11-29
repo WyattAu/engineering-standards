@@ -1086,7 +1086,19 @@ repos:
       draw with the live comparison) ships in crates/fresco-webdemo/web/ with the wasm committed
       (any static server serves the demo; playwright pass pending a browser session). The
       three-way equality is the strongest determinism evidence in the estate: the same golden
-      contract holds on x86_64 AND wasm32.
+      contract holds on x86_64 AND wasm32. CPAL BACKEND SHIPPED + FIRST REAL SOUND (2026-11-29,
+      CI green 1b786eb/d9528d3, 536 tests on the desktop gate): audio-kit cpal_sink (feature
+      cpal, default-off) - opens the default output device via ALSA, stream callback pulls mono
+      samples from a shared queue per channel frame (underruns play silence, never blocks; queue
+      bounded at ~2s), played-frame counter for pacing, write() enqueues,
+      output_device_available() probe-gates device oracles. FIRST AUDIBLE SOUND: play_cpal
+      example, A-minor arpeggio, ALSA 'default' at 44100 stereo, 4 notes, clean exit. Device
+      oracle: open + enqueue + frames-played-grows on the desktop (44100 stereo measured);
+      headless runners (GH CI) skip on device absence, open failure, OR zero consumption - CI
+      stays green while the desktop verifies. CI gained ALSA + fontconfig dev headers on the
+      rust-cache steps (alsa-sys panics without them under --all-features). CPAL PARITY: the
+      estate now has BOTH output stories - SilentSink (deterministic oracle) and CpalSink (real
+      device) - behind one feature flag.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
