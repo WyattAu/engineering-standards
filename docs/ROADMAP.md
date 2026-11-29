@@ -230,11 +230,11 @@ primitives are prohibited in new code (format-parity forks exempt).
 
 | ID | Status | Evidence |
 |----|--------|----------|
-| E-1 (ADR + standard) | done | ADR-0024; enc-kit SPEC.md carries the normative byte-order/bounds/extension sections |
-| E-2 (kit seeds) | in progress | enc-kit: `enc-fixed` (checked fixed-width primitives, both endiannesses, no_std, hostile-buffer posture) + `enc-sbe` (SBE frame vocabulary on enc-fixed); oracle + proptest + iai per kit contract |
-| E-3 (wire-kit migration) | pending | wire-kit `sbe` primitive layer moves onto enc-fixed, public API unchanged |
-| E-4 (omni-sbe migration) | pending | omni-sbe portable ladder adopts enc-sbe's header/group decode; SIMD kernels stay (performance surfaces, not encoders) |
-| E-5 (composition) | pending | enc crates exact-pinned in estate-integration once published |
+| E-1 (ADR + standard) | done | ADR-0024 (amended after measuring: wire-kit is mandate-locked zero-dep, omni-sbe has no frame decode yet); enc-kit SPEC.md carries the normative byte-order/bounds/extension sections |
+| E-2 (kit seeds) | done | enc-kit published 0.1.0: `enc-fixed` (checked fixed-width primitives, both endiannesses, no_std, all-or-nothing writes) + `enc-sbe` (SBE header/group/varData on enc-fixed); oracle caught an all-or-nothing violation in its own reference form; 15 tests green |
+| E-3 (wire-kit migration) | owner decision | wire-kit's manifest mandates zero estate deps (edge-format leaf); consolidation requires relaxing that mandate in a new ADR |
+| E-4 (omni-sbe) | forward absorb | omni-sbe's future header decode (pillar VI/K6) builds on enc-sbe; its ladder kernel is a performance surface, exempt per ADR-0024 |
+| E-5 (composition) | done | estate-integration `tests/enc_kit.rs` (3 tests, both orders, hostile-buffer refusals); pins =0.1.0 |
 
 ## Part 5: A2 absorption ledger (continuously updated)
 
