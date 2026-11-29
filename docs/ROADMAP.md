@@ -220,6 +220,13 @@ job); the build-matrix half is what landed.
 
 ## Part 4: the encoding standard (E-items)
 
+Complementary to the estate.data v1 mandate (AGENTS.md): estate.data
+governs persisted runtime STATE (JSON envelope, atomic writes, kind-
+validated loads); enc-kit governs WIRE frames (SBE vocabulary, hostile-
+buffer decode). A state file is never a wire frame and vice versa; a
+tool persisting state uses clawdius-core::datafmt (or scripts/datafmt.py),
+and a tool speaking on the wire uses enc-kit.
+
 Wire-format code duplicated per crate (survey: 5 SBE-family
 implementations, drift between wire-kit and omni-sbe on endianness and
 no_std) is now governed by one canonical kit. ADR-0024 records the
