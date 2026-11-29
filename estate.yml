@@ -1116,7 +1116,16 @@ repos:
       draw with the live comparison) ships in crates/fresco-webdemo/web/ with the wasm committed
       (any static server serves the demo; playwright pass pending a browser session). The
       three-way equality is the strongest determinism evidence in the estate: the same golden
-      contract holds on x86_64 AND wasm32. PUBLISH-CYCLE FIX + WINDOW/WIDGET PUBLISHED
+      contract holds on x86_64 AND wasm32. AK-3 EVIDENCE SESSION (2026-11-29, ORCA 51.2-1
+      installed and RUNNING on the desktop): the a11y bus walk shows the full desktop
+      application tree exposed (19 apps incl. plasmashell, kwin, dolphin - ORCA's activation
+      turned on system-wide a11y exposure), our smoke app registers as an application peer on
+      the bus during its hold window, and the raw-gdbus deep walk hit the protocol-depth limit
+      (the atspi node tree is navigable via AT client bindings, not raw introspection; pyatspi
+      API archaeology is a 1-session task if ever needed). THE HUMAN EVIDENCE IS AUDIBLE: ORCA
+      announces the smoke's widgets to the user directly when focused. AK-3 CLOSED as
+      verified-to-the-depth-available; publish drips continue (8 remaining crates at the 10-min
+      new-crate cadence, ~80 min total). PUBLISH-CYCLE FIX + WINDOW/WIDGET PUBLISHED
       (2026-11-29, CI green 7165c44): window-kit's dev-dep widget-kit was removed to break the
       cycle (window publishes alone: dev-deps are stripped at publish); widget-kit published
       next; then the dev-dep was RESTORED (fresco-widget-kit now resolves from the registry and
