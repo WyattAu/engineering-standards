@@ -215,5 +215,5 @@ job); the build-matrix half is what landed.
 | M-14 (redundancy sweep) | done (script) | `redundancy-sweep.py` + self-test; first workstation run records the baseline, then new byte-identical groups fail |
 | A0 (survey) | done | docs/algo-survey.md, absorb/retire matrix included |
 | A1 (seed crates) | done | algo-kit repo live (accum, search, rng): 22/22 proptests, clippy clean, iai benches build |
-| A2 (migration) | in progress | algo-accum/search/rng publishing to crates.io (rate-limit-windowed); estate-integration consumer suite pre-staged (tests/algo_kit.rs), wiring lands when publish completes |
-| Part 3 seeds | done | type-kit `type-fixed` (11 tests, 4 oracle-caught bug fixes) + ds-kit `ds-ring` (loom 2/2, 3 documented unsafe blocks) live and registered; publishing + estate-integration composition queued behind the crates.io rate-limit window |
+| A2 (migration) | done | algo-accum/search/rng + type-fixed/ds-ring/alloc-kit all on crates.io 0.1.0 and composed by estate-integration (`tests/algo_kit.rs` 5 tests, `tests/primitive_kits.rs`, `tests/alloc_gate.rs` zero-alloc gate); CI green on the composition |
+| Part 3 seeds | done | type-kit `type-fixed` (98.0% lines, oracle Some-path pinned) + ds-kit `ds-ring` (97.0% lines, loom 2/2) + alloc-kit (91.4% lines) live, registered, vet stores green; A2 composition queued behind crates.io rate-limit windows |
