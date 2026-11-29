@@ -1,0 +1,87 @@
+# Shared release pipeline (ROADMAP M-10): release-gate -> SBOM -> publish.
+# Consumed per repo:
+#   jobs:
+#     release:
+#       uses: WyattAu/engineering-standards/.github/workflows/release-kit.yml@main
+#       with:
+#         crate: money
+#       secrets: inherit
+# Only 1 of 306 repos ever releases today (ferro); OMNI-CORE 11b/11c/11h are
+# canon-only until repos wire this. Gate first: releases never bypass it.
+
+name: release-kit
+
+on:
+  workflow_call:
+    inputs:
+      crate:
+        description: "Crate name (release-gate --name)"
+        required: true
+        type: string
+      strict-pins:
+        description: "Fail on wildcard/unpinned internal deps (release-gate --strict-pins)"
+        required: false
+        default: true
+        type: boolean
+      publish:
+        description: "Actually publish (tag-triggered callers set true; dry-run otherwise)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write # crates.io trusted publishing / artifact attestation
+  attestations: write
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+      - name: checkout engineering-standards (public; canonical gate script)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: WyattAu/engineering-standards
+          ref: main
+          path: .standards
+          persist-credentials: false
+      - name: release gate (pins, hygiene, publish readiness)
+        run: python3 .standards/scripts/release-gate.py --repo . --name "${{ inputs.crate }}" ${{ inputs.strict-pins && '--strict-pins' || '' }} ${{ inputs.publish && '--publish' || '' }}
+
+  sbom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+      - name: install cargo-cyclonedx
+        run: cargo install --locked cargo-cyclonedx
+      - name: CycloneDX SBOM (OMNI-CORE 11h)
+        run: cargo cyclonedx --output-format json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: "*.cdx.json"
+
+  publish:
+    needs: [gate, sbom]
+    if: ${{ inputs.publish }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: crates-io
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+      - name: publish (trusted publishing; OMNI-CORE 11)
+        run: cargo publish $PKG_FLAG --locked
+        env:
+          PKG_FLAG: ${{ inputs.crate != '' && format('-p {0}', inputs.crate) || '' }}

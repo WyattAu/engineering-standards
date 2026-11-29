@@ -51,6 +51,16 @@ on:
         required: false
         default: false
         type: boolean
+      iai:
+        description: "Gate on iai-callgrind counter regressions (deterministic; ADR-0022)"
+        required: false
+        default: false
+        type: boolean
+      machete:
+        description: "Gate on unused dependencies via cargo-machete (opt-in until tier-A rollout)"
+        required: false
+        default: false
+        type: boolean
       embedded:
         description: "Add thumbv7em-none-eabihf check (no_std / embedded tier)"
         required: false
@@ -583,7 +593,7 @@ jobs:
         run: cargo check --locked --target thumbv7em-none-eabihf --no-default-features $PKG_FLAG
 
   bench:
-    if: ${{ inputs.bench-regression }}
+    if: ${{ inputs.bench-regression || inputs.iai }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -593,5 +603,51 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
-      - name: benches (regression visibility)
+      - name: install iai-callgrind-runner
+        if: ${{ inputs.iai }}
+        run: cargo install --locked iai-callgrind-runner
+      - name: iai benches (counter regressions gate; ADR-0022)
+        if: ${{ inputs.iai }}
+        run: IAI_CALLGRIND_RUNNER="$HOME/.cargo/bin/iai-callgrind-runner" cargo bench $PKG_FLAG
+      - name: criterion benches (wall-clock visibility, never a gate; ADR-0022)
+        if: ${{ inputs.bench-regression }}
         run: cargo bench $PKG_FLAG -- --save-baseline ci || true
+
+  machete:
+    # Unused-dependency gate (ROADMAP M-8). Opt-in per repo until the
+    # rollout completes; flip to default-on for tier A in ADOPTION.md.
+    if: ${{ inputs.machete }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+      - name: install cargo-machete
+        run: cargo install --locked cargo-machete
+      - name: unused dependencies (gate)
+        run: cargo machete
+
+  features-matrix:
+    # Experimental allowed-fail leg (OMNI-CORE invariant 7 shape, ROADMAP
+    # M-9): every feature builds standalone and minimal versions resolve.
+    # Never blocks: findings here are filed, not masked by retries.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # nightly
+        with:
+          toolchain: nightly
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - name: install cargo-hack
+        run: cargo install --locked cargo-hack
+      - name: each feature builds standalone
+        run: cargo hack check --each-feature --no-dev-deps $PKG_FLAG
+      - name: minimal versions resolve
+        run: cargo +nightly hack check --no-dev-deps -Zminimal-versions $PKG_FLAG

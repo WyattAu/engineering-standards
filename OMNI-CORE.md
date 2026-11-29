@@ -19,7 +19,7 @@ Changes to either canon require an ADR, like any other change here.
 | # | Invariant | Why |
 |---|---|---|
 | 1 | **Scripts are canonical; CI is a mirror.** `scripts/*` do the work; CI runs exactly those scripts. No CI-only steps. | "pipeline is the contract"; local green ⇒ CI green |
-| 2 | **Thin `Makefile` wrapper** over scripts with the same verbs everywhere (`build test lint fmt fmt-check coverage contract ci`). | muscle memory across languages |
+| 2 | **Thin `Makefile` wrapper** over scripts with the same verbs everywhere (`build test bench lint fmt fmt-check coverage contract ci`). | muscle memory across languages |
 | 3 | **Monorepo-first**: `packages/*` / `crates/*` / cabal project / go.work; always with a demo **internal-dependency pair**. | repo = unit of consistency, package = unit of reuse |
 | 4 | **Nix flake devShell** = system-dependency source of truth; the language-native lockfile owns language deps. direnv `.envrc`. | one toolchain pin shared by host/CI/containers |
 | 5 | **Two devcontainer flavors**: image-based default + `.devcontainer/nix/` (nix+direnv → flake shell). Both built in CI. | user choice; neither rots |

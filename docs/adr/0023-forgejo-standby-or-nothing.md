@@ -1,0 +1,32 @@
+# 0023: Forgejo CI is a tier-A standby or nothing
+
+- **Status**: Proposed
+- **Date**: 2026-11-29
+- **Deciders**: Wyatt Au (pending)
+- **Relates to**: OMNI-CORE.md invariant 12 (Forgejo adapter), ROADMAP.md M-4, SimpleInfrastructureStack AGENTS.md (runner notes)
+
+## Context
+
+GitHub hosts real CI for 237 of 251 local repos; 18 carry
+`.forgejo/workflows` mirrors. The estate's act_runner instances fail at the
+actions layer during container setup (workflows fall back to plain git, no
+`actions/checkout`), so Forgejo CI is a crippled simulacrum: green dots that
+check out nothing. The fleet has one documented GitHub rate-limit takedown,
+which argues for a standby; half-working mirrors argue for honesty.
+
+## Options considered
+
+1. **Fix the container layer, keep tier-A standby** (recommended): repair
+   act_runner container setup; keep `.forgejo/workflows` only on tier-A
+   repos; scripts stay canonical (invariant 12), so the mirror remains a
+   thin adapter.
+2. **Fix nothing, demote to mirror-presence**: delete the 18 workflow
+   files, keep Forgejo as a push mirror only. Zero CI capability during a
+   GitHub outage, but no false signal either.
+3. **Fix nothing, keep everything** (rejected): green-dot theater; a
+   standby that cannot run is worse than none.
+
+## Recommendation
+
+Option 1, sequenced after the fix lands on one runner; until then option 2
+applies to the 18 files. Decision deadline: 2027-02-27 (roadmap review).
