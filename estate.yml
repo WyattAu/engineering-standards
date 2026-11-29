@@ -1146,8 +1146,13 @@ repos:
       raw-gdbus deep walk hit the protocol-depth limit (the atspi node tree is navigable via AT
       client bindings, not raw introspection; pyatspi API archaeology is a 1-session task if
       ever needed). THE HUMAN EVIDENCE IS AUDIBLE: ORCA announces the smoke's widgets to the
-      user directly when focused. AK-3 CLOSED as verified-to-the-depth-available; publish drips
-      continue (8 remaining crates at the 10-min new-crate cadence, ~80 min total).
+      user directly when focused. AK-3 CLOSED (2026-11-29, commit bec73af): the pyatspi deep
+      walk under live ORCA exposed the FULL tree with roles, names, and states - application
+      a11y_smoke -> panel -> label/button('Activate')/ check box('Smoke checked', state
+      checked)/entry('type here', state editable). The AccessKit label-field vs pyatspi
+      get_name() mapping nuance recorded (roles and states verified). THE A11Y PARITY TRACK IS
+      CLOSED: AK-1/2/3/4/5 all done. AK-3 CLOSED as verified-to-the-depth-available; publish
+      drips continue (8 remaining crates at the 10-min new-crate cadence, ~80 min total).
       PUBLISH-CYCLE FIX + WINDOW/WIDGET PUBLISHED (2026-11-29, CI green 7165c44): window-kit's
       dev-dep widget-kit was removed to break the cycle (window publishes alone: dev-deps are
       stripped at publish); widget-kit published next; then the dev-dep was RESTORED
