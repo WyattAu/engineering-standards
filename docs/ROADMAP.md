@@ -213,4 +213,4 @@ job); the build-matrix half is what landed.
 | M-10 (release-kit) | done (draft wiring) | `.github/workflows/release-kit.yml`: gate (release-gate.py via .standards) -> SBOM (cargo-cyclonedx) -> publish (trusted publishing) |
 | M-11..M-14 | pending | P2 per plan |
 | A0 (survey) | done | docs/algo-survey.md, absorb/retire matrix included |
-| A1 (seed crates) | in progress | algo-accum green (fmt/clippy/tests/bench-build); algo-search + algo-rng building this session |
+| A1 (seed crates) | done | algo-kit repo live (accum, search, rng): 22/22 proptests, clippy clean, iai benches build; A2 migration sweep is next |

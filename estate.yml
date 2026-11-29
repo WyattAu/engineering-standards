@@ -52,6 +52,15 @@ owner: WyattAu
 crates_io_user_id: 404181
 
 repos:
+  algo-kit:
+    area: infra
+    status: support
+    notes: "Canonical algorithms kit (roadmap Part 2 A1): algo-accum, algo-search, algo-rng. Tier-A lints, forever-oracles, proptest differential suites, iai-gated benches (ADR-0022). L0/L1 leaf position by design: the estate survey measured crates copying algorithms to avoid upward deps. Added 2026-11-29."
+    crates:
+      - algo-accum
+      - algo-search
+      - algo-rng
+
   game-spec:
     area: research
     status: support
