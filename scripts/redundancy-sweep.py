@@ -26,7 +26,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-EXCLUDED_DIRS = {".git", "target", "node_modules", "vendor", "dist", ".turbo", "__pycache__"}
+EXCLUDED_DIRS = {".git", "target", "node_modules", "vendor", "dist", ".turbo", "__pycache__", ".venv", "venv"}
 EXCLUDED_NAMES = {"Cargo.lock", "package-lock.json", "pnpm-lock.yaml", "uv.lock", "flake.lock"}
 MAX_BYTES = 5 * 1024 * 1024  # skip absurd files; duplicates there are not code
 
