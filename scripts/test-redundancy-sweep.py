@@ -43,6 +43,19 @@ def main() -> int:
         assert all("target" not in p and "Cargo.lock" not in p for p in paths), paths
         lock_group = [h for h, ps in groups.items() if any("Cargo.lock" in p for p in ps)]
         assert lock_group == [], "lockfiles must be excluded"
+
+        # estate.data v1: the baseline round-trips through the envelope,
+        # and a legacy bare-payload baseline still loads (zero-touch
+        # migration until the next --update-baseline re-wraps it).
+        baseline = Path(td) / "baseline.json"
+        _mod.record_baseline(baseline, groups)
+        assert _mod.load_baseline(baseline) == set(groups), "envelope roundtrip"
+        on_disk = json.loads(baseline.read_text())
+        assert on_disk["fmt"] == "estate.data", "baseline carries the envelope"
+        assert on_disk["kind"] == _mod.BASELINE_KIND, "baseline kind namespaced"
+        legacy = {"deadbeef": ["alpha/src/dup.rs", "beta/src/dup.rs"]}
+        baseline.write_text(json.dumps(legacy), encoding="utf-8")
+        assert _mod.load_baseline(baseline) == {"deadbeef"}, "legacy bare baseline loads"
     print("redundancy-sweep self-test: clean")
     return 0
 

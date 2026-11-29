@@ -21,8 +21,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import json
 import sys
+
+import datafmt
 from collections import defaultdict
 from pathlib import Path
 
@@ -60,10 +61,24 @@ def iter_repo_files(root: Path) -> dict[str, list[str]]:
     return {h: ps for h, ps in by_hash.items() if len(ps) > 1}
 
 
+BASELINE_KIND = "engineering-standards.redundancy-baseline"
+
+
 def load_baseline(path: Path) -> set[str]:
     if not path.exists():
         return set()
-    return set(json.loads(path.read_text(encoding="utf-8")))
+    # estate.data v1 (AGENTS.md mandate): envelope-wrapped, kind-validated;
+    # a legacy bare-payload baseline loads as-is and re-wraps on the next
+    # --update-baseline. Corrupt files start empty but LOUD.
+    data = datafmt.load(str(path), BASELINE_KIND, default={})
+    if not isinstance(data, dict):
+        print(f"LOUD: {path}: baseline payload is not an object; ignoring", file=sys.stderr)
+        return set()
+    return set(data)
+
+
+def record_baseline(path: Path, groups: dict[str, list[str]]) -> None:
+    datafmt.save(str(path), BASELINE_KIND, dict(sorted(groups.items())))
 
 
 def main() -> int:
@@ -84,9 +99,7 @@ def main() -> int:
     baseline = load_baseline(baseline_path)
 
     if args.update_baseline:
-        baseline_path.write_text(
-            json.dumps(dict(sorted(groups.items())), indent=1), encoding="utf-8"
-        )
+        record_baseline(baseline_path, groups)
         print(f"baseline recorded: {len(groups)} duplicate groups -> {baseline_path}")
         return 0
 
