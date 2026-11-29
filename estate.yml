@@ -52,6 +52,14 @@ owner: WyattAu
 crates_io_user_id: 404181
 
 repos:
+  enc-kit:
+    area: infra
+    status: support
+    notes: "The estate data-encoding standard (roadmap Part 4, ADR-0024): enc-fixed (checked fixed-width primitives, both byte orders, no_std) + enc-sbe (FIX SBE frame vocabulary). Absorb matrix: wire-kit + omni-sbe primitives migrate here. Added 2026-11-29."
+    crates:
+      - enc-fixed
+      - enc-sbe
+
   alloc-kit:
     area: infra
     status: support
