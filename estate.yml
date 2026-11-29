@@ -1147,6 +1147,26 @@ repos:
 
     _seen:
       last_push: "2026-11-13"
+    crates:
+      - fresco-path-kit
+      - fresco-anim-kit
+      - fresco-layout-kit
+      - fresco-scene-kit
+      - fresco-paint-kit
+      - fresco-text-kit
+      - fresco-window-kit
+      - fresco-widget-kit
+      - fresco-audio-kit
+      - fresco-charts
+      - fresco-fx
+      - fresco-video-kit
+      - fresco-wave-kit
+      - fresco-image-fx
+      - fresco-mesh-kit
+      - fresco-phys-kit
+      - fresco-ecs-kit
+      - fresco-three-kit
+      - fresco-fluid-kit
   mcp-sentinel:
     area: auth
     status: support
