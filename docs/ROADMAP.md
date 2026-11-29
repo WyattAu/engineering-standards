@@ -203,14 +203,17 @@ job); the build-matrix half is what landed.
 | ID | Status | Evidence |
 |----|--------|----------|
 | M-1 (canon + CI leg) | done | OMNI-CORE invariant 2 has `bench`; ADR-0022; rust-kit `iai` input gates iai-callgrind counters |
-| M-2 (bench runner) | pending | infra change on the workstation runner, not started |
+| M-2 (bench runner) | CI side done | rust-kit `bench-runner` input routes the bench job to any labeled runner; workstation self-hosted runner install is the remaining manual step |
 | M-3 (audit page) | done | `scripts/notify-audit.py` + test; `.github/workflows/estate-audit.yml` (Mon 06:00 UTC cron) |
 | M-4 (Forgejo ADR) | done (proposed) | ADR-0023, decision deadline 2027-02-27 |
-| M-5/M-6 (budgets) | pending | reserved by ADR-0022; alloc-kit is the vehicle |
+| M-5/M-6 (budgets) | done (kit + gate) | alloc-kit 0.1.0 (Tracking allocator, Budget guards, file format); rust-kit `budgets` input runs check-budgets.py; live budget numbers arrive as consumers adopt |
 | M-7 (layer linter) | already existed | check-layers.py + rust-kit `layer` job |
 | M-8 (machete) | done | rust-kit `machete` job (opt-in input, tier-A flip in ADOPTION.md) |
 | M-9 (feature matrix) | done (residual) | rust-kit `features-matrix` allowed-fail leg (each-feature + minimal-versions) |
 | M-10 (release-kit) | done (draft wiring) | `.github/workflows/release-kit.yml`: gate (release-gate.py via .standards) -> SBOM (cargo-cyclonedx) -> publish (trusted publishing) |
-| M-11..M-14 | pending | P2 per plan |
+| M-11..M-13 | pending | P2 per plan |
+| M-14 (redundancy sweep) | done (script) | `redundancy-sweep.py` + self-test; first workstation run records the baseline, then new byte-identical groups fail |
 | A0 (survey) | done | docs/algo-survey.md, absorb/retire matrix included |
-| A1 (seed crates) | done | algo-kit repo live (accum, search, rng): 22/22 proptests, clippy clean, iai benches build; A2 migration sweep is next |
+| A1 (seed crates) | done | algo-kit repo live (accum, search, rng): 22/22 proptests, clippy clean, iai benches build |
+| A2 (migration) | in progress | algo-accum/search/rng publishing to crates.io (rate-limit-windowed); estate-integration consumer suite pre-staged (tests/algo_kit.rs), wiring lands when publish completes |
+| Part 3 seeds | in progress | type-kit `type-fixed` + ds-kit `ds-ring` building this session; scaffolds, CI pins, and AGENTS contracts pre-created |

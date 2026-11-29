@@ -52,6 +52,13 @@ owner: WyattAu
 crates_io_user_id: 404181
 
 repos:
+  alloc-kit:
+    area: infra
+    status: support
+    notes: "Allocation budgeting (roadmap M-5/M-6, ADR-0022): Tracking global allocator, Budget guards, *.budget files. check-budgets.py gate mirrors the parser in rust-kit (budgets input). Added 2026-11-29."
+    crates:
+      - alloc-kit
+
   algo-kit:
     area: infra
     status: support
