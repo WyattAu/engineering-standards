@@ -217,3 +217,38 @@ job); the build-matrix half is what landed.
 | A1 (seed crates) | done | algo-kit repo live (accum, search, rng): 22/22 proptests, clippy clean, iai benches build |
 | A2 (migration) | done | algo-accum/search/rng + type-fixed/ds-ring/alloc-kit all on crates.io 0.1.0 and composed by estate-integration (`tests/algo_kit.rs` 5 tests, `tests/primitive_kits.rs`, `tests/alloc_gate.rs` zero-alloc gate); CI green on the composition |
 | Part 3 seeds | done | type-kit `type-fixed` (98.0% lines, oracle Some-path pinned) + ds-kit `ds-ring` (97.0% lines, loom 2/2) + alloc-kit (91.4% lines) live, registered, vet stores green; A2 composition queued behind crates.io rate-limit windows |
+
+## Part 4: the encoding standard (E-items)
+
+Wire-format code duplicated per crate (survey: 5 SBE-family
+implementations, drift between wire-kit and omni-sbe on endianness and
+no_std) is now governed by one canonical kit. ADR-0024 records the
+decision: FIX SBE is the estate wire base (two implementations already
+speak it; the standard beats a third in-house format), `enc-kit` is the
+L0 leaf that owns the byte layer, and hand-rolled `*_at`/`*_bytes`
+primitives are prohibited in new code (format-parity forks exempt).
+
+| ID | Status | Evidence |
+|----|--------|----------|
+| E-1 (ADR + standard) | done | ADR-0024; enc-kit SPEC.md carries the normative byte-order/bounds/extension sections |
+| E-2 (kit seeds) | in progress | enc-kit: `enc-fixed` (checked fixed-width primitives, both endiannesses, no_std, hostile-buffer posture) + `enc-sbe` (SBE frame vocabulary on enc-fixed); oracle + proptest + iai per kit contract |
+| E-3 (wire-kit migration) | pending | wire-kit `sbe` primitive layer moves onto enc-fixed, public API unchanged |
+| E-4 (omni-sbe migration) | pending | omni-sbe portable ladder adopts enc-sbe's header/group decode; SIMD kernels stay (performance surfaces, not encoders) |
+| E-5 (composition) | pending | enc crates exact-pinned in estate-integration once published |
+
+## Part 5: A2 absorption ledger (continuously updated)
+
+Absorptions executed against the A0 survey matrix; each row is a repo
+migration with tests green and CI verified.
+
+| Survey candidate | Absorbed into | Status | Evidence |
+|------------------|---------------|--------|----------|
+| omni-tick partition_point rewrite | algo-search 0.2.0 | done | os-core 5d5b5c9: `partition_point_ts` delegates; `range()` differential-tested vs linear scan |
+| vane SpscRing (padded Vyukov) | ds-ring 0.2.0 | done | ds-ring f480e62 (canonical, stricter loom), vane 1d877bd8 (re-export shim); loom found + fixed the CAP-1 sequence-collision lost update |
+| clock-kit LatencyRing | ds-ring | blocked (measured) | SampleRing's `Option<u64>` slots double the footprint of LatencyRing's `[u64; CAP]` on a constrained-stack crate; needs a footprint-neutral slot representation (ds-ring backlog) before migration |
+| fresco x2, plychart, accessctl, ferro, latent-oracle-data PRNGs | algo-rng | pending | per-repo migrations |
+| plychart naive GARCH/Pearson folds | algo-accum | pending | the survey's numerical-risk finding; migration changes last-ulp results, tests need tolerance updates |
+| trade-tester tick search | algo-search | pending | |
+| invoice-kit Decimal, clawdius cents x3 | type-fixed | pending | money keeps domain semantics over the L1 primitive |
+| wire-kit + omni-sbe primitives | enc-kit | E-3/E-4 | Part 4 |
+| 8-9 percentile copies | algo-stream (not yet created) | pending | the copy-because-of-layering fix needs its own kit crate |
