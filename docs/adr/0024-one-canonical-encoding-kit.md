@@ -64,3 +64,26 @@ duplication grows with each market-data surface.
 - New encoding surfaces (log formats, capture files, IPC frames) start
   from enc-sbe or a sibling enc crate, not from a copy of either
   existing implementation.
+
+## Amended same day, after measuring the consumers (2026-11-29)
+
+Decision 3's migration claims did not survive measurement:
+
+1. **wire-kit is mandate-locked.** Its manifest declares "L1 substrate:
+   zero estate-internal dependencies by mandate (edge-format leaf)" with
+   a no-runtime-dependencies section. Migrating its primitive layer onto
+   enc-fixed would break a recorded design constraint. E-3 therefore
+   changes from "migrate" to an owner decision: keep the edge-format
+   independence (mandate stands; wire-kit is exempt from decision 2's
+   prohibition) or relax the mandate in a new ADR. Not done silently.
+2. **omni-sbe has no frame decode to absorb yet.** Its v0.1.1 scope is
+   the price-ladder extraction kernel (validate-once, mask-multiply
+   lanes, AVX2 twin) plus format constants; the header/group decode does
+   not exist. Its ladder is a performance surface over the same
+   contract, so decision 3's performance-surface exemption applies
+   as-is. The absorb direction is forward: when omni-sbe grows its
+   header decode (pillar VI/K6), it builds on enc-sbe instead of
+   deriving a third copy.
+
+Original decision 3 text is kept above unmodified; this amendment
+records what measurement actually supports.
