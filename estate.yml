@@ -941,8 +941,15 @@ repos:
       smoke is impossible until delivery exists; new AK-5 increment: atspi delivery adapter
       (accesskit_unix 0.24.1 available; verify version pairing against accesskit 0.25.2 core;
       dbus event loop + action handler + tree push; 3+ sessions), then the smoke runs. A53 still
-      keyguarded; S7 unplugged. V1 WAVE-KIT SHIPPED (2026-11-28, CI green 6c66af8, 523 tests):
-      new crate wave-kit (app-support numerics layer, publish=false) - the first arc of the
+      keyguarded; S7 unplugged. A53 SWEEP SHIPPED (2026-11-29, user unlocked the device): the
+      fresco-game menu Play label renders (REQ-K16 second device), Play -> game works, and the
+      HUD INSET FIX is verified INTERACTIVELY - the tap at the new row position (below the
+      status bar) hit menu and returned to the fresco menu. KESTREL K4 LOOP VERIFIED ON THE A53:
+      panel -> Play fresco game -> game ran (fountain, targets, pool, dancer) -> HUD menu tap ->
+      returned to the PANEL with best refreshed - the full shell-product loop closes on
+      hardware. Both phones now carry current APKs (fresco-game with HUD fix + labels; kestrel
+      with K4 + IME wiring). V1 WAVE-KIT SHIPPED (2026-11-28, CI green 6c66af8, 523 tests): new
+      crate wave-kit (app-support numerics layer, publish=false) - the first arc of the
       science/visualization stack proposed in the ImageMagick/OpenFOAM/ngspice discussion
       (estate triage: compute cores stay out - faer/hickory etc already exist and
       ngspice/CalculiX/OpenFOAM solvers are the moat; the estate builds the deterministic front
