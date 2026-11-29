@@ -84,7 +84,9 @@ def main() -> int:
     baseline = load_baseline(baseline_path)
 
     if args.update_baseline:
-        baseline_path.write_text(json.dumps(sorted(groups), indent=1), encoding="utf-8")
+        baseline_path.write_text(
+            json.dumps(dict(sorted(groups.items())), indent=1), encoding="utf-8"
+        )
         print(f"baseline recorded: {len(groups)} duplicate groups -> {baseline_path}")
         return 0
 
