@@ -59,6 +59,20 @@ repos:
     crates:
       - alloc-kit
 
+  ds-kit:
+    area: infra
+    status: support
+    notes: "Data structures, memory-budgeted (roadmap Part 3.2): ds-ring (SampleRing const-N, SpscRing acquire/release, loom models 2/2). Absorbs the survey's 4x ring duplication. Added 2026-11-29."
+    crates:
+      - ds-ring
+
+  type-kit:
+    area: infra
+    status: support
+    notes: "Primitive types with proofs (roadmap Part 3.1): type-fixed (i128 fixed-point, explicit Round policy, penny property vs digit-math oracle). Added 2026-11-29."
+    crates:
+      - type-fixed
+
   algo-kit:
     area: infra
     status: support

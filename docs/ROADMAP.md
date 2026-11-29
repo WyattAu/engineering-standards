@@ -216,4 +216,4 @@ job); the build-matrix half is what landed.
 | A0 (survey) | done | docs/algo-survey.md, absorb/retire matrix included |
 | A1 (seed crates) | done | algo-kit repo live (accum, search, rng): 22/22 proptests, clippy clean, iai benches build |
 | A2 (migration) | in progress | algo-accum/search/rng publishing to crates.io (rate-limit-windowed); estate-integration consumer suite pre-staged (tests/algo_kit.rs), wiring lands when publish completes |
-| Part 3 seeds | in progress | type-kit `type-fixed` + ds-kit `ds-ring` building this session; scaffolds, CI pins, and AGENTS contracts pre-created |
+| Part 3 seeds | done | type-kit `type-fixed` (11 tests, 4 oracle-caught bug fixes) + ds-kit `ds-ring` (loom 2/2, 3 documented unsafe blocks) live and registered; publishing + estate-integration composition queued behind the crates.io rate-limit window |
