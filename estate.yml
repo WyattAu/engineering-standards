@@ -969,32 +969,42 @@ repos:
       rotation variation, box fixture shape. SPEC REQ-H1..H4 + REQ-M1..M5, README rows, AGENTS
       notes. ESTATE ARC STATUS: the science/visualization stack now spans wave-kit, image-fx,
       mesh-kit + charts + video-kit - the deterministic front ends for ngspice, image, and mesh
-      workflows; remaining: TX-2 IME, AK-3 screen-reader smoke, publish-deferred decision. AK-4
-      + TX-3 SHIPPED (2026-11-29, CI green 4ccaa30, 537 tests): (AK-4) the text-field a11y
-      value/ placeholder contract is formalized in a bridge oracle (content = TextInput value;
-      empty = placeholder as label). (TX-3) the corpus gains the RTL text leg: a Hebrew title
-      plus a mixed-script label varying per frame, pinned per-frame under the default per-char
-      corpus (logical order - the default render's documented limitation) and
-      structural-distinct under the shaped-corpus feature (shaped bytes are font-stack
-      dependent, not pinnable cross-machine). PARITY TRACK STATUS: TX-1..TX-3 done (TX-4 font
-      fallback chain partially covered by the mixed-script oracle; full fontique enumeration
-      pending), AK-1/2/4/5 done (AK-3 smoke waits for ORCA), EC-2/EC-3 done (EC-1 deferred until
-      maturity). The only unshipped parity items need user actions or toolchain decisions. EC-3
-      EXAMPLES GALLERY SHIPPED (2026-11-28, CI green 435f41f): one runnable, artifact-producing
-      example per layer - paint-kit gradient scene, widget-kit widget panel, fresco-charts chart
-      sheet, audio-kit synth clip (WAV), video-kit animated sweep (BMP sequence), wave-kit
-      ngspice view - all writing viewable BMPs/WAVs into examples-out/<crate>/ (gitignored) and
-      compile-checked by CI. Parity roadmap EC-3 closed; the remaining ecosystem item is EC-1
-      publish (deferred until maturity). OPS: the restarts this week wipe BOTH
-      /home/wyatt/.cache session target dirs AND /tmp/opencode - the only stable cache is
-      repo-local target/ (gitignored); use it for final gates. M9.2 SHIPPED at 0.8.7
-      (2026-11-22, CI green 0244b97): fresco-game consumes audio-kit - the first real synth
-      consumer: sfx.rs generates the effect set deterministically at construction (pop 880Hz
-      sine burst, grab 220Hz triangle tick, splash 180Hz sine thud; ADSR envelopes), played on
-      demand into the SilentSink; target pops + grabs feed the sink; HUD shows the sfx frame
-      count (balls/score/combo/ sfx). Oracles: clips deterministic byte-identical, pop clip
-      short, one pop writes exactly one clip into the sink; 492 workspace tests. M9.3 NEXT: real
-      output backend (CPAL desktop + AAudio android behind a default-off feature - needs
+      workflows; remaining: TX-2 IME, AK-3 screen-reader smoke, publish-deferred decision. TX-4
+      + WEB-1 SHIPPED (2026-11-29, CI green 20087e3): (TX-4) the font fallback chain is verified
+      - Fontique's system collection shapes Latin, Hebrew, Arabic, AND CJK (konichiwa oracle:
+      non-empty + deterministic, probe-gated for fontless runners); full enumeration stays
+      Fontique's job. (WEB-1) the wasm compile sweep is DONE: EVERY workspace crate (engine core
+      L0-L3, widgets, charts, all six app-support crates, fresco-game) compiles clean for
+      wasm32-unknown-unknown with zero errors - the stack is web-target-ready at compile level;
+      the browser runtime harness (softbuffer web present + winit web event loop) is deferred,
+      unscheduled. Comparison doc web gap updated to compile-verified. PARITY STATUS after this:
+      TX-1..TX-4 done, AK-1/2/4/5 done, EC-2/EC-3 done - the roadmap's remaining items are all
+      user-action or trigger-gated (AK-3 ORCA evidence, publish maturity, GPU ADR-0006 triggers,
+      WEB runtime harness unscheduled). AK-4 + TX-3 SHIPPED (2026-11-29, CI green 4ccaa30, 537
+      tests): (AK-4) the text-field a11y value/ placeholder contract is formalized in a bridge
+      oracle (content = TextInput value; empty = placeholder as label). (TX-3) the corpus gains
+      the RTL text leg: a Hebrew title plus a mixed-script label varying per frame, pinned
+      per-frame under the default per-char corpus (logical order - the default render's
+      documented limitation) and structural-distinct under the shaped-corpus feature (shaped
+      bytes are font-stack dependent, not pinnable cross-machine). PARITY TRACK STATUS:
+      TX-1..TX-3 done (TX-4 font fallback chain partially covered by the mixed-script oracle;
+      full fontique enumeration pending), AK-1/2/4/5 done (AK-3 smoke waits for ORCA), EC-2/EC-3
+      done (EC-1 deferred until maturity). The only unshipped parity items need user actions or
+      toolchain decisions. EC-3 EXAMPLES GALLERY SHIPPED (2026-11-28, CI green 435f41f): one
+      runnable, artifact-producing example per layer - paint-kit gradient scene, widget-kit
+      widget panel, fresco-charts chart sheet, audio-kit synth clip (WAV), video-kit animated
+      sweep (BMP sequence), wave-kit ngspice view - all writing viewable BMPs/WAVs into
+      examples-out/<crate>/ (gitignored) and compile-checked by CI. Parity roadmap EC-3 closed;
+      the remaining ecosystem item is EC-1 publish (deferred until maturity). OPS: the restarts
+      this week wipe BOTH /home/wyatt/.cache session target dirs AND /tmp/opencode - the only
+      stable cache is repo-local target/ (gitignored); use it for final gates. M9.2 SHIPPED at
+      0.8.7 (2026-11-22, CI green 0244b97): fresco-game consumes audio-kit - the first real
+      synth consumer: sfx.rs generates the effect set deterministically at construction (pop
+      880Hz sine burst, grab 220Hz triangle tick, splash 180Hz sine thud; ADSR envelopes),
+      played on demand into the SilentSink; target pops + grabs feed the sink; HUD shows the sfx
+      frame count (balls/score/combo/ sfx). Oracles: clips deterministic byte-identical, pop
+      clip short, one pop writes exactly one clip into the sink; 492 workspace tests. M9.3 NEXT:
+      real output backend (CPAL desktop + AAudio android behind a default-off feature - needs
       libasound2-dev locally for the linux host build), audio polish (splash/pop rate limiting);
       kestrel-gui M9 + KESTREL-GUI BOOTSTRAP SHIPPED at 0.8.7 (2026-11-21, CI green 1be6997):
       the audio DECISION EXECUTED as build-deterministic-core - new crate audio-kit: oscillators
