@@ -94,7 +94,7 @@ needed; none is measured against alternatives; redundancy is invisible.
 | `algo-stream` | Streaming quantiles (P², GK, t-digest), HDR histograms, rolling windows | window logic re-implemented ad hoc across repos |
 | `algo-search` | Branchless binary search, small-N sorting networks, radix sort, top-K selection | std calls with no measured alternative |
 | `algo-rng` | SplitMix/PCG/xoshiro families; seeded determinism policy for benches and proptest replays | direct `siphasher` deps; no estate RNG policy |
-| `algo-struct` | Ring/shm buffers (review `shm-rings` vs `omni-ring` overlap), arenas/slabs, intrusive lists, SPSC/MPSC | `omni-ring`, `shm-rings`, `shared-state` overlap |
+| `algo-struct` | moved to ds-kit (Part 3): structures, not algorithms | `omni-ring`, `shm-rings`, `shared-state` overlap |
 | `algo-codec` | SBE and binary codecs | `omni-sbe` (debt: composed by no consumer suite) |
 | `algo-simd` | SIMD dot products, EMA, tokenization kernels; portable-simd behind nightly feature, intrinsics fallback | `simd-tokenizer` generalizes here |
 
@@ -145,3 +145,72 @@ Every algorithm carries a recorded incumbent:
   (published, composed by nobody).
 - Naming: any rename decision goes through docs/naming-convention.md, not this
   roadmap.
+
+---
+
+## Part 3: type-kit and ds-kit, the data type and structure kits (added 2026-11-29)
+
+Same contract as Part 2: L0/L1 leaf crates, tier-A lint posture, hot path
+with no panics/allocation/syscalls, oracle-forever differential testing,
+proof ladder, iai-gated benches, absorption through CONSUMERS registration.
+They exist because the survey (docs/algo-survey.md) measured the same
+duplication engine in structures and types that Part 2 measured in algorithms.
+
+### 3.1 `type-kit`: primitive types with proofs
+
+| Crate | Concern | Absorbs (survey evidence) |
+|-------|---------|--------------------------|
+| `type-fixed` | Fixed-point decimals, bounded ints, penny-safe arithmetic (rounding policy explicit) | invoice-kit/src/lib.rs:167 Decimal; clawdius cents x3 (byte-identical billing files); `money` stays the domain front, `type-fixed` the primitive |
+| `type-ordered` | Total-ordered floats (NaN-free ordering), comparable wrappers, checked-float wrappers | sort-heavy quant code re-implementing comparators |
+| `type-nonempty` | Non-empty slices/maps/strings, BoundedU<N> newtypes | bounds-checked re-validation scattered across crates |
+
+Proof ladder emphasis: total-order properties (trichotomy, transitivity) and
+penny-safety (multiplication/rounding invariants) are the first Lean targets;
+they are machine-checkable and load-bearing (A3 extends to these repos).
+
+### 3.2 `ds-kit`: data structures, memory-budgeted
+
+| Crate | Concern | Absorbs |
+|-------|---------|---------|
+| `ds-ring` | Fixed-capacity sample/latency rings, SPSC over shared memory | clock-kit LatencyRing, omni-tick segments, vane/crates/vane-kernel/src/spsc.rs:19, percentile-kit tracker (4x eviction-cursor machinery); shm-rings keeps only the cross-process layout |
+| `ds-heap` | d-ary heaps, indexed priority queues (decrease-key: order-book shape), double-ended queues | top-K selection re-implementations |
+| `ds-bitset` | Compressed bitsets, bit-packed arrays | ad-hoc u64 bit arrays |
+| `ds-map` | Open-addressing maps tuned for footprint (Swiss-table-class, minimal perfect hash for static keys) | hand-tuned linear-scan maps |
+| `ds-arena` | Arena/slab allocation, generational indices | omni-cap overlap (review before absorbing) |
+
+Memory-footprint contract is stricter here than in Part 2: every structure
+ships a dhat allocation budget (`*.budget` file, roadmap M-5) and a binary
+size budget (M-6); footprint regressions gate, not advise. loom models are
+mandatory for anything lock-free (`ds-ring` SPSC is the first).
+
+### 3.3 Sequencing
+
+Part 3 starts after A1 lands and A2 begins absorbing: same A-phases as Part 2
+(survey already done; seed ds-ring + type-fixed first, they have the strongest
+measured demand). The three kits share one CI posture and one bench runner;
+the redundancy sweep (M-14) scores all three together.
+
+---
+
+## Session status (2026-11-29)
+
+Corrections against this roadmap's first draft: M-7 was already implemented
+(`scripts/check-layers.py` + the `layer` job in rust-kit.yml enforce L(n) not
+depending on L(n+1)+; the draft's "nothing tests it" claim was wrong).
+M-9's API-gating half already existed (`check-features.py` + `feature-compat`
+job); the build-matrix half is what landed.
+
+| ID | Status | Evidence |
+|----|--------|----------|
+| M-1 (canon + CI leg) | done | OMNI-CORE invariant 2 has `bench`; ADR-0022; rust-kit `iai` input gates iai-callgrind counters |
+| M-2 (bench runner) | pending | infra change on the workstation runner, not started |
+| M-3 (audit page) | done | `scripts/notify-audit.py` + test; `.github/workflows/estate-audit.yml` (Mon 06:00 UTC cron) |
+| M-4 (Forgejo ADR) | done (proposed) | ADR-0023, decision deadline 2027-02-27 |
+| M-5/M-6 (budgets) | pending | reserved by ADR-0022; alloc-kit is the vehicle |
+| M-7 (layer linter) | already existed | check-layers.py + rust-kit `layer` job |
+| M-8 (machete) | done | rust-kit `machete` job (opt-in input, tier-A flip in ADOPTION.md) |
+| M-9 (feature matrix) | done (residual) | rust-kit `features-matrix` allowed-fail leg (each-feature + minimal-versions) |
+| M-10 (release-kit) | done (draft wiring) | `.github/workflows/release-kit.yml`: gate (release-gate.py via .standards) -> SBOM (cargo-cyclonedx) -> publish (trusted publishing) |
+| M-11..M-14 | pending | P2 per plan |
+| A0 (survey) | done | docs/algo-survey.md, absorb/retire matrix included |
+| A1 (seed crates) | in progress | algo-accum green (fmt/clippy/tests/bench-build); algo-search + algo-rng building this session |
