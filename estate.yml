@@ -1138,40 +1138,45 @@ repos:
       client bindings - pyatspi API archaeology is 1 session if ever needed) - THE HUMAN
       EVIDENCE IS AUDIBLE: ORCA announces the smoke's widgets when focused. GP-2 LESSON: a first
       scaffolding attempt was self-reverted - an ops-counter stub posing as a Vello backend is
-      fake progress; GP-2 gets properly resourced multi-session work with real scene rendering,
-      not a placeholder. AK-3 EVIDENCE SESSION (2026-11-29, ORCA 51.2-1 installed and RUNNING on
-      the desktop): the a11y bus walk shows the full desktop application tree exposed (19 apps
-      incl. plasmashell, kwin, dolphin - ORCA's activation turned on system-wide a11y exposure),
-      our smoke app registers as an application peer on the bus during its hold window, and the
-      raw-gdbus deep walk hit the protocol-depth limit (the atspi node tree is navigable via AT
-      client bindings, not raw introspection; pyatspi API archaeology is a 1-session task if
-      ever needed). THE HUMAN EVIDENCE IS AUDIBLE: ORCA announces the smoke's widgets to the
-      user directly when focused. AK-3 CLOSED (2026-11-29, commit bec73af): the pyatspi deep
-      walk under live ORCA exposed the FULL tree with roles, names, and states - application
-      a11y_smoke -> panel -> label/button('Activate')/ check box('Smoke checked', state
-      checked)/entry('type here', state editable). The AccessKit label-field vs pyatspi
-      get_name() mapping nuance recorded (roles and states verified). THE A11Y PARITY TRACK IS
-      CLOSED: AK-1/2/3/4/5 all done. AK-3 CLOSED as verified-to-the-depth-available; publish
-      drips continue (8 remaining crates at the 10-min new-crate cadence, ~80 min total).
-      PUBLISH-CYCLE FIX + WINDOW/WIDGET PUBLISHED (2026-11-29, CI green 7165c44): window-kit's
-      dev-dep widget-kit was removed to break the cycle (window publishes alone: dev-deps are
-      stripped at publish); widget-kit published next; then the dev-dep was RESTORED
-      (fresco-widget-kit now resolves from the registry and window-kit's fx_showcase example
-      needed it - the cycle-break became obsolete once both crates were live). Workspace charts
-      entry gained package = fresco-charts. PUBLISHED TOTAL: 11 crates at 0.8.7 (path, anim,
-      layout, scene, paint, text, window, widget, audio, charts, fx). CPAL BACKEND SHIPPED +
-      FIRST REAL SOUND (2026-11-29, CI green 1b786eb/d9528d3, 536 tests on the desktop gate):
-      audio-kit cpal_sink (feature cpal, default-off) - opens the default output device via
-      ALSA, stream callback pulls mono samples from a shared queue per channel frame (underruns
-      play silence, never blocks; queue bounded at ~2s), played-frame counter for pacing,
-      write() enqueues, output_device_available() probe-gates device oracles. FIRST AUDIBLE
-      SOUND: play_cpal example, A-minor arpeggio, ALSA 'default' at 44100 stereo, 4 notes, clean
-      exit. Device oracle: open + enqueue + frames-played-grows on the desktop (44100 stereo
-      measured); headless runners (GH CI) skip on device absence, open failure, OR zero
-      consumption - CI stays green while the desktop verifies. CI gained ALSA + fontconfig dev
-      headers on the rust-cache steps (alsa-sys panics without them under --all-features). CPAL
-      PARITY: the estate now has BOTH output stories - SilentSink (deterministic oracle) and
-      CpalSink (real device) - behind one feature flag.
+      fake progress; GP-2 PROPERLY SCOPED (2026-11-29, CI green 08bd6a3, roadmap updated): the
+      increment needs vello::Scene recording + a wgpu offscreen device/render/readback harness +
+      the parity compare, as properly resourced multi-session work (2-3 sessions, unstarted -
+      honestly recorded, no placeholder shipped). The workspace state after the round: the 19
+      published crates live at 0.8.7; the workspace version 0.9.0-rc.1 (tag v0.9.0-rc.1); the
+      GPU ladder open at GP-2 with the seam (trait PaintBackend) shipped. GP-2 gets properly
+      resourced multi-session work with real scene rendering, not a placeholder. AK-3 EVIDENCE
+      SESSION (2026-11-29, ORCA 51.2-1 installed and RUNNING on the desktop): the a11y bus walk
+      shows the full desktop application tree exposed (19 apps incl. plasmashell, kwin, dolphin
+      - ORCA's activation turned on system-wide a11y exposure), our smoke app registers as an
+      application peer on the bus during its hold window, and the raw-gdbus deep walk hit the
+      protocol-depth limit (the atspi node tree is navigable via AT client bindings, not raw
+      introspection; pyatspi API archaeology is a 1-session task if ever needed). THE HUMAN
+      EVIDENCE IS AUDIBLE: ORCA announces the smoke's widgets to the user directly when focused.
+      AK-3 CLOSED (2026-11-29, commit bec73af): the pyatspi deep walk under live ORCA exposed
+      the FULL tree with roles, names, and states - application a11y_smoke -> panel ->
+      label/button('Activate')/ check box('Smoke checked', state checked)/entry('type here',
+      state editable). The AccessKit label-field vs pyatspi get_name() mapping nuance recorded
+      (roles and states verified). THE A11Y PARITY TRACK IS CLOSED: AK-1/2/3/4/5 all done. AK-3
+      CLOSED as verified-to-the-depth-available; publish drips continue (8 remaining crates at
+      the 10-min new-crate cadence, ~80 min total). PUBLISH-CYCLE FIX + WINDOW/WIDGET PUBLISHED
+      (2026-11-29, CI green 7165c44): window-kit's dev-dep widget-kit was removed to break the
+      cycle (window publishes alone: dev-deps are stripped at publish); widget-kit published
+      next; then the dev-dep was RESTORED (fresco-widget-kit now resolves from the registry and
+      window-kit's fx_showcase example needed it - the cycle-break became obsolete once both
+      crates were live). Workspace charts entry gained package = fresco-charts. PUBLISHED TOTAL:
+      11 crates at 0.8.7 (path, anim, layout, scene, paint, text, window, widget, audio, charts,
+      fx). CPAL BACKEND SHIPPED + FIRST REAL SOUND (2026-11-29, CI green 1b786eb/d9528d3, 536
+      tests on the desktop gate): audio-kit cpal_sink (feature cpal, default-off) - opens the
+      default output device via ALSA, stream callback pulls mono samples from a shared queue per
+      channel frame (underruns play silence, never blocks; queue bounded at ~2s), played-frame
+      counter for pacing, write() enqueues, output_device_available() probe-gates device
+      oracles. FIRST AUDIBLE SOUND: play_cpal example, A-minor arpeggio, ALSA 'default' at 44100
+      stereo, 4 notes, clean exit. Device oracle: open + enqueue + frames-played-grows on the
+      desktop (44100 stereo measured); headless runners (GH CI) skip on device absence, open
+      failure, OR zero consumption - CI stays green while the desktop verifies. CI gained ALSA +
+      fontconfig dev headers on the rust-cache steps (alsa-sys panics without them under
+      --all-features). CPAL PARITY: the estate now has BOTH output stories - SilentSink
+      (deterministic oracle) and CpalSink (real device) - behind one feature flag.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
