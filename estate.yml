@@ -1076,7 +1076,17 @@ repos:
       without the shell); (2) kestrel-gui's shell never handled Touch events - Android input tap
       delivers Touch, not MouseInput - touches now route to the panel. On-device verification of
       the kestrel flow blocked on phone return (both left USB; fixed APK ready). M9.1 NEXT:
-      audio-kit CPAL backend feature; kestrel-gui
+      audio-kit CPAL backend feature; kestrel-gui WEB-1 RUNTIME VERIFICATION SHIPPED
+      (2026-11-29, CI green e06ca86): new crate fresco-webdemo (cdylib, raw-ABI, zero glue
+      tooling - no wasm-bindgen CLI) renders the widget panel (label/button/checkbox/ IME-ready
+      text field) into a static frame buffer at 240x140 and exposes render/width/height/
+      frame_len/frame_ptr/key via extern C; Bun instantiates the raw wasm, computes the frame
+      FNV in JS, and it EQUALS the wasm key equals the native x86_64 key 4521563516370899387 -
+      byte-exact rendering across x86_64 native and wasm32. A browser page (canvas + ImageData
+      draw with the live comparison) ships in crates/fresco-webdemo/web/ with the wasm committed
+      (any static server serves the demo; playwright pass pending a browser session). The
+      three-way equality is the strongest determinism evidence in the estate: the same golden
+      contract holds on x86_64 AND wasm32.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
