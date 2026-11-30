@@ -1139,22 +1139,39 @@ repos:
       client bindings - pyatspi API archaeology is 1 session if ever needed) - THE HUMAN
       EVIDENCE IS AUDIBLE: ORCA announces the smoke's widgets when focused. GP-2 LESSON: a first
       scaffolding attempt was self-reverted - an ops-counter stub posing as a Vello backend is
-      fake progress; GP-2 PROPERLY SCOPED (2026-11-29, CI green 08bd6a3, roadmap updated): the
-      increment needs vello::Scene recording + a wgpu offscreen device/render/readback harness +
-      the parity compare, as properly resourced multi-session work (2-3 sessions, unstarted -
-      honestly recorded, no placeholder shipped). The workspace state after the round: the 19
-      published crates live at 0.8.7; the workspace version 0.9.0-rc.1 (tag v0.9.0-rc.1); the
-      GPU ladder open at GP-2 with the seam (trait PaintBackend) shipped. GP-2 gets properly
-      resourced multi-session work with real scene rendering, not a placeholder. AK-3 EVIDENCE
-      SESSION (2026-11-29, ORCA 51.2-1 installed and RUNNING on the desktop): the a11y bus walk
-      shows the full desktop application tree exposed (19 apps incl. plasmashell, kwin, dolphin
-      - ORCA's activation turned on system-wide a11y exposure), our smoke app registers as an
-      application peer on the bus during its hold window, and the raw-gdbus deep walk hit the
-      protocol-depth limit (the atspi node tree is navigable via AT client bindings, not raw
-      introspection; pyatspi API archaeology is a 1-session task if ever needed). THE HUMAN
-      EVIDENCE IS AUDIBLE: ORCA announces the smoke's widgets to the user directly when focused.
-      GP-2.2 SHIPPED (2026-11-29, CI green acb0e10): offscreen.rs — OffscreenGpu (wgpu
-      device/queue + vello::Renderer), render_to_texture into an RGBA8 offscreen texture,
+      fake progress; GP-2 PROPERLY SCOPED (2026-11-29, CI green 08bd6a3, roadmap updated): GP-2
+      DONE (2026-11-30, fresco 49f58ff, CI green eeafb1e, 546 tests): the deferred increment
+      completed in one clean pass after the compaction reset. GP-2.1 GpuPainter records the
+      PaintBackend contract into a vello::Scene (fills, round rects, rects, slices, clips;
+      unbalanced pops counted skipped); GP-2.2 OffscreenGpu does wgpu-30 offscreen render +
+      aligned readback + blit; GP-3 is a block-mean parity oracle (8x8 grid, max-channel
+      block-mean <= 16, <=1 edge block allowed, global mean <= 8, probe-gated on device
+      creation, recording-honesty guard ops_skipped == 0). Measured deltas on Vulkan llvmpipe:
+      rects 0.02, slices 0.00, clips 0.00 mean. Adapter ladder high-perf, low-power,
+      forced-fallback: this host's RTX 2060 fails wgpu-30 device creation (Not enough memory
+      left, driver quirk) and llvmpipe renders. LESSONS: (1) DEAD-FILE PATTERN - the prior
+      "GP-2.2 shipped" was a committed offscreen.rs never linked via a module declaration; cargo
+      compiles green and the file is inert - wire-check new modules with a grep for the mod
+      declaration or a test that touches the API, never trust a green build alone; (2) wgpu-30
+      API facts proven in-tree: explicit InstanceDescriptor (no Default, mirror vello util.rs),
+      RequestAdapterOptions.apply_limit_buckets, request_device takes only the descriptor,
+      PollType::Wait struct fields, 3-arg map_async with a range bound, Result-returning
+      get_mapped_range, and vello targets need STORAGE_BINDING. the increment needs vello::Scene
+      recording + a wgpu offscreen device/render/readback harness + the parity compare, as
+      properly resourced multi-session work (2-3 sessions, unstarted - honestly recorded, no
+      placeholder shipped). The workspace state after the round: the 19 published crates live at
+      0.8.7; the workspace version 0.9.0-rc.1 (tag v0.9.0-rc.1); the GPU ladder open at GP-2
+      with the seam (trait PaintBackend) shipped. GP-2 gets properly resourced multi-session
+      work with real scene rendering, not a placeholder. AK-3 EVIDENCE SESSION (2026-11-29, ORCA
+      51.2-1 installed and RUNNING on the desktop): the a11y bus walk shows the full desktop
+      application tree exposed (19 apps incl. plasmashell, kwin, dolphin - ORCA's activation
+      turned on system-wide a11y exposure), our smoke app registers as an application peer on
+      the bus during its hold window, and the raw-gdbus deep walk hit the protocol-depth limit
+      (the atspi node tree is navigable via AT client bindings, not raw introspection; pyatspi
+      API archaeology is a 1-session task if ever needed). THE HUMAN EVIDENCE IS AUDIBLE: ORCA
+      announces the smoke's widgets to the user directly when focused. GP-2.2 SHIPPED
+      (2026-11-29, CI green acb0e10): offscreen.rs — OffscreenGpu (wgpu device/queue +
+      vello::Renderer), render_to_texture into an RGBA8 offscreen texture,
       copy_texture_to_buffer readback, blit into a paint-kit Surface; GpuRenderError
       (NoAdapter/Wgpu/Vello/Readback); pollster dep for blocking on wgpu futures; device oracle:
       render a sine-fill scene through the GPU and verify pixels non-empty, probe-gated for
