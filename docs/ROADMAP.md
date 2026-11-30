@@ -262,7 +262,7 @@ migration with tests green and CI verified.
 | trade-tester tick search (amm-core v3) | - | justified, measured | Uniswap V3 TickMath parity port (an external standard like sqlite-btree/pgrust-fork); absorbing would risk divergence from the on-chain reference for ~8 lines |
 | invoice-kit Decimal, clawdius cents x3 | type-fixed | pending | money keeps domain semantics over the L1 primitive |
 | wire-kit + omni-sbe primitives | enc-kit | E-3/E-4 | Part 4 |
-| 8-9 percentile copies | algo-stream (not yet created) | pending | the copy-because-of-layering fix needs its own kit crate |
+| 8-9 percentile copies | algo-stream 0.2.1 | in progress (2026-11-30) | algo-kit 24393da: the canonical leaf (integer-exact + float-q contracts, u128-exact rank math - the differential suite caught a saturating form returning MAX/den); clock-kit e096f90 (the header-documented copy-because-of-layering case now depends downward) + flag-kit 18f7be2 (inline p99 math) absorbed; estate-integration composition green. Remaining sites (CivitForge x4, aether-core, crawlkit-scanner, aileron-maint, EvergreenShims) are per-repo migrations |
 
 ### Tracked upstream findings (2026-11-30, owner scope)
 
