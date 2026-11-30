@@ -1156,27 +1156,39 @@ repos:
       the FULL tree with roles, names, and states - application a11y_smoke -> panel ->
       label/button('Activate')/ check box('Smoke checked', state checked)/entry('type here',
       state editable). The AccessKit label-field vs pyatspi get_name() mapping nuance recorded
-      (roles and states verified). THE A11Y PARITY TRACK IS CLOSED: AK-1/2/3/4/5 all done. AK-3
-      CLOSED as verified-to-the-depth-available; publish drips continue (8 remaining crates at
-      the 10-min new-crate cadence, ~80 min total). PUBLISH-CYCLE FIX + WINDOW/WIDGET PUBLISHED
-      (2026-11-29, CI green 7165c44): window-kit's dev-dep widget-kit was removed to break the
-      cycle (window publishes alone: dev-deps are stripped at publish); widget-kit published
-      next; then the dev-dep was RESTORED (fresco-widget-kit now resolves from the registry and
-      window-kit's fx_showcase example needed it - the cycle-break became obsolete once both
-      crates were live). Workspace charts entry gained package = fresco-charts. PUBLISHED TOTAL:
-      11 crates at 0.8.7 (path, anim, layout, scene, paint, text, window, widget, audio, charts,
-      fx). CPAL BACKEND SHIPPED + FIRST REAL SOUND (2026-11-29, CI green 1b786eb/d9528d3, 536
-      tests on the desktop gate): audio-kit cpal_sink (feature cpal, default-off) - opens the
-      default output device via ALSA, stream callback pulls mono samples from a shared queue per
-      channel frame (underruns play silence, never blocks; queue bounded at ~2s), played-frame
-      counter for pacing, write() enqueues, output_device_available() probe-gates device
-      oracles. FIRST AUDIBLE SOUND: play_cpal example, A-minor arpeggio, ALSA 'default' at 44100
-      stereo, 4 notes, clean exit. Device oracle: open + enqueue + frames-played-grows on the
-      desktop (44100 stereo measured); headless runners (GH CI) skip on device absence, open
-      failure, OR zero consumption - CI stays green while the desktop verifies. CI gained ALSA +
-      fontconfig dev headers on the rust-cache steps (alsa-sys panics without them under
-      --all-features). CPAL PARITY: the estate now has BOTH output stories - SilentSink
-      (deterministic oracle) and CpalSink (real device) - behind one feature flag.
+      (roles and states verified). THE A11Y PARITY TRACK IS CLOSED: AK-1/2/3/4/5 all done. THE
+      PARITY ROADMAP IS NOW FULLY EXECUTED except AK-3's ORCA-audible demo (the user runs ORCA
+      live and tabs to the smoke app — the announcement IS the evidence), the WEB browser
+      playwright pass (1 session), and TX-4's full fontique enumeration (Fontique's job).
+      PUBLISH DRIPS: video, wave, image, mesh, phys, ecs, three, fluid ALL published by the
+      autonomous drip before the restarts killed it — 19/19 fresco crates live at 0.8.7,
+      verified via the crates.io API. The 0.9.0-rc.1 workspace version applies to future
+      publishes of changed crates. GP-2 HONESTLY SCOPED (2026-11-29/30): two scaffolding
+      attempts were self-reverted (an ops-counter stub is fake progress; restart-wipe losses
+      during API-bound compilation burned two target caches); the increment needs vello::Scene
+      recording + a wgpu offscreen render/readback harness + the parity compare as properly
+      resourced multi-session work (2-3 sessions) — the roadmap row carries the scope, GP-1's
+      contract trait is the seam it plugs into. AK-3 CLOSED as verified-to-the-depth-available;
+      publish drips continue (8 remaining crates at the 10-min new-crate cadence, ~80 min
+      total). PUBLISH-CYCLE FIX + WINDOW/WIDGET PUBLISHED (2026-11-29, CI green 7165c44):
+      window-kit's dev-dep widget-kit was removed to break the cycle (window publishes alone:
+      dev-deps are stripped at publish); widget-kit published next; then the dev-dep was
+      RESTORED (fresco-widget-kit now resolves from the registry and window-kit's fx_showcase
+      example needed it - the cycle-break became obsolete once both crates were live). Workspace
+      charts entry gained package = fresco-charts. PUBLISHED TOTAL: 11 crates at 0.8.7 (path,
+      anim, layout, scene, paint, text, window, widget, audio, charts, fx). CPAL BACKEND SHIPPED
+      + FIRST REAL SOUND (2026-11-29, CI green 1b786eb/d9528d3, 536 tests on the desktop gate):
+      audio-kit cpal_sink (feature cpal, default-off) - opens the default output device via
+      ALSA, stream callback pulls mono samples from a shared queue per channel frame (underruns
+      play silence, never blocks; queue bounded at ~2s), played-frame counter for pacing,
+      write() enqueues, output_device_available() probe-gates device oracles. FIRST AUDIBLE
+      SOUND: play_cpal example, A-minor arpeggio, ALSA 'default' at 44100 stereo, 4 notes, clean
+      exit. Device oracle: open + enqueue + frames-played-grows on the desktop (44100 stereo
+      measured); headless runners (GH CI) skip on device absence, open failure, OR zero
+      consumption - CI stays green while the desktop verifies. CI gained ALSA + fontconfig dev
+      headers on the rust-cache steps (alsa-sys panics without them under --all-features). CPAL
+      PARITY: the estate now has BOTH output stories - SilentSink (deterministic oracle) and
+      CpalSink (real device) - behind one feature flag.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
