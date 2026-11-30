@@ -253,9 +253,13 @@ migration with tests green and CI verified.
 | omni-tick partition_point rewrite | algo-search 0.2.0 | done | os-core 5d5b5c9: `partition_point_ts` delegates; `range()` differential-tested vs linear scan |
 | vane SpscRing (padded Vyukov) | ds-ring 0.2.0 | done | ds-ring f480e62 (canonical, stricter loom), vane 1d877bd8 (re-export shim); loom found + fixed the CAP-1 sequence-collision lost update |
 | clock-kit LatencyRing | ds-ring | blocked (measured) | SampleRing's `Option<u64>` slots double the footprint of LatencyRing's `[u64; CAP]` on a constrained-stack crate; needs a footprint-neutral slot representation (ds-ring backlog) before migration |
-| fresco x2, plychart, accessctl, ferro, latent-oracle-data PRNGs | algo-rng | pending | per-repo migrations |
-| plychart naive GARCH/Pearson folds | algo-accum | pending | the survey's numerical-risk finding; migration changes last-ulp results, tests need tolerance updates |
-| trade-tester tick search | algo-search | pending | |
+| accessctl: test-only xorshift64* walk driver | algo-rng 0.2.0 | done (2026-11-30) | accessctl 7388164: dev-dep swap; replayability needs determinism, not a private algorithm |
+| plychart thread-local xorshift128+ | algo-rng 0.2.0 | done (2026-11-30) | plychart 4925d98: the algorithm leaves, the global surface stays; all-zero seed maps to a documented fallback instead of the degenerate zero stream |
+| plychart naive GARCH/Pearson folds | algo-accum 0.2.1 | done (2026-11-30) | plychart d569232: Neumaier on Pearson's three sums, covariance means, and the log-likelihood; the survey's numerical-risk finding closes for plychart. algo-accum gained the incremental `Neumaier` struct (0.2.1, additive) for loop-shaped terms |
+| fresco x2 PRNGs | algo-rng | blocked | fresco-phase3 is a snapshot fork (survey: every fix lands twice); the absorb direction is retiring the fork, an owner decision |
+| ferro gear_table LCG | - | justified, measured | FastCDC ATC'16 reference construction: the table seed stream is part of the external algorithm's parity, like sqlite-btree |
+| latent-oracle-data zobrist splitmix | - | justified, measured | bit-identical to the engine's src/types.hpp: the splitmix stream IS the interop contract |
+| trade-tester tick search (amm-core v3) | - | justified, measured | Uniswap V3 TickMath parity port (an external standard like sqlite-btree/pgrust-fork); absorbing would risk divergence from the on-chain reference for ~8 lines |
 | invoice-kit Decimal, clawdius cents x3 | type-fixed | pending | money keeps domain semantics over the L1 primitive |
 | wire-kit + omni-sbe primitives | enc-kit | E-3/E-4 | Part 4 |
 | 8-9 percentile copies | algo-stream (not yet created) | pending | the copy-because-of-layering fix needs its own kit crate |
