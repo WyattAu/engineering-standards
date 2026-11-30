@@ -52,6 +52,20 @@ owner: WyattAu
 crates_io_user_id: 404181
 
 repos:
+  math-kit:
+    area: infra
+    status: support
+    notes: "Mathematical foundations (roadmap Part 6, ADR-0026): math-cat (law-checked categories, morphisms, injective witnesses by construction, the algebraic hierarchy). Claims state their proof tier. Added 2026-11-30."
+    crates:
+      - math-cat
+
+  pipe-kit:
+    area: infra
+    status: support
+    notes: "Concurrent pipeline kit (roadmap Part 6, ADR-0025): pipe-handoff (bounded handoffs over ds-ring with type-level slow-side contracts). Runtime-portable async queued. Added 2026-11-30."
+    crates:
+      - pipe-handoff
+
   enc-kit:
     area: infra
     status: support
