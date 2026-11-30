@@ -89,6 +89,7 @@ repos:
       - algo-accum
       - algo-search
       - algo-rng
+      - algo-stream
 
   game-spec:
     area: research

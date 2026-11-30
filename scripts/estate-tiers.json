@@ -10,6 +10,7 @@
   "algo-accum": "L0",
   "algo-rng": "L0",
   "algo-search": "L0",
+  "algo-stream": "L0",
   "alloc-kit": "L0",
   "api-paginate": "L2",
   "api-types": "L2",
