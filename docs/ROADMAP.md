@@ -297,7 +297,7 @@ and honesty about which proof tier backs each claim.
 | ID | Item | Status | Evidence |
 |----|------|--------|----------|
 | P-1 (pipe-kit standard) | ADR-0025: bounded handoffs over ds-ring, runtime-portable async (raw wakers), arenas for payload lifetimes, budgets via alloc-kit | done | docs/adr/0025 |
-| P-2 (pipe-kit seeds) | handoff primitives + stage contracts | done (2026-11-30) | pipe-kit 0.1.0: pipe-handoff (Handoff<T, CAP, P> over ds-ring; DropOldest + YieldBackpressure as type-level policies; oracle-differential). Async waker plumbing = P-4 |
+| P-2 (pipe-kit seeds) | handoff primitives + stage contracts | done (2026-11-30) | pipe-kit 0.1.0: pipe-handoff (Handoff<T, CAP, P> over ds-ring; DropOldest + YieldBackpressure as type-level policies; oracle-differential; published 0.1.0, composed in estate-integration tests/enc_kit.rs). Async waker plumbing = P-4 |
 | P-3 (ds-arena) | region arena for pipeline payloads (Part 3 backlog item moves here) | pending | lands in ds-kit, consumed by pipe-kit |
 | P-4 (async waker handoff) | raw-waker blocking on the handoff, loom-modeled | pending | the runtime-portable async half of ADR-0025 |
 | X-1 (math-kit standard) | ADR-0026: laws are the API, witnesses by construction, three-tier proof honesty | done | docs/adr/0026 |
