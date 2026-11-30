@@ -277,3 +277,11 @@ migration with tests green and CI verified.
   i.e. before any A2 commit touched the repo. Chart-interaction logic,
   not the absorbed crates. The absorb deltas themselves (rng/accum) pass
   the full native workspace (173 + 121 tests).
+- **flag-kit CI red**: pre-existing since 2026-10-31 - a feature-compat
+  R2 finding (a `chrono`-gated public field on a non-`#[non_exhaustive]`
+  struct) plus the chrono-unmaintained advisory. The A2 delta (gate p99
+  via algo-stream) passes vet/check/test/clippy locally; note a second
+  session is also pushing to this repo.
+- **clock-kit CI red (fixed 2026-11-30)**: a committed `.cargo/config.toml`
+  pointed runners at the fleet-absolute target dir (accessctl-incident
+  class); removed c96dde5. The algo-stream absorb itself was green.
