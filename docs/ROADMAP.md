@@ -263,3 +263,17 @@ migration with tests green and CI verified.
 | invoice-kit Decimal, clawdius cents x3 | type-fixed | pending | money keeps domain semantics over the L1 primitive |
 | wire-kit + omni-sbe primitives | enc-kit | E-3/E-4 | Part 4 |
 | 8-9 percentile copies | algo-stream (not yet created) | pending | the copy-because-of-layering fix needs its own kit crate |
+
+### Tracked upstream findings (2026-11-30, owner scope)
+
+- **accessctl deny red**: RUSTSEC-2026-0620 (curve25519-dalek AVX-512
+  scalar-mult, affects 1.1.0-5.0.0; accessctl's tree pins 4.1.3 via
+  jsonwebtoken 11 -> tokenkit 1.x). The vulnerable backend is not
+  reachable from dalek 4.x (no AVX-512 feature there), but the fix is a
+  tokenkit release against dalek 5.1.0: a cross-repo semver decision.
+  Everything else in accessctl's CI is green.
+- **plychart CI red**: the wasm browser test `interaction_touch_and_pinch`
+  (viewport count after zoom) has failed on main since at least 2026-11-25,
+  i.e. before any A2 commit touched the repo. Chart-interaction logic,
+  not the absorbed crates. The absorb deltas themselves (rng/accum) pass
+  the full native workspace (173 + 121 tests).
