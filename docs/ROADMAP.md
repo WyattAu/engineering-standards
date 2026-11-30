@@ -285,3 +285,27 @@ migration with tests green and CI verified.
 - **clock-kit CI red (fixed 2026-11-30)**: a committed `.cargo/config.toml`
   pointed runners at the fleet-absolute target dir (accessctl-incident
   class); removed c96dde5. The algo-stream absorb itself was green.
+
+## Part 6: the concurrency and mathematics kits (P- and X-items)
+
+Two new kits, founded on the same law-first contract (ADR-0025,
+ADR-0026). pipe-kit composes the existing leaves into the pipeline
+skeleton every concurrent stage graph inherits; math-kit founds the
+estate's mathematical abstractions with their laws as executable tests
+and honesty about which proof tier backs each claim.
+
+| ID | Item | Status | Evidence |
+|----|------|--------|----------|
+| P-1 (pipe-kit standard) | ADR-0025: bounded handoffs over ds-ring, runtime-portable async (raw wakers), arenas for payload lifetimes, budgets via alloc-kit | done | docs/adr/0025 |
+| P-2 (pipe-kit seeds) | handoff primitives + stage contracts | in progress | repo WyattAu/pipe-kit |
+| P-3 (ds-arena) | region arena for pipeline payloads (Part 3 backlog item moves here) | pending | lands in ds-kit, consumed by pipe-kit |
+| X-1 (math-kit standard) | ADR-0026: laws are the API, witnesses by construction, three-tier proof honesty | done | docs/adr/0026 |
+| X-2 (math-cat) | categories, morphisms, injective witnesses, algebraic hierarchy | in progress | repo WyattAu/math-kit |
+| X-3 (math-graph) | CSR graphs, vertex/edge invariants, reachability | pending | |
+
+## Standing rule for both kits
+
+No trait merges without its law harness; no claim without its proof
+tier (construction witness, property test, or Lean). pipe-kit never
+re-implements a lock-free queue; math-kit never ships an abstraction
+whose laws it cannot state.
