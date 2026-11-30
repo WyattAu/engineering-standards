@@ -1,4 +1,4 @@
-# 0025: pipe-kit — the concurrent data pipeline standard
+# 0025: pipe-kit: the concurrent data pipeline standard
 
 - **Status**: Accepted
 - **Date**: 2026-11-30

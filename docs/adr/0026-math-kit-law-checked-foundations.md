@@ -1,4 +1,4 @@
-# 0026: math-kit — mathematical foundations with law-checked abstractions
+# 0026: math-kit: mathematical foundations with law-checked abstractions
 
 - **Status**: Accepted
 - **Date**: 2026-11-30
@@ -28,7 +28,7 @@ verified algebra.
    for arbitrary implementations; the kit's guarantee discipline is:
    (a) construction-based witnesses where structure makes the property
    true by construction (sealed traits implemented only by verified
-   combinators — an injective morphism exists only as a composition of
+   combinators: an injective morphism exists only as a composition of
    known-injective ones); (b) law harnesses that property-test every
    instance over its sample domain; (c) A3 Lean proofs for the
    properties whose failure modes testing cannot reach. Claims state
