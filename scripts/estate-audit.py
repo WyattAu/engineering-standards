@@ -36,6 +36,8 @@ import argparse
 import datetime as dt
 import json
 import os
+
+import datafmt  # estate.data v1 envelope (same scripts/ directory)
 import pathlib
 import re
 import subprocess
@@ -330,14 +332,19 @@ def fetch_consumer_pins(repo_spec: str) -> tuple[dict[str, str], dict[str, str]]
     return exact, loose
 
 
+CACHE_KIND = "engineering-standards.audit-cache"
+
+
 def load_cache() -> dict:
-    if CACHE.exists():
-        return json.loads(CACHE.read_text())
-    return {}
+    # estate.data v1 (AGENTS.md mandate): the audit cache is durable
+    # runtime state, so it goes through the envelope with kind
+    # validation. A cache written before the mandate (bare payload) is
+    # accepted by the legacy fallback and re-wrapped on the next save.
+    return datafmt.load(str(CACHE), CACHE_KIND, default={})
 
 
 def save_cache(data: dict) -> None:
-    CACHE.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
+    datafmt.save(str(CACHE), CACHE_KIND, data)
 
 
 # --------------------------------------------------------------------------
