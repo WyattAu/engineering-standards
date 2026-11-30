@@ -1154,20 +1154,34 @@ repos:
       EVIDENCE IS AUDIBLE: ORCA announces the smoke's widgets when focused. GP-2 LESSON: a first
       scaffolding attempt was self-reverted - an ops-counter stub posing as a Vello backend is
       fake progress; GP-2 PROPERLY SCOPED (2026-11-29, CI green 08bd6a3, roadmap updated): GP-2
-      DONE (2026-11-30, fresco 49f58ff, CI green eeafb1e, 546 tests): the deferred increment
-      completed in one clean pass after the compaction reset. GP-2.1 GpuPainter records the
-      PaintBackend contract into a vello::Scene (fills, round rects, rects, slices, clips;
-      unbalanced pops counted skipped); GP-2.2 OffscreenGpu does wgpu-30 offscreen render +
-      aligned readback + blit; GP-3 is a block-mean parity oracle (8x8 grid, max-channel
-      block-mean <= 16, <=1 edge block allowed, global mean <= 8, probe-gated on device
-      creation, recording-honesty guard ops_skipped == 0). Measured deltas on Vulkan llvmpipe:
-      rects 0.02, slices 0.00, clips 0.00 mean. Adapter ladder high-perf, low-power,
-      forced-fallback: this host's RTX 2060 fails wgpu-30 device creation (Not enough memory
-      left, driver quirk) and llvmpipe renders. LESSONS: (1) DEAD-FILE PATTERN - the prior
-      "GP-2.2 shipped" was a committed offscreen.rs never linked via a module declaration; cargo
-      compiles green and the file is inert - wire-check new modules with a grep for the mod
-      declaration or a test that touches the API, never trust a green build alone; (2) wgpu-30
-      API facts proven in-tree: explicit InstanceDescriptor (no Default, mirror vello util.rs),
+      DONE (2026-11-30, fresco 49f58ff FOLLOW-UP ROUND (2026-11-30, fresco 95e4072, CI green,
+      546 tests): AK-3 LABEL NUANCE CLOSED - root cause was fresco-side, not upstream:
+      AccessKit's contract states Label-role text content goes in the value field, not the label
+      field, and the atspi adapter reads value for Role::Label; the bridge now set_value's Label
+      text and the live walk under the running bus shows label Name='fresco a11y smoke' (was
+      empty). The earlier upstream question is answered by the docs - no upstream fix needed.
+      DEVICE SWEEP: both gates cleared unexpectedly (A53 awake, Pixel 10 Pro policy gate gone) -
+      fresco-game + kestrel-gui APKs rebuilt with xbuild --format apk, installed and launched on
+      both devices with screencap evidence; tracked finding: menu content anchors off-left on
+      tall aspect ratios on both devices (pre-existing layout nit, not a regression). GPU ORACLE
+      HARDENING: the full-workspace sweep hit a wgpu uncaptured OOM panic (llvmpipe under
+      parallel memory pressure); OffscreenGpu now routes uncaptured errors into a checked slot
+      via on_uncaptured_error and the oracle treats device failures as loud skips per the
+      probe-gate doctrine - device-level failures are environment, never parity verdicts; oracle
+      stable 3/3., CI green eeafb1e, 546 tests): the deferred increment completed in one clean
+      pass after the compaction reset. GP-2.1 GpuPainter records the PaintBackend contract into
+      a vello::Scene (fills, round rects, rects, slices, clips; unbalanced pops counted
+      skipped); GP-2.2 OffscreenGpu does wgpu-30 offscreen render + aligned readback + blit;
+      GP-3 is a block-mean parity oracle (8x8 grid, max-channel block-mean <= 16, <=1 edge block
+      allowed, global mean <= 8, probe-gated on device creation, recording-honesty guard
+      ops_skipped == 0). Measured deltas on Vulkan llvmpipe: rects 0.02, slices 0.00, clips 0.00
+      mean. Adapter ladder high-perf, low-power, forced-fallback: this host's RTX 2060 fails
+      wgpu-30 device creation (Not enough memory left, driver quirk) and llvmpipe renders.
+      LESSONS: (1) DEAD-FILE PATTERN - the prior "GP-2.2 shipped" was a committed offscreen.rs
+      never linked via a module declaration; cargo compiles green and the file is inert -
+      wire-check new modules with a grep for the mod declaration or a test that touches the API,
+      never trust a green build alone; (2) wgpu-30 API facts proven in-tree: explicit
+      InstanceDescriptor (no Default, mirror vello util.rs),
       RequestAdapterOptions.apply_limit_buckets, request_device takes only the descriptor,
       PollType::Wait struct fields, 3-arg map_async with a range bound, Result-returning
       get_mapped_range, and vello targets need STORAGE_BINDING. the increment needs vello::Scene
