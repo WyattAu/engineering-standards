@@ -1366,7 +1366,22 @@ repos:
       failure, OR zero consumption - CI stays green while the desktop verifies. CI gained ALSA +
       fontconfig dev headers on the rust-cache steps (alsa-sys panics without them under
       --all-features). CPAL PARITY: the estate now has BOTH output stories - SilentSink
-      (deterministic oracle) and CpalSink (real device) - behind one feature flag.
+      (deterministic oracle) and CpalSink (real device) - behind one feature flag. ANDROID GPU
+      DEBUG SESSION EXECUTED (2026-12-01, fresco 34ce0b2, CI green, 555 tests): instrumented
+      repro build (gpu_debug.log in the app files dir via a direct /sdcard path - the
+      persist-dir HOME fallback resolves read-only before PERSIST_DIR is set; panic hook writing
+      to the same log; per-30-frame outcome beats). ROOT-CAUSE PATTERN PINNED: frame 0 presents
+      in 5ms, then frames starve at ~1s per acquire with the screen black - the wgpu Surface was
+      created ONCE against a native window surface that Android then invalidated; presents queue
+      into a swapchain the compositor never consumes (Fifo acquire blocks until timeout) while
+      the app stays alive and claims ok. Softbuffer survives because it rebuilds against the
+      current native window per frame batch. VERDICT: Android GPU present is a surface-lifecycle
+      FEATURE task - re-create GpuPresent on Android resume/resized (or detect starvation and
+      self-heal) - not a flag flip. FORCE_GPU_DEBUG reverted to false; the instrumentation stays
+      (zero cost when the path is off) and the panic hook covers desktop runs too. Tooling
+      lesson: Android app stdout never reaches logcat from am-start launches - pull a debug FILE
+      from the app files dir instead, and guard the file path against unset HOME (a relative
+      fallback path on Android lands on the read-only root).
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
