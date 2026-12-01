@@ -1201,47 +1201,59 @@ repos:
       CONTENT present and YAML-valid, order scrambled); a dedicated session must extract each
       record body and rebuild the block chronologically. RULE going forward: append new records
       with the full-sentence anchor of the LAST record's final sentence, and verify the previous
-      record's heading+tail survive intact before commit. DECISION ROUND (2026-11-30, fresco
-      9d39665, CI green, 548 tests) - owner set the 1.0 path: (1) 1.0 SHIPS WITH GP-4 (wgpu
-      present) AND GP-5 (backdrop blur/glass) - the ADR-0006 trigger gate is superseded by owner
-      decision for the 1.0 scope; the triggers remain the perf-evidence framework, now satisfied
-      by mandate, and the A53 measurement sweep feeds GP-4 sizing; (2) an rc.2 lands before 1.0
-      (the label fix touched published widget-kit); (3) the measurement sweep runs now AND GPU
-      evidence work continues into January; (4) iOS parked past 1.0. MENU NIT ROOT-CAUSED AND
-      FIXED: an offscreen desktop probe at A53-class logical size reproduced the left-cut look
-      pixel-exact, proving the blit (exact NN mapping) and layout (rects in viewport) innocent -
-      the menus rendered flush to the corner with zero insets; fix is app-level inset frames
-      (18px sides, 24px top/bottom) of empty fixed-size rows that paint nothing, applied to the
-      fresco-game menu and the kestrel panel - no engine change, no corpus impact outside the
-      two apps; layout_probe.rs pins in-viewport rects at five phone sizes as the regression
-      oracle; on-device confirmation shot pending re-plug (devices dropped off adb mid-sweep).,
-      CI green, 546 tests): AK-3 LABEL NUANCE CLOSED - root cause was fresco-side, not upstream:
-      AccessKit's contract states Label-role text content goes in the value field, not the label
-      field, and the atspi adapter reads value for Role::Label; the bridge now set_value's Label
-      text and the live walk under the running bus shows label Name='fresco a11y smoke' (was
-      empty). The earlier upstream question is answered by the docs - no upstream fix needed.
-      DEVICE SWEEP: both gates cleared unexpectedly (A53 awake, Pixel 10 Pro policy gate gone) -
-      fresco-game + kestrel-gui APKs rebuilt with xbuild --format apk, installed and launched on
-      both devices with screencap evidence; tracked finding: menu content anchors off-left on
-      tall aspect ratios on both devices (pre-existing layout nit, not a regression). GPU ORACLE
-      HARDENING: the full-workspace sweep hit a wgpu uncaptured OOM panic (llvmpipe under
-      parallel memory pressure); OffscreenGpu now routes uncaptured errors into a checked slot
-      via on_uncaptured_error and the oracle treats device failures as loud skips per the
-      probe-gate doctrine - device-level failures are environment, never parity verdicts; oracle
-      stable 3/3., CI green eeafb1e, 546 tests): the deferred increment completed in one clean
-      pass after the compaction reset. GP-2.1 GpuPainter records the PaintBackend contract into
-      a vello::Scene (fills, round rects, rects, slices, clips; unbalanced pops counted
-      skipped); GP-2.2 OffscreenGpu does wgpu-30 offscreen render + aligned readback + blit;
-      GP-3 is a block-mean parity oracle (8x8 grid, max-channel block-mean <= 16, <=1 edge block
-      allowed, global mean <= 8, probe-gated on device creation, recording-honesty guard
-      ops_skipped == 0). Measured deltas on Vulkan llvmpipe: rects 0.02, slices 0.00, clips 0.00
-      mean. Adapter ladder high-perf, low-power, forced-fallback: this host's RTX 2060 fails
-      wgpu-30 device creation (Not enough memory left, driver quirk) and llvmpipe renders.
-      LESSONS: (1) DEAD-FILE PATTERN - the prior "GP-2.2 shipped" was a committed offscreen.rs
-      never linked via a module declaration; cargo compiles green and the file is inert -
-      wire-check new modules with a grep for the mod declaration or a test that touches the API,
-      never trust a green build alone; (2) wgpu-30 API facts proven in-tree: explicit
-      InstanceDescriptor (no Default, mirror vello util.rs),
+      record's heading+tail survive intact before commit. GP-5 SESSION 2 DONE (2026-12-01,
+      fresco 7b55377, CI green, 555 tests): the glass styling surface -
+      paint_kit::effects::glass_card (CPU reference: backdrop blur + translucent tint) and
+      window-kit set_glass_card (GPU: the vertical blur pass composites the tint with the EXACT
+      integer formula blend_rect_solid uses, (src*255 + dst*inv + 127)/255, premultiplied
+      channels in the region uniform). ORACLE: GPU glass vs CPU glass_card PIXEL-IDENTICAL
+      (sampled points equal; block-mean 0/0/0.00); blur parity unchanged. SEMANTICS LESSON
+      banked: the paint-kit blend family is PREMULTIPLIED-src-over (Solid::new premultiplies at
+      construction; blend_rect_solid does src + dst*(1-a)) - straight-alpha tint at the API
+      boundary produced worst-delta 125 before the oracle caught it; aligning both sides to
+      premultiplied + the identical integer formula converged them exactly. GP ladder status:
+      GP-1..GP-5 all DONE; on-device verification (GP-4 pacing acceptance, GP-5 live) rides the
+      device sweep; rc.2 then 1.0.0 when the corpus clock clears (~Dec 24). DECISION ROUND
+      (2026-11-30, fresco 9d39665, CI green, 548 tests) - owner set the 1.0 path: (1) 1.0 SHIPS
+      WITH GP-4 (wgpu present) AND GP-5 (backdrop blur/glass) - the ADR-0006 trigger gate is
+      superseded by owner decision for the 1.0 scope; the triggers remain the perf-evidence
+      framework, now satisfied by mandate, and the A53 measurement sweep feeds GP-4 sizing; (2)
+      an rc.2 lands before 1.0 (the label fix touched published widget-kit); (3) the measurement
+      sweep runs now AND GPU evidence work continues into January; (4) iOS parked past 1.0. MENU
+      NIT ROOT-CAUSED AND FIXED: an offscreen desktop probe at A53-class logical size reproduced
+      the left-cut look pixel-exact, proving the blit (exact NN mapping) and layout (rects in
+      viewport) innocent - the menus rendered flush to the corner with zero insets; fix is
+      app-level inset frames (18px sides, 24px top/bottom) of empty fixed-size rows that paint
+      nothing, applied to the fresco-game menu and the kestrel panel - no engine change, no
+      corpus impact outside the two apps; layout_probe.rs pins in-viewport rects at five phone
+      sizes as the regression oracle; on-device confirmation shot pending re-plug (devices
+      dropped off adb mid-sweep)., CI green, 546 tests): AK-3 LABEL NUANCE CLOSED - root cause
+      was fresco-side, not upstream: AccessKit's contract states Label-role text content goes in
+      the value field, not the label field, and the atspi adapter reads value for Role::Label;
+      the bridge now set_value's Label text and the live walk under the running bus shows label
+      Name='fresco a11y smoke' (was empty). The earlier upstream question is answered by the
+      docs - no upstream fix needed. DEVICE SWEEP: both gates cleared unexpectedly (A53 awake,
+      Pixel 10 Pro policy gate gone) - fresco-game + kestrel-gui APKs rebuilt with xbuild
+      --format apk, installed and launched on both devices with screencap evidence; tracked
+      finding: menu content anchors off-left on tall aspect ratios on both devices (pre-existing
+      layout nit, not a regression). GPU ORACLE HARDENING: the full-workspace sweep hit a wgpu
+      uncaptured OOM panic (llvmpipe under parallel memory pressure); OffscreenGpu now routes
+      uncaptured errors into a checked slot via on_uncaptured_error and the oracle treats device
+      failures as loud skips per the probe-gate doctrine - device-level failures are
+      environment, never parity verdicts; oracle stable 3/3., CI green eeafb1e, 546 tests): the
+      deferred increment completed in one clean pass after the compaction reset. GP-2.1
+      GpuPainter records the PaintBackend contract into a vello::Scene (fills, round rects,
+      rects, slices, clips; unbalanced pops counted skipped); GP-2.2 OffscreenGpu does wgpu-30
+      offscreen render + aligned readback + blit; GP-3 is a block-mean parity oracle (8x8 grid,
+      max-channel block-mean <= 16, <=1 edge block allowed, global mean <= 8, probe-gated on
+      device creation, recording-honesty guard ops_skipped == 0). Measured deltas on Vulkan
+      llvmpipe: rects 0.02, slices 0.00, clips 0.00 mean. Adapter ladder high-perf, low-power,
+      forced-fallback: this host's RTX 2060 fails wgpu-30 device creation (Not enough memory
+      left, driver quirk) and llvmpipe renders. LESSONS: (1) DEAD-FILE PATTERN - the prior
+      "GP-2.2 shipped" was a committed offscreen.rs never linked via a module declaration; cargo
+      compiles green and the file is inert - wire-check new modules with a grep for the mod
+      declaration or a test that touches the API, never trust a green build alone; (2) wgpu-30
+      API facts proven in-tree: explicit InstanceDescriptor (no Default, mirror vello util.rs),
       RequestAdapterOptions.apply_limit_buckets, request_device takes only the descriptor,
       PollType::Wait struct fields, 3-arg map_async with a range bound, Result-returning
       get_mapped_range, and vello targets need STORAGE_BINDING. the increment needs vello::Scene
