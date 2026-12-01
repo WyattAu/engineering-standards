@@ -1237,65 +1237,80 @@ repos:
       earlier in the cycle. Tag-only (publish rides 1.0.0 at the corpus clock, ~Dec 24);
       CHANGELOG documents the cycle. Remaining before 1.0: the device sweep (re-plug: menu-inset
       shots, GP-4 pacing acceptance, GP-5 live), the ledger restructure session, the
-      ORCA-audible demo (human step). DECISION ROUND (2026-11-30, fresco 9d39665, CI green, 548
-      tests) - owner set the 1.0 path: (1) 1.0 SHIPS WITH GP-4 (wgpu present) AND GP-5 (backdrop
-      blur/glass) - the ADR-0006 trigger gate is superseded by owner decision for the 1.0 scope;
-      the triggers remain the perf-evidence framework, now satisfied by mandate, and the A53
-      measurement sweep feeds GP-4 sizing; (2) an rc.2 lands before 1.0 (the label fix touched
-      published widget-kit); (3) the measurement sweep runs now AND GPU evidence work continues
-      into January; (4) iOS parked past 1.0. MENU NIT ROOT-CAUSED AND FIXED: an offscreen
-      desktop probe at A53-class logical size reproduced the left-cut look pixel-exact, proving
-      the blit (exact NN mapping) and layout (rects in viewport) innocent - the menus rendered
-      flush to the corner with zero insets; fix is app-level inset frames (18px sides, 24px
-      top/bottom) of empty fixed-size rows that paint nothing, applied to the fresco-game menu
-      and the kestrel panel - no engine change, no corpus impact outside the two apps;
-      layout_probe.rs pins in-viewport rects at five phone sizes as the regression oracle;
-      on-device confirmation shot pending re-plug (devices dropped off adb mid-sweep)., CI
-      green, 546 tests): AK-3 LABEL NUANCE CLOSED - root cause was fresco-side, not upstream:
-      AccessKit's contract states Label-role text content goes in the value field, not the label
-      field, and the atspi adapter reads value for Role::Label; the bridge now set_value's Label
-      text and the live walk under the running bus shows label Name='fresco a11y smoke' (was
-      empty). The earlier upstream question is answered by the docs - no upstream fix needed.
-      DEVICE SWEEP: both gates cleared unexpectedly (A53 awake, Pixel 10 Pro policy gate gone) -
-      fresco-game + kestrel-gui APKs rebuilt with xbuild --format apk, installed and launched on
-      both devices with screencap evidence; tracked finding: menu content anchors off-left on
-      tall aspect ratios on both devices (pre-existing layout nit, not a regression). GPU ORACLE
-      HARDENING: the full-workspace sweep hit a wgpu uncaptured OOM panic (llvmpipe under
-      parallel memory pressure); OffscreenGpu now routes uncaptured errors into a checked slot
-      via on_uncaptured_error and the oracle treats device failures as loud skips per the
-      probe-gate doctrine - device-level failures are environment, never parity verdicts; oracle
-      stable 3/3., CI green eeafb1e, 546 tests): the deferred increment completed in one clean
-      pass after the compaction reset. GP-2.1 GpuPainter records the PaintBackend contract into
-      a vello::Scene (fills, round rects, rects, slices, clips; unbalanced pops counted
-      skipped); GP-2.2 OffscreenGpu does wgpu-30 offscreen render + aligned readback + blit;
-      GP-3 is a block-mean parity oracle (8x8 grid, max-channel block-mean <= 16, <=1 edge block
-      allowed, global mean <= 8, probe-gated on device creation, recording-honesty guard
-      ops_skipped == 0). Measured deltas on Vulkan llvmpipe: rects 0.02, slices 0.00, clips 0.00
-      mean. Adapter ladder high-perf, low-power, forced-fallback: this host's RTX 2060 fails
-      wgpu-30 device creation (Not enough memory left, driver quirk) and llvmpipe renders.
-      LESSONS: (1) DEAD-FILE PATTERN - the prior "GP-2.2 shipped" was a committed offscreen.rs
-      never linked via a module declaration; cargo compiles green and the file is inert -
-      wire-check new modules with a grep for the mod declaration or a test that touches the API,
-      never trust a green build alone; (2) wgpu-30 API facts proven in-tree: explicit
-      InstanceDescriptor (no Default, mirror vello util.rs),
-      RequestAdapterOptions.apply_limit_buckets, request_device takes only the descriptor,
-      PollType::Wait struct fields, 3-arg map_async with a range bound, Result-returning
-      get_mapped_range, and vello targets need STORAGE_BINDING. the increment needs vello::Scene
-      recording + a wgpu offscreen device/render/readback harness + the parity compare, as
-      properly resourced multi-session work (2-3 sessions, unstarted - honestly recorded, no
-      placeholder shipped). The workspace state after the round: the 19 published crates live at
-      0.8.7; the workspace version 0.9.0-rc.1 (tag v0.9.0-rc.1); the GPU ladder open at GP-2
-      with the seam (trait PaintBackend) shipped. GP-2 gets properly resourced multi-session
-      work with real scene rendering, not a placeholder. AK-3 EVIDENCE SESSION (2026-11-29, ORCA
-      51.2-1 installed and RUNNING on the desktop): the a11y bus walk shows the full desktop
-      application tree exposed (19 apps incl. plasmashell, kwin, dolphin - ORCA's activation
-      turned on system-wide a11y exposure), our smoke app registers as an application peer on
-      the bus during its hold window, and the raw-gdbus deep walk hit the protocol-depth limit
-      (the atspi node tree is navigable via AT client bindings, not raw introspection; pyatspi
-      API archaeology is a 1-session task if ever needed). THE HUMAN EVIDENCE IS AUDIBLE: ORCA
-      announces the smoke's widgets to the user directly when focused. GP-2.2 SHIPPED
-      (2026-11-29, CI green acb0e10): offscreen.rs — OffscreenGpu (wgpu device/queue +
-      vello::Renderer), render_to_texture into an RGBA8 offscreen texture,
+      ORCA-audible demo (human step). DEVICE SWEEP EXECUTED (2026-12-01, Pixel 10 Pro, fresco
+      0fe5e1f->fd28347): (1) MENU INSETS VERIFIED on device - both fresco-game and kestrel-gui
+      render with the 18/24px margins (screenshot evidence). (2) REGRESSION FOUND AND ISOLATED:
+      GPU-present-by-default rendered a BLACK SCREEN on the Pixel (52 pacing rows then nothing)
+      - the Android device surface path needs a focused debug session; the default was restored
+      to softbuffer on Android (the proven path) with GPU opt-in via FRESCO_GPU_PRESENT=1
+      staying desktop-only until then. (3) GP-4 ACCEPTANCE BASELINE MEASURED: the pacing CSV
+      gained a present_us column, and the softbuffer in-game numbers on the Pixel are the target
+      - PRESENT MEDIAN 7860us P90 11351us of a 16.6ms budget (paint median 992-2155us; fps
+      median 33.3 in-game, 70.8 menu-heavy): the CPU present copy is the dominant frame cost,
+      exactly what the GPU path must collapse. (4) CI HARDENED: the experimental gate failed on
+      alsa-sys pkg-config (runner image lost/renamed the alsa.pc between the rc.2 run and this
+      one - rc.2 passed the identical gate 30 minutes earlier); the workflow now verifies
+      alsa.pc exists after apt install with a reinstall fallback, plus a YAML block-scalar
+      indentation fix (the first hardening attempt broke workflow loading - gh could not find
+      the workflow at all). llms.txt GPU status line refreshed (it still said 'the tree has no
+      wgpu'). DECISION ROUND (2026-11-30, fresco 9d39665, CI green, 548 tests) - owner set the
+      1.0 path: (1) 1.0 SHIPS WITH GP-4 (wgpu present) AND GP-5 (backdrop blur/glass) - the
+      ADR-0006 trigger gate is superseded by owner decision for the 1.0 scope; the triggers
+      remain the perf-evidence framework, now satisfied by mandate, and the A53 measurement
+      sweep feeds GP-4 sizing; (2) an rc.2 lands before 1.0 (the label fix touched published
+      widget-kit); (3) the measurement sweep runs now AND GPU evidence work continues into
+      January; (4) iOS parked past 1.0. MENU NIT ROOT-CAUSED AND FIXED: an offscreen desktop
+      probe at A53-class logical size reproduced the left-cut look pixel-exact, proving the blit
+      (exact NN mapping) and layout (rects in viewport) innocent - the menus rendered flush to
+      the corner with zero insets; fix is app-level inset frames (18px sides, 24px top/bottom)
+      of empty fixed-size rows that paint nothing, applied to the fresco-game menu and the
+      kestrel panel - no engine change, no corpus impact outside the two apps; layout_probe.rs
+      pins in-viewport rects at five phone sizes as the regression oracle; on-device
+      confirmation shot pending re-plug (devices dropped off adb mid-sweep)., CI green, 546
+      tests): AK-3 LABEL NUANCE CLOSED - root cause was fresco-side, not upstream: AccessKit's
+      contract states Label-role text content goes in the value field, not the label field, and
+      the atspi adapter reads value for Role::Label; the bridge now set_value's Label text and
+      the live walk under the running bus shows label Name='fresco a11y smoke' (was empty). The
+      earlier upstream question is answered by the docs - no upstream fix needed. DEVICE SWEEP:
+      both gates cleared unexpectedly (A53 awake, Pixel 10 Pro policy gate gone) - fresco-game +
+      kestrel-gui APKs rebuilt with xbuild --format apk, installed and launched on both devices
+      with screencap evidence; tracked finding: menu content anchors off-left on tall aspect
+      ratios on both devices (pre-existing layout nit, not a regression). GPU ORACLE HARDENING:
+      the full-workspace sweep hit a wgpu uncaptured OOM panic (llvmpipe under parallel memory
+      pressure); OffscreenGpu now routes uncaptured errors into a checked slot via
+      on_uncaptured_error and the oracle treats device failures as loud skips per the probe-gate
+      doctrine - device-level failures are environment, never parity verdicts; oracle stable
+      3/3., CI green eeafb1e, 546 tests): the deferred increment completed in one clean pass
+      after the compaction reset. GP-2.1 GpuPainter records the PaintBackend contract into a
+      vello::Scene (fills, round rects, rects, slices, clips; unbalanced pops counted skipped);
+      GP-2.2 OffscreenGpu does wgpu-30 offscreen render + aligned readback + blit; GP-3 is a
+      block-mean parity oracle (8x8 grid, max-channel block-mean <= 16, <=1 edge block allowed,
+      global mean <= 8, probe-gated on device creation, recording-honesty guard ops_skipped ==
+      0). Measured deltas on Vulkan llvmpipe: rects 0.02, slices 0.00, clips 0.00 mean. Adapter
+      ladder high-perf, low-power, forced-fallback: this host's RTX 2060 fails wgpu-30 device
+      creation (Not enough memory left, driver quirk) and llvmpipe renders. LESSONS: (1)
+      DEAD-FILE PATTERN - the prior "GP-2.2 shipped" was a committed offscreen.rs never linked
+      via a module declaration; cargo compiles green and the file is inert - wire-check new
+      modules with a grep for the mod declaration or a test that touches the API, never trust a
+      green build alone; (2) wgpu-30 API facts proven in-tree: explicit InstanceDescriptor (no
+      Default, mirror vello util.rs), RequestAdapterOptions.apply_limit_buckets, request_device
+      takes only the descriptor, PollType::Wait struct fields, 3-arg map_async with a range
+      bound, Result-returning get_mapped_range, and vello targets need STORAGE_BINDING. the
+      increment needs vello::Scene recording + a wgpu offscreen device/render/readback harness +
+      the parity compare, as properly resourced multi-session work (2-3 sessions, unstarted -
+      honestly recorded, no placeholder shipped). The workspace state after the round: the 19
+      published crates live at 0.8.7; the workspace version 0.9.0-rc.1 (tag v0.9.0-rc.1); the
+      GPU ladder open at GP-2 with the seam (trait PaintBackend) shipped. GP-2 gets properly
+      resourced multi-session work with real scene rendering, not a placeholder. AK-3 EVIDENCE
+      SESSION (2026-11-29, ORCA 51.2-1 installed and RUNNING on the desktop): the a11y bus walk
+      shows the full desktop application tree exposed (19 apps incl. plasmashell, kwin, dolphin
+      - ORCA's activation turned on system-wide a11y exposure), our smoke app registers as an
+      application peer on the bus during its hold window, and the raw-gdbus deep walk hit the
+      protocol-depth limit (the atspi node tree is navigable via AT client bindings, not raw
+      introspection; pyatspi API archaeology is a 1-session task if ever needed). THE HUMAN
+      EVIDENCE IS AUDIBLE: ORCA announces the smoke's widgets to the user directly when focused.
+      GP-2.2 SHIPPED (2026-11-29, CI green acb0e10): offscreen.rs — OffscreenGpu (wgpu
+      device/queue + vello::Renderer), render_to_texture into an RGBA8 offscreen texture,
       copy_texture_to_buffer readback, blit into a paint-kit Surface; GpuRenderError
       (NoAdapter/Wgpu/Vello/Readback); pollster dep for blocking on wgpu futures; device oracle:
       render a sine-fill scene through the GPU and verify pixels non-empty, probe-gated for
