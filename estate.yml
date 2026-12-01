@@ -1175,14 +1175,40 @@ repos:
       acquire on llvmpipe+Wayland times out per-frame in this shell (no compositor consumption;
       skip-handled, path alive) - full windowed-present verification lands with the device sweep
       on a real compositor. MENU INSET RE-SWEEP: the Pixel dropped off adb mid-sweep again (both
-      devices flaky on USB re-enumeration); on-device confirmation shots still pending re-plug.,
-      CI green, 548 tests) - owner set the 1.0 path: (1) 1.0 SHIPS WITH GP-4 (wgpu present) AND
-      GP-5 (backdrop blur/glass) - the ADR-0006 trigger gate is superseded by owner decision for
-      the 1.0 scope; the triggers remain the perf-evidence framework, now satisfied by mandate,
-      and the A53 measurement sweep feeds GP-4 sizing; (2) an rc.2 lands before 1.0 (the label
-      fix touched published widget-kit); (3) the measurement sweep runs now AND GPU evidence
-      work continues into January; (4) iOS parked past 1.0. MENU NIT ROOT-CAUSED AND FIXED: an
-      offscreen desktop probe at A53-class logical size reproduced the left-cut look
+      devices flaky on USB re-enumeration); on-device confirmation shots still pending re-plug.
+      GP-5 CORE IMPLEMENTED (2026-12-01, fresco 69895c6, CI green, 554 tests):
+      paint_kit::effects is the CPU reference - deterministic gaussian kernel (f64, radius <=
+      16) + separable region-clamped backdrop blur, output FNV-PINNED in the effects corpus (key
+      0x3a13f737, region (16,16,72,72) sigma 2.0, plus determinism / region isolation /
+      variance-reduction tests). The GPU pass (window-kit set_backdrop_blur) runs two separable
+      passes over ping-pong scene textures with region edge clamping and pass-through outside,
+      consuming THE SAME kernel taps the CPU applies (uniform array<vec4<f32>,9>) - so the
+      tolerance oracle (GP-3 block-mean metric) measured bad 0, worst 0, mean 0.00: identical
+      taps + identical integer regions converge to identical 8-bit output. WGSL LESSON banked:
+      uniform-address arrays require a 16-byte element stride - array<f32,33> is invalid, use
+      array<vec4<f32>,9> and index [k/4][k%4]; a broken pipeline surfaces as an InvalidResource
+      validation at set_pipeline (the checked-slot skip caught it - probe-gate skips must never
+      mask a first-real-run failure, and here it correctly reported). PROCESS LESSON: python
+      string replaces that silently no-op on anchor whitespace drift turned one clippy round
+      into three - read the exact lines and use targeted edits when patching already-formatted
+      code; and splice this ledger with full-sentence anchors, never mid-sentence substrings (a
+      mid-anchor splice scrambled the GP-4 record and was committed before verification -
+      reverted to 048120f and redone). GP-5 session 2 (remaining): the glass styling surface
+      (frosted-card widget or region compositing API) + on-device verification in the same
+      device sweep as GP-4's acceptance.as GP-4's acceptance. LEDGER RESTRUCTURE NEEDED
+      (tracked, 2026-12-01): the fresco notes block accumulated mid-sentence anchor appends
+      across many sessions - record headings nest into each other and bodies interleave (all
+      CONTENT present and YAML-valid, order scrambled); a dedicated session must extract each
+      record body and rebuild the block chronologically. RULE going forward: append new records
+      with the full-sentence anchor of the LAST record's final sentence, and verify the previous
+      record's heading+tail survive intact before commit. DECISION ROUND (2026-11-30, fresco
+      9d39665, CI green, 548 tests) - owner set the 1.0 path: (1) 1.0 SHIPS WITH GP-4 (wgpu
+      present) AND GP-5 (backdrop blur/glass) - the ADR-0006 trigger gate is superseded by owner
+      decision for the 1.0 scope; the triggers remain the perf-evidence framework, now satisfied
+      by mandate, and the A53 measurement sweep feeds GP-4 sizing; (2) an rc.2 lands before 1.0
+      (the label fix touched published widget-kit); (3) the measurement sweep runs now AND GPU
+      evidence work continues into January; (4) iOS parked past 1.0. MENU NIT ROOT-CAUSED AND
+      FIXED: an offscreen desktop probe at A53-class logical size reproduced the left-cut look
       pixel-exact, proving the blit (exact NN mapping) and layout (rects in viewport) innocent -
       the menus rendered flush to the corner with zero insets; fix is app-level inset frames
       (18px sides, 24px top/bottom) of empty fixed-size rows that paint nothing, applied to the
