@@ -1394,8 +1394,22 @@ repos:
       properly margined below the status bar); in-game pacing paint median 2717us, present
       median 7839us p90 7944us, fps median 34.8 - the present cost is nearly IDENTICAL to the
       Pixel's 7860us (both 1080x2400-class): the CPU present copy is resolution-bound and
-      device-independent, so the GP-4 target number holds across the fleet. file path against
-      unset HOME (a relative fallback path on Android lands on the read-only root).
+      device-independent, so the GP-4 target number holds across the fleet. STARVATION SELF-HEAL
+      SHIPPED AND TWO-DEVICE VERIFIED (2026-12-01, fresco 5c5201e, CI green, 555 tests): the
+      screen must never stay black - three consecutive presents slower than 300ms (the
+      starvation signature measures ~1s acquire timeouts) trigger a GpuPresent surface
+      re-initialization; persistence after the re-init budget drops to softbuffer permanently
+      with the verdict logged to gpu_debug.log. LIVE VERIFICATION with the debug build on BOTH
+      devices: A53 - frame 0 at 15.9ms, starvation detected, 3 re-inits, permanent fallback,
+      then 938 CONTINUOUS fast presents (median 7460us), screen recovered with insets intact;
+      Pixel - same cycle, 9 slow then 2066 fast (median 3398us), 2075 rows, zero freezes. Final
+      state: FORCE_GPU_DEBUG=false - Android ships softbuffer (the lifecycle feature task to
+      make GPU viable there stays tracked), GPU stays desktop opt-in, and the self-heal protects
+      any host that opts in. DESIGN RULE the verification reinforced: a fast path with a
+      health-detected permanent fallback turns unknown environment failures into measured,
+      logged degradation - the pacing evidence (present_us per row) survives every transition.
+      file path against unset HOME (a relative fallback path on Android lands on the read-only
+      root).
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
