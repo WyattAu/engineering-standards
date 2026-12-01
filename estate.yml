@@ -52,6 +52,14 @@ owner: WyattAu
 crates_io_user_id: 404181
 
 repos:
+  hash-kit:
+    area: infra
+    status: support
+    notes: "Non-cryptographic hashing kit: hash-fast (streaming-correct FxHash, split-write equivalence + avalanche properties) + hash-gear (Gear rolling windows for CDC, FastCDC-reference tables). Added 2026-11-30."
+    crates:
+      - hash-fast
+      - hash-gear
+
   math-kit:
     area: infra
     status: support

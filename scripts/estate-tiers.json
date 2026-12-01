@@ -60,6 +60,8 @@
   "font-shape": "L2",
   "formula-lang": "L0",
   "geo-kit": "L0",
+  "hash-fast": "L0",
+  "hash-gear": "L0",
   "healthkit": "L2",
   "http-errors": "L1",
   "hw-kit": "L1",
