@@ -52,6 +52,13 @@ owner: WyattAu
 crates_io_user_id: 404181
 
 repos:
+  num-kit:
+    area: infra
+    status: support
+    notes: "Numerical computing kit: num-linalg (Gaussian elimination with partial pivoting, Cholesky for SPD; residual bounds are property-tested; plychart's 4x Gaussian elimination is the A2 absorb target). Added 2026-11-30."
+    crates:
+      - num-linalg
+
   hash-kit:
     area: infra
     status: support
