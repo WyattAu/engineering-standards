@@ -1409,8 +1409,23 @@ repos:
       any host that opts in. DESIGN RULE the verification reinforced: a fast path with a
       health-detected permanent fallback turns unknown environment failures into measured,
       logged degradation - the pacing evidence (present_us per row) survives every transition.
-      file path against unset HOME (a relative fallback path on Android lands on the read-only
-      root).
+      OWNER DECISIONS RECORDED + IAI BENCHES ADOPTED (2026-12-01, fresco d973a71, CI green, 555
+      tests): (1) Android GPU surface-lifecycle feature CONFIRMED POST-1.0 - Android ships the
+      proven softbuffer present in 1.0; (2) the ledger restructure lands BEFORE 1.0 (the release
+      notes cite it); (3) release notes are ANNOUNCEMENT-GRADE for the crates.io audience; (4)
+      1.0 performance/allocation evidence adopts the estate's new measurement kits - iai
+      ADR-0022 benches (algo-kit pattern) + alloc-kit budget gates. FIRST IAI BASELINES LANDED
+      (paint-kit benches/iai.rs, iai-callgrind 0.16 matching the estate runner, harness=false,
+      std::hint::black_box): fill_rect full-frame 12.79M instructions, round rects 1.53M each,
+      slices 2.58M, backdrop blur 74.60M, glass card 75.24M - the tint composite is +0.85% over
+      raw blur (blur dominates; the GP-5 architecture confirmed by measurement). TOOLING
+      LESSONS: iai 0.14->0.16 moved black_box to std and the group macro wants 'benchmarks =
+      fn1, fn2'; the machine runner version must match the crate dep or the runner rejects it;
+      iai rejects doc comments on #[library_benchmark] fns; run the bench target alone (cargo
+      bench --bench iai) - the default cargo bench feeds libtest args to every harness.
+      Remaining pre-1.0: ledger restructure, announcement-grade release notes, the publish
+      dry-run + semver pass, ORCA demo (human), then 1.0.0 at the corpus clock (~Dec 24). file
+      path against unset HOME (a relative fallback path on Android lands on the read-only root).
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
