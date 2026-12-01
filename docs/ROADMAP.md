@@ -298,7 +298,7 @@ and honesty about which proof tier backs each claim.
 |----|------|--------|----------|
 | P-1 (pipe-kit standard) | ADR-0025: bounded handoffs over ds-ring, runtime-portable async (raw wakers), arenas for payload lifetimes, budgets via alloc-kit | done | docs/adr/0025 |
 | P-2 (pipe-kit seeds) | handoff primitives + stage contracts | done (2026-11-30) | pipe-kit 0.1.0: pipe-handoff (Handoff<T, CAP, P> over ds-ring; DropOldest + YieldBackpressure as type-level policies; oracle-differential; published 0.1.0, composed in estate-integration tests/enc_kit.rs). Async waker plumbing = P-4 |
-| P-3 (ds-arena) | region arena for pipeline payloads (Part 3 backlog item moves here) | pending | lands in ds-kit, consumed by pipe-kit |
+| P-3 (ds-arena) | region arena for pipeline payloads (Part 3 backlog item moves here) | done (2026-11-30) | ds-kit b53ff3d: ds-arena (u64-word chunks, bytemuck byte view, floor-to-word budget accounting, MAX_ALIGN 8 documented as the u64-storage contract) + ds-mpmc (Vyukov bounded MPMC, sanctioned unsafe, loom 3/3). pipe-kit consumes on demand |
 | P-4 (async waker handoff) | raw-waker blocking on the handoff, loom-modeled | done (2026-11-30) | pipe-async 0.1.0 (published, composed): AsyncChannel<T, CAP> - register + re-check waker protocol, close semantics. The loom model found a real lost wakeup on the close edge (close landing between recv's attempt-1 and registration parked the future forever); the step-3 re-check now covers the closed flag on both futures. Loom 3/3. T: Unpin documented as the v0.1 limitation (no-unsafe posture rules out pin-projection) |
 | X-1 (math-kit standard) | ADR-0026: laws are the API, witnesses by construction, three-tier proof honesty | done | docs/adr/0026 |
 | X-2 (math-cat) | categories, morphisms, injective witnesses, algebraic hierarchy | done (2026-11-30) | math-kit 0.1.0: math-cat (ed16dc0): Injective sealed witnesses (construction tier); Semigroup/Monoid/Group/Category law harnesses (property-test tier, behind the `laws` feature); lean tier claimed nowhere (A3 queue) |
@@ -313,7 +313,7 @@ kept re-implementing inline become shared leaves.
 |----|------|--------|----------|
 | R-1 (test-kit) | async executor probes (the busy_block_on/noop-waker pattern), poll assertion helpers, deterministic test paths | pending | currently copy-pasted in pipe-async tests |
 | R-2 (bench-kit) | deterministic fixture builders (no-RNG arithmetic chains, hostile patterns), bench-time assertion helpers, alloc-budget integration | pending | fixtures hand-built per kit |
-| R-3 (fuzz-kit pattern) | cargo-fuzz harness template + first targets | pending | enc-sbe hostile-input posture is the first target |
+| R-3 (fuzz-kit pattern) | cargo-fuzz harness template + first targets | done (2026-11-30) | enc-kit e2d27c8: enc-sbe decode_frame target (no-panic at every offset, header roundtrip identity); the pattern generalizes: one fuzz crate per hostile-input crate, exclude from parent workspace |
 
 ## Standing rule for both kits
 
