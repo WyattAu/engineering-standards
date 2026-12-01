@@ -42,6 +42,8 @@
   "delta-kit": "L0",
   "docs-core": "L2",
   "docs-pipeline": "L2",
+  "ds-arena": "L0",
+  "ds-mpmc": "L0",
   "ds-ring": "L0",
   "dsp-core": "L0",
   "dsp-spectral": "L1",

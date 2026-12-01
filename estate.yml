@@ -103,6 +103,8 @@ repos:
     notes: "Data structures, memory-budgeted (roadmap Part 3.2): ds-ring (SampleRing const-N, SpscRing acquire/release, loom models 2/2). Absorbs the survey's 4x ring duplication. Added 2026-11-29."
     crates:
       - ds-ring
+      - ds-arena
+      - ds-mpmc
 
   type-kit:
     area: infra
