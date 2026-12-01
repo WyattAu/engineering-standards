@@ -1214,10 +1214,16 @@ repos:
       boundary produced worst-delta 125 before the oracle caught it; aligning both sides to
       premultiplied + the identical integer formula converged them exactly. GP ladder status:
       GP-1..GP-5 all DONE; on-device verification (GP-4 pacing acceptance, GP-5 live) rides the
-      device sweep; rc.2 then 1.0.0 when the corpus clock clears (~Dec 24). DECISION ROUND
-      (2026-11-30, fresco 9d39665, CI green, 548 tests) - owner set the 1.0 path: (1) 1.0 SHIPS
-      WITH GP-4 (wgpu present) AND GP-5 (backdrop blur/glass) - the ADR-0006 trigger gate is
-      superseded by owner decision for the 1.0 scope; the triggers remain the perf-evidence
+      device sweep; rc.2 then 1.0.0 when the corpus clock clears (~Dec 24). RC.2 CUT
+      (2026-12-01, fresco a9f0de6, CI green, tag v0.9.0-rc.2, 555 tests): the second release
+      candidate snapshot - GP-1..GP-5 with byte-exact oracles, the AccessKit label contract fix,
+      menu safe-area insets, both showcase apps device-verified earlier in the cycle. Tag-only
+      (publish rides 1.0.0 at the corpus clock, ~Dec 24); CHANGELOG documents the cycle.
+      Remaining before 1.0: the device sweep (re-plug: menu-inset shots, GP-4 pacing acceptance,
+      GP-5 live), the ledger restructure session, the ORCA-audible demo (human step). DECISION
+      ROUND (2026-11-30, fresco 9d39665, CI green, 548 tests) - owner set the 1.0 path: (1) 1.0
+      SHIPS WITH GP-4 (wgpu present) AND GP-5 (backdrop blur/glass) - the ADR-0006 trigger gate
+      is superseded by owner decision for the 1.0 scope; the triggers remain the perf-evidence
       framework, now satisfied by mandate, and the A53 measurement sweep feeds GP-4 sizing; (2)
       an rc.2 lands before 1.0 (the label fix touched published widget-kit); (3) the measurement
       sweep runs now AND GPU evidence work continues into January; (4) iOS parked past 1.0. MENU
