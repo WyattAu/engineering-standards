@@ -92,6 +92,7 @@
   "outbox-kit": "L2",
   "percentile-kit": "L2",
   "pid-manager": "L2",
+  "pipe-async": "L1",
   "pipe-handoff": "L1",
   "ply-viz": "L1",
   "plychart": "L1",
