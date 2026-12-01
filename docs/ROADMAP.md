@@ -304,6 +304,17 @@ and honesty about which proof tier backs each claim.
 | X-2 (math-cat) | categories, morphisms, injective witnesses, algebraic hierarchy | done (2026-11-30) | math-kit 0.1.0: math-cat (ed16dc0): Injective sealed witnesses (construction tier); Semigroup/Monoid/Group/Category law harnesses (property-test tier, behind the `laws` feature); lean tier claimed nowhere (A3 queue) |
 | X-3 (math-graph) | CSR graphs, vertex/edge invariants, reachability | pending | |
 
+## Part 7: the rigor-aid kits (R-items)
+
+Benchmarking and testing rigor get kits too: the patterns this program
+kept re-implementing inline become shared leaves.
+
+| ID | Item | Status | Evidence |
+|----|------|--------|----------|
+| R-1 (test-kit) | async executor probes (the busy_block_on/noop-waker pattern), poll assertion helpers, deterministic test paths | pending | currently copy-pasted in pipe-async tests |
+| R-2 (bench-kit) | deterministic fixture builders (no-RNG arithmetic chains, hostile patterns), bench-time assertion helpers, alloc-budget integration | pending | fixtures hand-built per kit |
+| R-3 (fuzz-kit pattern) | cargo-fuzz harness template + first targets | pending | enc-sbe hostile-input posture is the first target |
+
 ## Standing rule for both kits
 
 No trait merges without its law harness; no claim without its proof
