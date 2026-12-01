@@ -1381,7 +1381,21 @@ repos:
       (zero cost when the path is off) and the panic hook covers desktop runs too. Tooling
       lesson: Android app stdout never reaches logcat from am-start launches - pull a debug FILE
       from the app files dir instead, and guard the file path against unset HOME (a relative
-      fallback path on Android lands on the read-only root).
+      fallback path on Android lands on the read-only root). A53 SWEEP + TWO-VENDOR STARVATION
+      CONFIRMATION (2026-12-01, both devices attached): the A53 accidentally ran the
+      instrumented GPU-ON APK (the debug-session build was still in the build dir when the sweep
+      installed it) and REPRODUCED the starvation signature EXACTLY - frame 0 present 9882us,
+      frame 30 present 1002743us, black screen - on Mali-G57/Exynos vs the Pixel's Tensor GPU:
+      the swapchain starvation is GENERAL to the Android surface lifecycle, vendor-independent,
+      with the same ~1.0s acquire-timeout signature on both. That upgrades the lifecycle feature
+      task's confidence: the fix (re-create GpuPresent on Android resume/resized, or self-heal
+      on starvation) is targeting a mechanism, not a driver bug. A53 SOFTBUFFER BASELINE
+      (GPU-off APK rebuilt from HEAD): menu insets VERIFIED on device (title and controls
+      properly margined below the status bar); in-game pacing paint median 2717us, present
+      median 7839us p90 7944us, fps median 34.8 - the present cost is nearly IDENTICAL to the
+      Pixel's 7860us (both 1080x2400-class): the CPU present copy is resolution-bound and
+      device-independent, so the GP-4 target number holds across the fleet. file path against
+      unset HOME (a relative fallback path on Android lands on the read-only root).
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
