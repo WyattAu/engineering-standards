@@ -1422,10 +1422,23 @@ repos:
       LESSONS: iai 0.14->0.16 moved black_box to std and the group macro wants 'benchmarks =
       fn1, fn2'; the machine runner version must match the crate dep or the runner rejects it;
       iai rejects doc comments on #[library_benchmark] fns; run the bench target alone (cargo
-      bench --bench iai) - the default cargo bench feeds libtest args to every harness.
-      Remaining pre-1.0: ledger restructure, announcement-grade release notes, the publish
-      dry-run + semver pass, ORCA demo (human), then 1.0.0 at the corpus clock (~Dec 24). file
-      path against unset HOME (a relative fallback path on Android lands on the read-only root).
+      bench --bench iai) - the default cargo bench feeds libtest args to every harness. SEMVER
+      PASS GREEN + ONE REAL CATCH (2026-12-01, fresco 6a6b7cc, CI green): cargo-semver-checks
+      across the 19 published crates (0.8.7 baselines -> 0.9.0-rc.2) verdict 19/19 'no semver
+      update required', and the pass caught a REAL latent bug: gpu_present.rs was wired
+      unconditionally while using wgpu behind the gpu-present feature, so any downstream user
+      building window-kit without the feature failed to compile (workspace feature unification
+      masked it in every local build) - now cfg-gated, verified standalone with and without the
+      feature. Also widget-kit's window-kit dep pins features=["winit"] (its example needs it;
+      the workspace entry is default-features=false). path-kit publish dry-run validated
+      (packages, compiles, uploads). 1.0 prep status: semver green, packaging validated, iai
+      baselines landed, decisions recorded; remaining = ledger restructure, announcement-grade
+      release notes, ORCA demo (human), then 1.0.0 at the corpus clock (~Dec 24). The 1.0
+      publish will run the dependency-ordered drip (~19 crates at the 10-min new-version
+      cadence) rehearsed from the 0.8.7 flow. Remaining pre-1.0: ledger restructure,
+      announcement-grade release notes, the publish dry-run + semver pass, ORCA demo (human),
+      then 1.0.0 at the corpus clock (~Dec 24). file path against unset HOME (a relative
+      fallback path on Android lands on the read-only root).
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
