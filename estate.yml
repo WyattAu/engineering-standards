@@ -73,6 +73,7 @@ repos:
     notes: "Mathematical foundations (roadmap Part 6, ADR-0026): math-cat (law-checked categories, morphisms, injective witnesses by construction, the algebraic hierarchy). Claims state their proof tier. Added 2026-11-30."
     crates:
       - math-cat
+      - math-graph
 
   pipe-kit:
     area: infra
