@@ -311,8 +311,8 @@ kept re-implementing inline become shared leaves.
 
 | ID | Item | Status | Evidence |
 |----|------|--------|----------|
-| R-1 (test-kit) | async executor probes (the busy_block_on/noop-waker pattern), poll assertion helpers, deterministic test paths | pending | currently copy-pasted in pipe-async tests |
-| R-2 (bench-kit) | deterministic fixture builders (no-RNG arithmetic chains, hostile patterns), bench-time assertion helpers, alloc-budget integration | pending | fixtures hand-built per kit |
+| R-1 (test-kit) | async executor probes (the busy_block_on/noop-waker pattern), poll assertion helpers, deterministic test paths | done (2026-11-30) | test-kit 0.1.0 (published, composed in estate-integration): busy_block_on (pins internally, async blocks work), noop contexts, poll_once -> Option, assert_ready/assert_pending. Panics are the assertion signal (dev-dep contract) |
+| R-2 (bench-kit) | deterministic fixture builders (no-RNG arithmetic chains, hostile patterns), bench-time assertion helpers, alloc-budget integration | done (2026-11-30) | bench-kit 0.1.0 (published, composed): bytes/seeded_bytes/sorted_u64/ramp_bytes/indices_u64 — deterministic by construction, coverage properties (odd strides touch every value) |
 | R-3 (fuzz-kit pattern) | cargo-fuzz harness template + first targets | done (2026-11-30) | enc-kit e2d27c8: enc-sbe decode_frame target (no-panic at every offset, header roundtrip identity); the pattern generalizes: one fuzz crate per hostile-input crate, exclude from parent workspace |
 
 ## Standing rule for both kits
