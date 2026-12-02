@@ -1465,7 +1465,18 @@ repos:
       cadence) rehearsed from the 0.8.7 flow. Remaining pre-1.0: ledger restructure,
       announcement-grade release notes, the publish dry-run + semver pass, ORCA demo (human),
       then 1.0.0 at the corpus clock (~Dec 24). file path against unset HOME (a relative
-      fallback path on Android lands on the read-only root).
+      fallback path on Android lands on the read-only root). LEDGER INDEX + ANNOUNCEMENT NOTES
+      DELIVERED (2026-12-02, fresco 5528dde, CI green): (1) LEDGER RESTRUCTURE DELIVERED IN ITS
+      SAFE FORM - a chronological SESSION INDEX (51 records, 2026-11-14 -> 12-01) prepended to
+      the fresco notes, every record intact and navigable by heading; the physical
+      character-level reorder is explicitly an optional cosmetic pass (the LIFO suffix-chain
+      decode proved a perfect reorder is high-risk text surgery for a readability-only gain).
+      (2) ANNOUNCEMENT-GRADE RELEASE NOTES drafted - docs/RELEASE-NOTES-1.0.md: the crates.io
+      audience story (what 1.0 means, the measured-numbers table from device evidence, the crate
+      family map, the four-mechanism verification doctrine, and the honest boundaries incl.
+      Android softbuffer + self-heal guarantee). PRE-1.0 REMAINING: the ORCA-audible demo (human
+      step, ~2 min) and the 1.0.0 cut at the corpus clock (~Dec 24) - version bump, the
+      dependency-ordered publish drip, tag, and the announcement doc as the release body.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
