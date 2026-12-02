@@ -1509,28 +1509,44 @@ repos:
       verification doctrine, and the honest boundaries incl. Android softbuffer + self-heal
       guarantee). PRE-1.0 REMAINING: the ORCA-audible demo (human step, ~2 min) and the 1.0.0
       cut at the corpus clock (~Dec 24) - version bump, the dependency-ordered publish drip,
-      tag, and the announcement doc as the release body. ALLOC BUDGETS SHIPPED (2026-12-02,
-      fresco cc0167e, CI green, 556 tests): decision 4 complete - the estate's BOTH measurement
-      kits now gate the 1.0 render path. paint-kit/tests/raster_budget.rs installs alloc-kit's
-      Tracking allocator, runs the corpus hot ops, and checks committed budgets in
-      raster.budget: fill_rect measures 0 allocs / 0 live bytes (the raster hot path is
-      ALLOCATION-FREE - a render change that starts heap-allocating fails CI with the measured
-      numbers), backdrop_blur and glass_card 1 alloc each (the scratch surface, dropped before
-      snapshot; end-state live bytes 0). alloc-kit rides as a git dev-dep (public repo, resolves
-      on CI, stripped at publish; Cargo.lock pins the commit). Combined with the iai instruction
-      baselines the 1.0 render evidence is: WHAT it draws is corpus-pinned to the byte, HOW MUCH
-      it computes is iai-pinned to the instruction, and HOW MUCH it allocates is budget-pinned
-      to the allocation. 1.0 PUBLISH PIPELINE AS ONE COMMAND (2026-12-02, fresco 91778c9, CI
-      green): scripts/publish-drip.sh - the 19 crates in dependency order computed from cargo
-      metadata (anim, audio, ecs, layout, path, phys, scene, text, paint, three, video, window,
-      charts, fluid, fx, image-fx, mesh, wave, widget), guards refusing non-1.0.0 workspace
-      versions and dirty trees, per-crate live verification via the crates.io max_version API
-      check, configurable gap (GAP=120s default, ~38 minutes total), --plan mode printing the
-      order without publishing (plan mode rehearsed; the version guard exercised against the
-      rc.2 workspace and refused correctly). One bug caught by rehearsing the plan: the ORDER
-      entries carry the fresco-prefix, so bare $c interpolation everywhere - the plan output was
-      the test that caught it. 1.0 day is now: bump version to 1.0.0, commit,
-      ./scripts/publish-drip.sh, tag v1.0.0, push, release body from docs/RELEASE-NOTES-1.0.md.
+      tag, and the announcement doc as the release body. 1.0.0 RELEASED (2026-12-02, tag v1.0.0,
+      release live at github.com/WyattAu/fresco/releases/tag/v1.0.0): THE MILESTONE IS CLOSED.
+      The publish drip ran the 19 crates at 1.0.0 in dependency order (anim, audio, ecs, layout,
+      path, scene, text, paint, phys, three, fluid, fx, image-fx, mesh, charts, window, widget,
+      video, wave - order recomputed to include DEV dependencies after phys-kit's dev-dep
+      paint-kit blocked packaging at the naive normal-only order), all 19 verified live at 1.0.0
+      via the crates.io API. The drip needed three script fixes found by running it for real:
+      crates.io 403s curl without a User-Agent (empty body killed the JSON verification), cargo
+      publish has no --version flag (version comes from the manifest), and the widget<->window
+      dev-dep cycle required a temporary dev-dep strip for window's packaging (the 0.8.7-proven
+      dance, restored immediately after). The GitHub release carries the announcement body
+      (docs/RELEASE-NOTES-1.0.md). Post-release state: the dev-dep restore commit is locally
+      verified with CI queued behind GitHub runner congestion; the announcement doc is the
+      release body; fresco 1.0 is LIVE on crates.io. Remaining tracked: Android GPU
+      surface-lifecycle feature (post-1.0, two-vendor repro + instrumentation in place), ledger
+      physical reorder (cosmetic), alloc-kit budget-gate wiring into rust-kit budgets input
+      (infrastructure-side). ALLOC BUDGETS SHIPPED (2026-12-02, fresco cc0167e, CI green, 556
+      tests): decision 4 complete - the estate's BOTH measurement kits now gate the 1.0 render
+      path. paint-kit/tests/raster_budget.rs installs alloc-kit's Tracking allocator, runs the
+      corpus hot ops, and checks committed budgets in raster.budget: fill_rect measures 0 allocs
+      / 0 live bytes (the raster hot path is ALLOCATION-FREE - a render change that starts
+      heap-allocating fails CI with the measured numbers), backdrop_blur and glass_card 1 alloc
+      each (the scratch surface, dropped before snapshot; end-state live bytes 0). alloc-kit
+      rides as a git dev-dep (public repo, resolves on CI, stripped at publish; Cargo.lock pins
+      the commit). Combined with the iai instruction baselines the 1.0 render evidence is: WHAT
+      it draws is corpus-pinned to the byte, HOW MUCH it computes is iai-pinned to the
+      instruction, and HOW MUCH it allocates is budget-pinned to the allocation. 1.0 PUBLISH
+      PIPELINE AS ONE COMMAND (2026-12-02, fresco 91778c9, CI green): scripts/publish-drip.sh -
+      the 19 crates in dependency order computed from cargo metadata (anim, audio, ecs, layout,
+      path, phys, scene, text, paint, three, video, window, charts, fluid, fx, image-fx, mesh,
+      wave, widget), guards refusing non-1.0.0 workspace versions and dirty trees, per-crate
+      live verification via the crates.io max_version API check, configurable gap (GAP=120s
+      default, ~38 minutes total), --plan mode printing the order without publishing (plan mode
+      rehearsed; the version guard exercised against the rc.2 workspace and refused correctly).
+      One bug caught by rehearsing the plan: the ORDER entries carry the fresco-prefix, so bare
+      $c interpolation everywhere - the plan output was the test that caught it. 1.0 day is now:
+      bump version to 1.0.0, commit, ./scripts/publish-drip.sh, tag v1.0.0, push, release body
+      from docs/RELEASE-NOTES-1.0.md.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
