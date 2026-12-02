@@ -52,6 +52,20 @@ owner: WyattAu
 crates_io_user_id: 404181
 
 repos:
+  test-kit:
+    area: infra
+    status: support
+    notes: "Testing-rigor kit (roadmap Part 7 R-1): test-kit crate (busy_block_on executor probe, noop contexts, Ready/Pending assertions). Dev-dependency by design; panics are the assertion signal. Added 2026-11-30."
+    crates:
+      - test-kit
+
+  bench-kit:
+    area: infra
+    status: support
+    notes: "Benchmarking-rigor kit (roadmap Part 7 R-2): bench-kit crate (deterministic fixture builders — arithmetic chains, xorshift64* seeded streams, sorted sequences). iai counters reproduce run-to-run. Added 2026-11-30."
+    crates:
+      - bench-kit
+
   num-kit:
     area: infra
     status: support
