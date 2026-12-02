@@ -1490,7 +1490,18 @@ repos:
       family map, the four-mechanism verification doctrine, and the honest boundaries incl.
       Android softbuffer + self-heal guarantee). PRE-1.0 REMAINING: the ORCA-audible demo (human
       step, ~2 min) and the 1.0.0 cut at the corpus clock (~Dec 24) - version bump, the
-      dependency-ordered publish drip, tag, and the announcement doc as the release body.
+      dependency-ordered publish drip, tag, and the announcement doc as the release body. ALLOC
+      BUDGETS SHIPPED (2026-12-02, fresco cc0167e, CI green, 556 tests): decision 4 complete -
+      the estate's BOTH measurement kits now gate the 1.0 render path.
+      paint-kit/tests/raster_budget.rs installs alloc-kit's Tracking allocator, runs the corpus
+      hot ops, and checks committed budgets in raster.budget: fill_rect measures 0 allocs / 0
+      live bytes (the raster hot path is ALLOCATION-FREE - a render change that starts
+      heap-allocating fails CI with the measured numbers), backdrop_blur and glass_card 1 alloc
+      each (the scratch surface, dropped before snapshot; end-state live bytes 0). alloc-kit
+      rides as a git dev-dep (public repo, resolves on CI, stripped at publish; Cargo.lock pins
+      the commit). Combined with the iai instruction baselines the 1.0 render evidence is: WHAT
+      it draws is corpus-pinned to the byte, HOW MUCH it computes is iai-pinned to the
+      instruction, and HOW MUCH it allocates is budget-pinned to the allocation.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
