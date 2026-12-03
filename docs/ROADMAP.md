@@ -133,7 +133,7 @@ Every algorithm carries a recorded incumbent:
 | A0 | Estate survey: grep all repos for re-implemented algorithms (search/sort/hash/rng/accumulators/windows); produce the absorb/retire matrix | matrix lands in this repo as `docs/algo-survey.md`; every row has file:line evidence |
 | A1 | Seed workspace with 3 crates from the survey's top-redundancy rows (likely `algo-accum`, `algo-search`, `algo-rng`) | each: oracle + proptest + iai budgets green in rust-kit CI; tier-A lint posture |
 | A2 | Migration sweep: consumers switch, absorbed crates shrink, CONSUMERS registered | estate-audit debt for absorbed crates reports zero; M-7 linter passes on algo-kit's own dep graph |
-| A3 | Proof deepening: kani on all L0 crates; Lean theorems for the 5 most load-bearing properties (e.g., penny-safety of fixed-point ops, monotonicity of quantile estimators) | `#print axioms` clean, no `sorry`, proofs listed in each crate's REQUIREMENTS.md |
+| A3 | Proof deepening: kani on all L0 crates; Lean theorems for the 5 most load-bearing properties (e.g., penny-safety of fixed-point ops, monotonicity of quantile estimators) | `#print axioms` clean, no `sorry`, proofs listed in each crate's REQUIREMENTS.md. Progress (2026-12-03): Lean half done for math-kit — math-kit-proofs v0.1.0 (d3dbc5d, Proofs CI green; 10/13 theorems axiom-free). Kani half: first L0 crate done — type-fixed penny-safety harnesses (type-kit 26d2c06): totality, exactness vs raw checked i128, unit identities, order preservation, all VERIFIED exhaustively (kani 0.67.0), REQUIREMENTS.md records the ladder. Remaining: kani sweep across the other L0 crates |
 
 ### 2.6 Interlocks
 
