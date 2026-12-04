@@ -40,6 +40,16 @@ Changes to either canon require an ADR, like any other change here.
 | 11 | **Release**: CHANGELOG + tag; per-language publisher with provenance/attestation (release-plz / uv+trusted publishing / changesets / goreleaser / attested binaries). | reproducible, attributable artifacts |
 | 12 | **Forgejo adapter**: thin `.forgejo/workflows/*.yml` calling the same scripts. | self-hosted mirroring stays cheap because scripts are canonical |
 
+## Persisted state: the estate data envelope
+
+Every file a component writes as durable runtime state uses the estate
+data envelope — `{"fmt":"estate.data","ver":N,"kind":"<crate>.<purpose>",
+"updated_at":RFC3339,"data":{…}}` — with atomic writes, deterministic
+serialization, kind validation on load, and loud state loss. Normative
+rules and the reference implementation (clawdius-core `datafmt`):
+[docs/data-envelope.md](docs/data-envelope.md). New state files without
+the envelope are review blockers.
+
 ## Coverage tiers (informational defaults)
 
 | Language | a | b | c |
