@@ -65,7 +65,7 @@ jobs:
         run: cargo install --locked cargo-cyclonedx
       - name: CycloneDX SBOM (OMNI-CORE 11h)
         run: cargo cyclonedx --output-format json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sbom
           path: "*.cdx.json"
