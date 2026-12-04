@@ -1,0 +1,44 @@
+# Weekly dependency-health sweep over the kit repos (ROADMAP Part 8 O-2).
+# Canonical logic: scripts/dep-health-sweep.py (workflows call scripts;
+# OMNI-CORE 5). Detection only - the run NEVER fixes anything. Response
+# playbooks, including the same-commit vet rule and the expiry discipline,
+# live in docs/dependency-response.md.
+#
+# Cron: Tue 07:00 UTC. A low-traffic slot chosen to be distinct from the
+# other scheduled sweeps (estate-audit Mon 06:00, security Fri 08:00) and
+# away from the working-day push peak. Detection bound is therefore 7 days.
+#
+# Reporting surface: a job-summary table plus inline ::error/::warning
+# annotations. No issue is opened automatically and nothing is auto-fixed:
+# every response is a human action through the runbook, so a bump always
+# lands as a reviewed commit, never as a bot mutation.
+
+name: deps-health
+
+on:
+  schedule:
+    - cron: "0 7 * * 2" # Tue 07:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deps-health
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      # Prebuilt binaries from GitHub Releases: the sweep reads lockfiles
+      # only, so no rust toolchain is installed at all.
+      - uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
+        with:
+          tool: cargo-audit,cargo-deny
+      - name: dependency-health sweep (kit repos)
+        run: python3 scripts/dep-health-sweep.py
