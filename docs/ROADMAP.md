@@ -192,6 +192,44 @@ the redundancy sweep (M-14) scores all three together.
 
 ---
 
+## Part 8: the operations plane (opened 2026-12-04)
+
+The seven concern-planes are built and verified (Parts 1-7, phases
+A0-A3 closed 2026-12-04). Part 8 runs the estate as an operation:
+dependency health, hygiene automation, adoption measurement, release
+breadth, and the Forgejo decision. Ranking rationale: construction is
+done, so the marginal value is in breadth, debt-burning, and making
+the existing gates load-bearing - not in new kit planes.
+
+| ID | Item | Why | Acceptance |
+|----|------|-----|------------|
+| O-1 | `kani` input in rust-kit | 18 crates carry cfg(kani) harnesses verified locally; a shared opt-in input makes model-checking scaffold-default | done (2026-12-04): boolean `kani` + pinned `kani-version` (installer asserts) + `kani-args`; per-repo proven shape mirrors type-kit b602de1 / ds-kit 5977fc7 |
+| O-2 | dependency-health automation | this week's yank (pin-project-lite) and CVEs (cookie, url, dalek) were handled manually under time pressure | weekly cargo-deny/audit scheduled runs with a runbook; yank detection on lockfiles; response time on the audit page |
+| O-3 | hygiene automation | 1,435 committed target/ files, workstation-absolute .cargo/config.toml in 2 repos, tmpfs fills, and orphan processes were all found manually | sys-check extensions: tracked-artifact detection, tmpfs watermark, orphan-process report |
+| O-4 | adoption telemetry | M-5/M-6 budget numbers wait on consumers nobody measures | estate-audit extension: declared crates vs actually-depended crates per tier; adoption on the audit page |
+| O-5 | release-kit breadth | 1 of 306 repos ever released; M-10 path unexercised at scale | next 5 releases go through release-kit (gate -> SBOM -> publish) |
+| O-6 | Forgejo execution (M-4) | ADR-0023 deadline 2027-02-27 | migration plan + cutover date decided by 2027-01-15 |
+| O-7 | consumption sweeps | M-14 baseline 13,378 groups (2026-11); drift since unknown | quarterly sweep; new byte-identical groups become A2 work items (first re-sweep running) |
+
+Open carry-overs logged 2026-12-04: ds-arena/ds-mpmc estate-registered
+as published but absent from crates.io (publish is an owner nod -
+irreversible); EvergreenShims percentile migration blocked on a
+foreign in-flight slice; clawdius pricing-contract decision (the
+pinned tests in billing.rs document that the annual "2 months free"
+discount cancels algebraically and Monthly truncates - changing that
+is an owner decision with revenue attached).
+
+### Standing rules additions (2026-12-04)
+
+Blast-radius triage picks the gate tier per change: T1 research/offline
+tooling gets lightweight gates; T2 control-plane/risk gets the full
+suite plus dirty-machine testing; T3 hot-path/execution gets
+asm/synthesis audits, sanitizers, and constraint-space tests (bounds,
+overflow, rounding). Money-paths use fixed-point or checked arithmetic
+with pinned contracts: no silent overflow, no silent behavior change
+(the D1 proration lesson: a pinning test per documented behavior,
+contract changes decided by the owner, never refactored silently).
+
 ## Session status (2026-12-04)
 
 A2 and A3 closed. Council decisions D1/D4/D5/D7 executed; D2 and D3

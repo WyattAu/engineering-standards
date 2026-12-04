@@ -66,6 +66,21 @@ on:
         required: false
         default: false
         type: boolean
+      kani:
+        description: "Model-check cfg(kani) harnesses via cargo kani (roadmap A3; crate REQUIREMENTS.md records the ladder)"
+        required: false
+        default: false
+        type: boolean
+      kani-version:
+        description: "kani-verifier version to install and assert (MUST match the version the local REQUIREMENTS.md verdicts were recorded with)"
+        required: false
+        default: "0.67.0"
+        type: string
+      kani-args:
+        description: "Extra cargo kani args (e.g. '-Z stubbing' where a harness stubs libm, '--jobs 1' under CI memory ceilings)"
+        required: false
+        default: ""
+        type: string
       bench-runner:
         description: "Runs-on label for the bench job (route to a pinned-core runner; ADR-0022 M-2)"
         required: false
@@ -553,6 +568,31 @@ jobs:
         env:
           MIRIFLAGS: ${{ inputs.miri-flags }}
         run: cargo +nightly miri test --lib $PKG_FLAG
+
+  # Model checking (roadmap A3). Exits nonzero on any harness failure;
+  # the installed kani-verifier version is asserted against the pin so
+  # local REQUIREMENTS.md verdicts and CI verdicts are comparable.
+  kani:
+    if: ${{ inputs.kani }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: model-checking/kani-github-action@69d357bade1eb7b32bc3fc3d5c3d173c5bfa5237  # v1
+        with:
+          kani-version: ${{ inputs.kani-version }}
+          command: |
+            cargo kani ${{ inputs.kani-args }}
+
+      - name: no-tracked-build-artifacts guard
+        run: |
+          if git ls-files --error-unmatch .cargo/config.toml >/dev/null 2>&1; then
+            echo "::error::committed .cargo/config.toml (accessctl-incident pattern) - untrack it"
+            exit 1
+          fi
 
   wasm:
     if: ${{ inputs.wasm }}
