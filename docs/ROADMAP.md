@@ -192,6 +192,23 @@ the redundancy sweep (M-14) scores all three together.
 
 ---
 
+## Session status (2026-12-04)
+
+A2 and A3 closed. Council decisions D1/D4/D5/D7 executed; D2 and D3
+resolved to staged plans (dalek reachability analysis; wire-kit
+substrate frozen).
+
+| ID | Status | Evidence |
+|----|--------|----------|
+| A3 (kani half) | done | 18/18 L0 crates kani-verified (0.67.0), zero real violations, REQUIREMENTS.md ladders per crate; kani CI rollout: type-kit pilot proven, 8 replications in flight |
+| A3 (lean half) | done | math-kit-proofs v0.1.0 (d3dbc5d): 13 theorems, zero sorry, 10 axiom-free, Proofs CI green |
+| A2 (percentile sweep) | done | plychart e361a57, CivitForge 414c3b0, aether-core ac825e9, crawlkit ffa6f316, aileron-maint 85ae722; EvergreenShims blocked (foreign slice) |
+| A2 (money audit) | done, findings escalated | clawdius x3 + invoice-kit justified-not-absorbed (measured); D1 discovery: the proration chain cancels algebraically - Annual charges FULL list (the "2 months free" x10 never survives), Monthly truncates 2900 -> 2892; behavior pinned by tests (clawdius 6ad724c), the pricing-contract decision filed for the owner |
+| D4 (fresco) | archived, retirement trivially safe | fork delta = 1 superseded docs commit (+18 lines); archive docs/FORK-DELTA.md + bundle (fresco-phase3 badeb30); zero code commits |
+| D5 (estate.yml) | done | 21 unregistered repos registered (count was 21, not 27), class emptied, audit ERROR 30 -> 7 (remainder pre-existing non-D5); follow-up: ds-arena/ds-mpmc registered as published but absent from crates.io |
+| D7 (orphans) | stood down | the 15-process flock died in infra restarts; remainder is a 489MB dev server (spawner: week-old next dev, port 3107) - negligible, left for the owning session |
+| hygiene | fixed | num-kit + hash-kit had 1,435 committed target/ files - untracked with .gitignore (0a01e6a, 1e3c251); aileron-maint: yanked pin-project-lite -> 0.2.19 + cookie/url CVE bumps (39a8455, a9020b0) |
+
 ## Session status (2026-11-29)
 
 Corrections against this roadmap's first draft: M-7 was already implemented
