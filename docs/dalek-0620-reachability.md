@@ -2,7 +2,7 @@
 
 Status: FINAL (analysis date 2026-12-04)
 Verdict: NOT-REACHABLE
-Decision: path (b) — dated ignore entries in the audit configs, no dalek-5 bump, no major release.
+Decision: path (b) - dated ignore entries in the audit configs, no dalek-5 bump, no major release.
 Owner: WyattAu estate ops. Expiry: 2027-03-04 (90 days).
 
 ## 1. Advisory summary
