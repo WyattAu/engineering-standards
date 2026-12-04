@@ -1,8 +1,8 @@
 # The estate data envelope (estate.data v1)
 
-Every file a clawdius component writes as **durable runtime state** —
+Every file a clawdius component writes as **durable runtime state**  - 
 configs, caches, indexes, session stores, anything saved and read back
-later — uses one self-describing JSON envelope. No bare payload blobs.
+later  -  uses one self-describing JSON envelope. No bare payload blobs.
 
 ## The envelope
 
@@ -21,7 +21,7 @@ later — uses one self-describing JSON envelope. No bare payload blobs.
 1. **Envelope, always.** Loaders reject files whose `fmt` is not
    `estate.data` (a file without the envelope is not estate data).
 2. **`kind` is a namespaced identifier** (`<crate>.<purpose>`); loaders
-   validate it — a file of one kind is never loaded as another,
+   validate it  -  a file of one kind is never loaded as another,
    regardless of path.
 3. **`ver` is the payload schema version.** Bump on breaking payload
    changes. Loaders reject versions newer than they know (never guess
@@ -30,9 +30,9 @@ later — uses one self-describing JSON envelope. No bare payload blobs.
 4. **Atomic writes.** tmp file + rename; a crash never leaves a torn
    file.
 5. **Deterministic serialization.** Payload maps use sorted keys
-   (BTreeMap) — identical state serializes to identical bytes.
+   (BTreeMap)  -  identical state serializes to identical bytes.
 6. **Loud state loss.** A corrupt file starts empty, but logs the
-   failure — state loss is never silent. The loader decides the
+   failure  -  state loss is never silent. The loader decides the
    fallback; the reader of the log decides whether it matters.
 7. **One file per kind**, under the component's state directory
    (user-level: `~/.local/share/clawdius/`; repo-level: the repo's
@@ -41,14 +41,14 @@ later — uses one self-describing JSON envelope. No bare payload blobs.
 ## Reference implementation
 
 `clawdius-core`'s `datafmt` module (`save`/`load`, atomic, validating)
-— the gateway chat-state is the migrated reference consumer.
+ -  the gateway chat-state is the migrated reference consumer.
 Conformance tests live beside it (round-trip, kind mismatch,
 non-envelope rejection, newer-version rejection, atomic write,
 deterministic bytes).
 
 ## Enforcement
 
-- The loader validates on every read (rules 1–3, 6) — conformance is
+- The loader validates on every read (rules 1-3, 6)  -  conformance is
   not optional at read time.
 - New state files without the envelope are review blockers.
 - TODO(datafmt-lint): a walker that scans state directories for bare
