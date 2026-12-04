@@ -12,6 +12,12 @@ drift that silently rot an estate of this size:
   2. **Coverage debt** — a published crate is never composed by any
      consumer suite, so nothing proves it still works with its neighbours.
 
+It also measures **adoption** (INFO-class telemetry, non-blocking): which
+repos in the local dev tree actually depend on each published crate, read
+from their Cargo.lock name tables. M-5/M-6 budget numbers assume "adoption
+arrives as consumers adopt"; this section is what makes that claim
+measurable instead of assumed.
+
 Usage:
     estate-audit.py                  # audit, human-readable report, exit 1 on errors
     estate-audit.py --json           # machine-readable findings
@@ -167,6 +173,134 @@ COVERAGE_EXEMPT = {
 
 DORMANT_DAYS = 120  # no push for this long = dormant, unless pinned as core
 
+# --- adoption telemetry -----------------------------------------------------
+# A crate published more than this many days ago with zero consumers anywhere
+# in the dev tree is DEBT (the "one implementation, many consumers" doctrine:
+# a crate nobody composes is a second implementation waiting to happen).
+# Newer crates get the benefit of the doubt; adoption gaps are otherwise
+# INFO-class and never block the gate.
+ADOPTION_DEBT_DAYS = 30
+
+# Local checkout root of the estate. The audit's consumer-pin checks read
+# GitHub (the entitlement question); adoption reads the dev tree (the
+# reality question). Override with ESTATE_DEV_ROOT on machines that keep
+# checkouts elsewhere.
+DEV_ROOT = pathlib.Path(
+    os.environ.get("ESTATE_DEV_ROOT",
+                   pathlib.Path.home() / "dev/src/github.com" / OWNER))
+
+
+def load_tiers() -> tuple[dict[str, str], list[str]]:
+    """crate -> L0..L3 from scripts/estate-tiers.json.
+
+    Entries found outside the `tiers` table (hand-edit drift: the file is
+    regenerated as one table, so top-level scalars mean someone appended at
+    the wrong nesting level) are merged for lookup AND returned, so the
+    audit reports the drift instead of silently honouring it.
+    """
+    path = ROOT / "scripts" / "estate-tiers.json"
+    if not path.exists():
+        return {}, []
+    raw = json.loads(path.read_text())
+    tiers = dict(raw.get("tiers") or {})
+    strays = sorted(
+        k for k, v in raw.items()
+        if k not in ("_comment", "tiers") and isinstance(v, str)
+    )
+    for k in strays:
+        tiers.setdefault(k, raw[k])
+    return tiers, strays
+
+
+def scan_dev_tree(dev_root: pathlib.Path) -> dict[str, dict[str, list[str]]]:
+    """crate consumption table built from the dev tree's Cargo.locks.
+
+    The lockfile name-table is the truth for "actually depended": cargo only
+    records a package it resolved into the build graph, with the version it
+    resolved to. Workspace members and path-only deps appear there too, so
+    the publishing repo is excluded downstream; a registry dependency in any
+    OTHER repo's lockfile is adoption evidence.
+
+    Scan depth is bounded at two levels (`repo/Cargo.lock` plus one subdir
+    level, the sqlite-side / fuzz pattern the pin check already models).
+    Deeper lockfiles are test fixtures and example sandboxes; they would
+    inflate consumer counts without being adoption.
+    """
+    out: dict[str, dict[str, list[str]]] = {}
+    if not dev_root.is_dir():
+        return out
+    import tomllib
+
+    locks = sorted(dev_root.glob("*/Cargo.lock"))
+    locks += sorted(dev_root.glob("*/*/Cargo.lock"))
+    for lock in locks:
+        rel = lock.relative_to(dev_root)
+        try:
+            data = tomllib.loads(lock.read_text())
+        except (tomllib.TOMLDecodeError, OSError, UnicodeDecodeError) as exc:
+            print(f"warn: could not parse {rel}: {exc}", file=sys.stderr)
+            continue
+        table = out.setdefault(rel.parts[0], {})
+        for pkg in data.get("package", []):
+            name, ver = pkg.get("name"), pkg.get("version")
+            if name and ver and ver not in table.setdefault(name, []):
+                table[name].append(ver)
+    return out
+
+
+def adoption(man: Manifest, crates: dict, dev_tree: dict,
+             tiers: dict) -> dict | None:
+    """Per published crate: who actually depends on it, and at what version.
+
+    Returns None-shaped data only when the dev tree itself is missing (the
+    caller guards), because a missing tree must not read as "zero
+    adoption": absence of evidence from a tree that was never scanned is
+    the same lie as loop 25's invisible private repos.
+    """
+    declared: dict[str, str] = {}
+    for repo, entry in man.repos.items():
+        for crate in entry.get("crates", []) or []:
+            declared[crate] = repo
+
+    today = dt.date.today()
+    rows: list[dict] = []
+    debt: list[dict] = []
+    for crate, repo in sorted(declared.items()):
+        if crate not in crates:
+            continue  # unpublished: already an error in the manifest check
+        consumers = sorted(
+            r for r, table in dev_tree.items()
+            if r != repo and crate in table
+        )
+        versions = sorted({v for r in consumers for v in dev_tree[r][crate]})
+        row = {"crate": crate, "tier": tiers.get(crate, "-"), "repo": repo,
+               "consumers": consumers, "versions": versions}
+        rows.append(row)
+        if not consumers:
+            reason = exempt(crate)
+            if reason:
+                row["exempt"] = reason
+                continue
+            published = (crates[crate].get("created")
+                         or crates[crate].get("updated") or "")
+            if published:
+                age = (today - dt.date.fromisoformat(published)).days
+                row["published"] = published
+                row["age_days"] = age
+                if age > ADOPTION_DEBT_DAYS:
+                    row["debt"] = True
+                    debt.append(row)
+    adopted = sum(1 for r in rows if r["consumers"])
+    return {
+        "dev_root": str(DEV_ROOT),
+        "repos_scanned": len(dev_tree),
+        "published": len(rows),
+        "adopted": adopted,
+        "ratio": round(adopted / len(rows), 3) if rows else 0.0,
+        "crates": rows,
+        "debt": debt,
+    }
+
 
 # --------------------------------------------------------------------------
 # network
@@ -235,6 +369,10 @@ def fetch_crates() -> dict:
             out[c["name"]] = {
                 "max_stable": c.get("max_stable_version"),
                 "updated": (c.get("updated_at") or "")[:10],
+                # First-publish date. Adoption debt ages on this, not
+                # updated_at: a republish would otherwise reset the clock
+                # on a crate that has never had a consumer.
+                "created": (c.get("created_at") or "")[:10],
                 "downloads": c.get("downloads", 0),
             }
         if len(crates) < 100:
@@ -441,7 +579,9 @@ def fnmatch(name: str, pattern: str) -> bool:
     return name == pattern
 
 
-def audit(man: Manifest, repos: list[dict], crates: dict, pins_by_repo: dict) -> list[dict]:
+def audit(man: Manifest, repos: list[dict], crates: dict, pins_by_repo: dict,
+          adoption_data: dict | None = None,
+          tier_strays: list[str] | None = None) -> list[dict]:
     findings: list[dict] = []
     gh = {r["name"]: r for r in repos}
     now = dt.datetime.now(dt.UTC)
@@ -604,6 +744,31 @@ def audit(man: Manifest, repos: list[dict], crates: dict, pins_by_repo: dict) ->
                 f"last push {pushed} ({age}d) but status={entry['status']}",
                 f"mark status=dormant, or set a dormancy exemption")
 
+    # --- adoption telemetry (INFO / DEBT, never blocking) -------------------
+    if tier_strays:
+        add("info", "estate-tiers.json",
+            f"{len(tier_strays)} tier entries sit outside the tiers table: "
+            f"{', '.join(tier_strays)}",
+            "regenerate the file; readers take the `tiers` table only, so "
+            "these entries are dead weight as written")
+    if adoption_data is None:
+        add("info", "adoption",
+            f"dev tree not found at {DEV_ROOT}; adoption not measured",
+            "clone estate repos under the dev root, or set ESTATE_DEV_ROOT")
+    else:
+        # Zero-consumer crates older than ADOPTION_DEBT_DAYS are DEBT: a
+        # published crate nobody depends on anywhere in the dev tree is a
+        # maintenance liability with no consumer to justify it. This is a
+        # wider net than the coverage check above, which only sees the
+        # CONSUMERS entitlement list; this one sees every local checkout.
+        for row in adoption_data["debt"]:
+            add("debt", row["crate"],
+                f"adoption: published {row['published']} "
+                f"({row['age_days']}d ago), zero consumer repos in the "
+                f"dev tree (repo {row['repo']})",
+                "dogfood it from a consumer repo, or mark it orphan in "
+                "estate.yml")
+
     return findings
 
 
@@ -615,7 +780,7 @@ SEV = {"error": 2, "drift": 1, "debt": 0, "dormant": 0, "info": -1}
 
 
 def report(findings: list[dict], man: Manifest, repos: list[dict], crates: dict,
-           pins_by_repo: dict) -> None:
+           pins_by_repo: dict, adoption_data: dict | None = None) -> None:
     by_kind: dict[str, list[dict]] = {}
     for f in findings:
         by_kind.setdefault(f["kind"], []).append(f)
@@ -654,6 +819,41 @@ def report(findings: list[dict], man: Manifest, repos: list[dict], crates: dict,
             # ask, so it prints once, as the fix line.
             if f["fix"]:
                 print(f"      -> {f['fix']}")
+
+    # --- adoption -----------------------------------------------------------
+    # INFO-class telemetry: how many published crates the dev tree actually
+    # depends on. Feeds the M-5/M-6 budget question ("do consumers exist?")
+    # with a measurement instead of an assumption. Never affects the exit
+    # code; only its zero-consumer debt rows reach the DEBT section above.
+    print()
+    print("--- ADOPTION (dev-tree Cargo.lock consumers) " + "-" * 26)
+    if adoption_data is None:
+        print(f"  not measured: no dev tree at {DEV_ROOT}")
+    else:
+        print(f"  dev tree: {adoption_data['dev_root']} "
+              f"({adoption_data['repos_scanned']} repos with lockfiles)")
+        print(f"  published crates: {adoption_data['published']}   "
+              f"with >=1 consumer: {adoption_data['adopted']}   "
+              f"adoption ratio: {adoption_data['ratio'] * 100:.1f}%")
+        rows = sorted(adoption_data["crates"],
+                      key=lambda r: (-len(r["consumers"]), r["crate"]))
+        for r in rows:
+            note = ""
+            if r["consumers"]:
+                note = f"{len(r['consumers'])} consumer repos: " \
+                       f"{', '.join(r['consumers'])}"
+            elif "exempt" in r:
+                note = f"0 consumer repos [exempt: {r['exempt']}]"
+            elif r.get("debt"):
+                note = (f"0 consumer repos [DEBT: published "
+                        f"{r.get('published', '?')}, "
+                        f"{r.get('age_days', '?')}d]")
+            else:
+                note = (f"0 consumer repos [pending: published "
+                        f"{r.get('published', '?')}, "
+                        f"{r.get('age_days', '?')}d]")
+            print(f"  {r['crate']} ({r['tier']}): {note}")
+    print()
     print()
 
 
@@ -823,7 +1023,15 @@ def main() -> int:
         print(f"synced {n} repo block(s) in {MANIFEST.relative_to(ROOT)}")
         return 0
 
-    findings = audit(man, repos, crates, pins_by_repo)
+    # Adoption is a local measurement (dev-tree lockfiles); it runs in both
+    # online and offline modes. An empty tree means "not measured", never
+    # "zero adoption" -- see adoption().
+    tiers, tier_strays = load_tiers()
+    dev_tree = scan_dev_tree(DEV_ROOT)
+    adoption_data = adoption(man, crates, dev_tree, tiers) if dev_tree else None
+
+    findings = audit(man, repos, crates, pins_by_repo, adoption_data,
+                     tier_strays)
     for p in schema_problems:
         findings.insert(0, {"kind": "error", "subject": "estate.yml",
                             "message": p, "fix": "fix the schema"})
@@ -833,10 +1041,11 @@ def main() -> int:
             "repos": len(man.repos),
             "crates": len(crates),
             "pins": {k: len(v) for k, v in pins_by_repo.items()},
+            "adoption": adoption_data,
             "findings": findings,
         }, indent=1))
     else:
-        report(findings, man, repos, crates, pins_by_repo)
+        report(findings, man, repos, crates, pins_by_repo, adoption_data)
 
     return 1 if any(f["kind"] == "error" for f in findings) else 0
 
