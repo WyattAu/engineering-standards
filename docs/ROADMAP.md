@@ -209,7 +209,7 @@ the existing gates load-bearing - not in new kit planes.
 | O-4 | adoption telemetry | M-5/M-6 budget numbers wait on consumers nobody measures | estate-audit extension: declared crates vs actually-depended crates per tier; adoption on the audit page |
 | O-5 | release-kit breadth | 1 of 306 repos ever released; M-10 path unexercised at scale | next 5 releases go through release-kit (gate -> SBOM -> publish) |
 | O-6 | Forgejo execution (M-4) | ADR-0023 deadline 2027-02-27 | migration plan + cutover date decided by 2027-01-15 |
-| O-7 | consumption sweeps | M-14 baseline 13,378 groups (2026-11); drift since unknown | quarterly sweep; new byte-identical groups become A2 work items (first re-sweep running) |
+| O-7 | consumption sweeps | baseline re-recorded 2026-12-04: 9,686 groups (clone-aware method, `docs/redundancy-sweep-method.md`); prior records kept: 13,378 (2026-11-29) and 13,548 (first re-sweep) | quarterly sweep; new byte-identical groups become A2 work items unless registered as known-no-action in the latest sweep doc |
 
 Open carry-overs logged 2026-12-04: ds-arena/ds-mpmc estate-registered
 as published but absent from crates.io (publish is an owner nod -

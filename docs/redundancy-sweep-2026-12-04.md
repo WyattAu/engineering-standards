@@ -85,3 +85,37 @@ clawdius billing stays justified-not-absorbed (ROADMAP 2026-12-04 stamp).
 
 Estimated sweep effort: items 1-3 are one script patch plus a self-test
 update in `scripts/test-redundancy-sweep.py`; item 4 is one command.
+
+## Resolution (2026-12-04, same day)
+
+All five worklist items landed in one patch, self-test
+`scripts/test-redundancy-sweep.py` extended and green. Method is now
+documented in `docs/redundancy-sweep-method.md`. The November baseline
+was renamed to `redundancy-baseline-2026-11-29.json` (both records
+exist) and the fixed sweep re-recorded the canonical path.
+
+| Metric | Value |
+| --- | --- |
+| New baseline | 9,686 groups (2026-12-04, clone-aware method) |
+| Was | 13,548 in the December sweep record; 13,378 in the November baseline |
+| December groups removed | 3,872: 3,736 collapsed by the new excludes and clone identity, 136 dropped because `fresco` moved past the `fresco-phase3` snapshot after this sweep ran (drift, not cleanup; same pattern as finding 4) |
+| December groups added | 30: 20 recombined from December bytes, 10 from files this sweep's pass never hashed |
+| Clone map | 6 repos resolve to canonical twins: `aileron-gate1`, `aileron-maint` -> `aileron`; `clawdius-driver`, `clawdius-maint` -> `clawdius`; `crawlkit-head` -> `crawlkit`; `fresco-xbuild` -> `fresco` |
+
+## Known, no action (decision register for the next reviewer)
+
+Every pattern below was investigated this sweep and accepted. A future
+sweep that re-surfaces them should diff against this table, not
+re-investigate. Any NEW group not in this table is a work item.
+
+| Pattern | Evidence | Decision |
+| --- | --- | --- |
+| `fresco-xbuild` clone of `fresco` | origin = local fresco path, same HEAD `5462838`; 736 identical files | Known clone; excluded by origin-identity grouping since the re-baseline |
+| `.fleet-worktrees` mirrors | `clawdius-driver/.fleet-worktrees/*` mirror the driver tree | Known worktree artifacts; excluded dir since the re-baseline |
+| trade-tester runtime data | `data/heartbeats/*.json` x3, `.hypothesis/constants/*` x19, `exposure.json.bak` | Runtime state, not code; `.hypothesis` and `*.bak` excluded since the re-baseline, heartbeat groups remain in-scope noise |
+| `gates.sh` x2 | `corpus-verification-gap/gates.sh` == `formalization-audit-protocol/gates.sh` (em-dash and overfull checks) | Accepted per-paper harness; no kit fits (test-kit is Rust-only) |
+| Kit template boilerplate | `bench-kit`/`test-kit` CI workflow, `algo-kit`/`num-kit` supply-chain config, `ds-kit`/`type-kit` `.gitignore` | Accepted template output; centralizing would break per-repo CI ownership |
+| skygauge evidence snapshots | `sample-pack/evidence/latency-ledger.csv` == `registry/evidence/latency_ledger_v2.csv` | Accepted pre-registered evidence snapshots |
+| `aileron`/`clawdius`/`crawlkit` maint+gate clones | `aileron-gate1`, `aileron-maint`, `clawdius-maint`, `crawlkit-head` | Known clones; excluded by origin-identity grouping since the re-baseline (discovered while reconciling the new baseline) |
+| Origin-less snapshot repos | `fresco-phase3` duplicates `fresco` bytes | Known snapshot, no origin so it keeps its own identity; drift since this sweep dropped 136 stale groups. Next reviewer: either give it an origin or fold its uniqueness back before the next baseline |
+| Intra-repo boilerplate and logs | tsconfig/init `__init__.py` across sibling dirs, `.clawdius/maintenance/runs/*.jsonl`, IDE `main.run.xml`, Astro `content.d.ts`, wasm `pkg` outputs | In-scope by method; volume-dominated by per-file boilerplate, no absorption owner. Re-examine only if a kit plane opens for these |
