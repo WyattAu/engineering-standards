@@ -80,3 +80,20 @@ env/CIDR parsing. The dogfooding pattern works where names match.
 9. Loop-retry deterministic-jitter feature + kestrel migration.
 10. Throttle-kit Redis backend port (largest; only if Tachyon's
     middleware is load-bearing).
+
+## Second-wave classes (2026-12-05, same method)
+
+Four more class families swept the same 162-repo scope: text/web,
+validation/checksum, time/calendar, file-format/system-crypto.
+
+| Class family | Verdict | Highlights |
+|---|---|---|
+| text/web | RICHEST: 16+ hand impls | HTML/XML escape x9 across 5 repos; truncate-with-ellipsis x4 incl. a LATENT PANIC (docs-compiler seo.rs:260 slices past char boundary on multibyte); percent x3 with one incomplete encoder; slugify x2. Kit gap: a `text-kit` (escape/unescape, percent, slugify, boundary-safe truncate) collapses all of it |
+| validation/checksum | CLEAN | zero hand-rolled validators; validkit dogfooding works. Small: blobkit bucket check -> validkit::BucketName; extend validkit::ObjectKey with blobkit's stricter rules; oauth-toolkit ct_eq -> subtle (done, ff702b0) |
+| time/calendar | CLEAN | all wall-clock work routes through std/chrono; sole dup is intra-repo (audiobook-core sidecar/probe h-m-s split, trivial) |
+| file-format/system | CLEAN | pid-manager canonical; zero dangerous crypto hand-rolls; oauth-toolkit ct_eq -> subtle done |
+
+Execution state: worklist 1, 2, 4, 6 in migration; 3 done (audit
+telemetry landed, 1db6a77 - it now reports 15 name-mismatch pairs);
+5, 9 in migration. 7, 8, 10 pending (7 unblocked by the text-kit
+truncate landing).
