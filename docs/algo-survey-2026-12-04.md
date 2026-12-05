@@ -112,3 +112,24 @@ Execution state: worklist 1, 2, 4, 6 in migration; 3 done (audit
 telemetry landed, 1db6a77 - it now reports 15 name-mismatch pairs);
 5, 9 in migration. 7, 8, 10 pending (7 unblocked by the text-kit
 truncate landing).
+
+## Third-wave classes (2026-12-05, same method, 4 sweeps)
+
+Protocol/web (113 repos), collections/sampling, serialization-layout
++ write patterns (67 repos), domain-leaf (112 repos).
+
+| Class family | Verdict | Highlights |
+|---|---|---|
+| protocol/web | NEARLY CLEAN | one real dup: api-types hand-rolls the pagination envelope paginate already ships (wire-identical; re-export closes it). Zero hand XFF chains, header maps, negotiation, socket parsing estate-wide |
+| collections/sampling | CLEAN | zero kit-gaps; every confirmed hit is justified single-use std idiom (honest caveat: verdict holds over the swept set) |
+| serialization/write patterns | INVERSE FINDING - the strongest of the extended hunt | the temp+rename pattern is MISSING, not duplicated: 5 sites across 4 repos do plain fs::write where crash-safety is warranted, including TWO tamper-evidence chains (mcp-sentinel, dissect-evidence) that corrupt on crash, plus silently-swallowed persist errors in hosting-api (passkeys, jobs). Zero fsync anywhere in scope. Fix: `atomic-write` crate (temp+fsync+rename, Result-returning, error-swallow forbidden), 6 adopt sites |
+| domain-leaf | ONE substantial dup | double-entry/src/money.rs:121 hand-rolls an 18-currency ISO 4217 table + i64 fixed-point Amount (~450 lines) overlapping decimal-money (Currency, RoundingPolicy, CurrencyAmount::allocate). double-entry's ledger semantics are the differentiator; the table + representation absorb |
+
+Execution state (second wave): text-kit 0.1.0 shipped + 7 consumers
+migrated (docs-compiler panic FIXED, docs-core slugify kept for URL
+stability, docs-pipeline partial-encode kept for Figma compat,
+polyfont unbroken, shroom-theme + audiobook x2 migrated); atomic-write
+crate + 6-site migration in flight; double-entry absorb in flight
+(design-read gated - stops if semantics mismatch); api-types/paginate
++ nightjar/heck in flight. text-kit backlog: Unicode slugify,
+byte-budget truncate variant, lossy unescape.
