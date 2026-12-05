@@ -43,8 +43,8 @@ Changes to either canon require an ADR, like any other change here.
 ## Persisted state: the estate data envelope
 
 Every file a component writes as durable runtime state uses the estate
-data envelope — `{"fmt":"estate.data","ver":N,"kind":"<crate>.<purpose>",
-"updated_at":RFC3339,"data":{…}}` — with atomic writes, deterministic
+data envelope (`{"fmt":"estate.data","ver":N,"kind":"<crate>.<purpose>",
+"updated_at":RFC3339,"data":{…}}`) with atomic writes, deterministic
 serialization, kind validation on load, and loud state loss. Normative
 rules and the reference implementation (clawdius-core `datafmt`):
 [docs/data-envelope.md](docs/data-envelope.md). New state files without
