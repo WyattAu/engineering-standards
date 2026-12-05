@@ -291,6 +291,33 @@ def adoption(man: Manifest, crates: dict, dev_tree: dict,
                     row["debt"] = True
                     debt.append(row)
     adopted = sum(1 for r in rows if r["consumers"])
+    # Discoverability inventory (survey 2026-12-04: graceful publishes
+    # shutdown-kit, ratelimit publishes throttle-kit - consumers
+    # grepping by repo name miss both). A pair is a mismatch only when
+    # NOTHING connects them: no shared hyphen/underscore token (the
+    # algo-kit -> algo-* family convention reads as one family) and no
+    # common prefix of 4+ chars (cachekit -> cache-pal reads as one
+    # family). INFO telemetry; the fix is docs and the repo-to-crate
+    # map, not renames.
+    def _connected(repo: str, crate: str) -> bool:
+        repo_l, crate_l = repo.lower(), crate.lower()
+        if crate_l in repo_l or repo_l in crate_l:
+            return True
+        repo_tokens = {t for t in repo_l.replace("-", "_").split("_") if t}
+        crate_tokens = {t for t in crate_l.replace("-", "_").split("_") if t}
+        if repo_tokens & crate_tokens:
+            return True
+        lcp = 0
+        for a, b in zip(repo_l, crate_l):
+            if a != b:
+                break
+            lcp += 1
+        return lcp >= 4
+
+    mismatches = sorted(
+        (repo, crate) for crate, repo in declared.items()
+        if crate in crates and not _connected(repo, crate)
+    )
     return {
         "dev_root": str(DEV_ROOT),
         "repos_scanned": len(dev_tree),
@@ -299,6 +326,7 @@ def adoption(man: Manifest, crates: dict, dev_tree: dict,
         "ratio": round(adopted / len(rows), 3) if rows else 0.0,
         "crates": rows,
         "debt": debt,
+        "mismatches": mismatches,
     }
 
 
@@ -853,6 +881,17 @@ def report(findings: list[dict], man: Manifest, repos: list[dict], crates: dict,
                         f"{r.get('published', '?')}, "
                         f"{r.get('age_days', '?')}d]")
             print(f"  {r['crate']} ({r['tier']}): {note}")
+        mism = adoption_data.get("mismatches") or []
+        if mism:
+            print(f"  name mismatches (crate name not findable from the "
+                  f"repo name - add to the repo-to-crate map in "
+                  f"docs/algo-survey-2026-12-04.md): "
+                  f"{len(mism)} of {adoption_data['published']}")
+            for repo, crate in mism[:12]:
+                print(f"    {repo} -> {crate}")
+            if len(mism) > 12:
+                print(f"    ... and {len(mism) - 12} more (see the "
+                      f"adoption JSON)")
     print()
     print()
 
