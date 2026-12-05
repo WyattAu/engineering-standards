@@ -81,6 +81,21 @@ env/CIDR parsing. The dogfooding pattern works where names match.
 10. Throttle-kit Redis backend port (largest; only if Tachyon's
     middleware is load-bearing).
 
+## text-kit shipped (2026-12-05)
+
+The text/web sweep's kit gap closed: `text-kit` v0.1.0
+(github.com/WyattAu/text-kit, crate `text-kit` on crates.io) absorbs the
+16 escape/unescape/percent/slug/truncate duplicates across 5+ repos,
+including the latent panic class (byte-slicing multibyte strings).
+Totality is kani-verified (P1-P4, cargo-kani 0.67.0) and the replaced
+originals' exact outputs are pinned in tests/edges.rs (docs-compiler
+3-entity escape + route percent-decode, docs-pipeline 4/5-entity escape
++ decode list, polyfont/shroom-theme slug fold). Behavior notes: strict
+decode policy (`None`, never passthrough; lossy callers wrap with
+`unwrap_or_else`), apostrophe flavors `&#39;` (HTML) / `&apos;` (XML).
+Consumer migrations (docs-compiler, docs-pipeline, polyfont,
+shroom-theme, audiobook) are next on this sweep's worklist.
+
 ## Second-wave classes (2026-12-05, same method)
 
 Four more class families swept the same 162-repo scope: text/web,
