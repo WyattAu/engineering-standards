@@ -263,7 +263,7 @@ job); the build-matrix half is what landed.
 | M-4 (Forgejo ADR) | done (proposed) | ADR-0023, decision deadline 2027-02-27 |
 | M-5/M-6 (budgets) | done (kit + gate) | alloc-kit 0.1.0 (Tracking allocator, Budget guards, file format); rust-kit `budgets` input runs check-budgets.py; live budget numbers arrive as consumers adopt |
 | M-7 (layer linter) | already existed | check-layers.py + rust-kit `layer` job |
-| M-8 (machete) | done | rust-kit `machete` job (opt-in input, tier-A flip in ADOPTION.md) |
+| M-8 (machete) | done | rust-kit `machete` job (opt-in input; enabled in the kit repos; tier-A flip still owed a candidates.yml entry) |
 | M-9 (feature matrix) | done (residual) | rust-kit `features-matrix` allowed-fail leg (each-feature + minimal-versions) |
 | M-10 (release-kit) | done (draft wiring) | `.github/workflows/release-kit.yml`: gate (release-gate.py via .standards) -> SBOM (cargo-cyclonedx) -> publish (trusted publishing) |
 | M-11..M-13 | pending | P2 per plan |
