@@ -45,8 +45,9 @@ jobs:
       # retries cannot drift content — the URL pins the release. Replace with
       # a trusted setup-lean action if one ships.
       - name: Install Lean4 (elan, pinned)
+        env:
+          ELAN_VERSION: ${{ inputs.elan-version }}
         run: |
-          ELAN_VERSION="${{ inputs.elan-version }}"
           curl --fail --retry 5 --retry-delay 3 --retry-all-errors \
             -L "https://github.com/leanprover/elan/releases/download/v${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz" -o elan.tar.gz
           tar -xzf elan.tar.gz
@@ -54,4 +55,6 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: lean gate (repo-owned script)
-        run: ${{ inputs.script }}
+        env:
+          GATE_SCRIPT: ${{ inputs.script }}
+        run: bash -c "$GATE_SCRIPT"
