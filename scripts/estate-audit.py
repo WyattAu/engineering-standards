@@ -103,7 +103,8 @@ NET_TIMEOUT = 30
 
 REPO_KEYS = {"area", "status", "notes", "crates", "canonical_of", "fork", "gated",
              "_seen",
-             "docs"}
+             "docs",
+             "site"}
 
 AREAS = {
     "infra",  # CI, templates, dotfiles, infra stacks, images
@@ -570,6 +571,23 @@ class Manifest:
                         out.append(f"{name}: docs specs must be a list of paths")
                     if not isinstance(docs.get("llms_txt", False), bool):
                         out.append(f"{name}: docs llms_txt must be a bool")
+            site = entry.get("site")
+            if site is not None:
+                SITE_KEYS = {"url", "status"}
+                if not isinstance(site, dict):
+                    out.append(f"{name}: site block must be a mapping")
+                else:
+                    for skey in sorted(site):
+                        if skey not in SITE_KEYS:
+                            out.append(f"{name}: unknown site key {skey!r} (typo?)")
+                    url = site.get("url")
+                    if not (isinstance(url, str) and url.startswith("https://")):
+                        out.append(f"{name}: site url {url!r} must be an https URL")
+                    if site.get("status") not in {"live", "deploying", "planned", "dead"}:
+                        out.append(f"{name}: site status {site.get('status')!r} "
+                                   "not in live/deploying/planned/dead")
+                    if site.get("status") == "live" and not isinstance(url, str):
+                        out.append(f"{name}: site status live requires a url")
         return out
 
     def pin_problems(self) -> list[str]:
@@ -653,6 +671,29 @@ def audit(man: Manifest, repos: list[dict], crates: dict, pins_by_repo: dict,
         if crate not in declared:
             add("error", crate, "published under the account but unclaimed by any repo",
                 "add it to the owning repo's crates list")
+
+    # --- declared sites are reachable --------------------------------------
+    # Opt-in: only repos that declare `site:` are checked, and only when they
+    # claim `status: live`. An unreachable live site is drift (dead domain,
+    # expired deploy), not an error; fix it or flip the status honestly.
+    for name, entry in sorted(man.repos.items()):
+        site = entry.get("site") or {}
+        if site.get("status") != "live":
+            continue
+        url = site.get("url")
+        if not url:
+            continue
+        try:
+            req = urllib.request.Request(url, method="GET",
+                                         headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=NET_TIMEOUT) as resp:
+                ok = resp.status < 400
+        except Exception:
+            ok = False
+        if not ok:
+            add("drift", name, f"declared live site {url} is unreachable",
+                "fix the deploy/DNS, or set site status honestly (deploying/dead)")
+
 
     # --- pin drift ---------------------------------------------------------
     # Only crates this account publishes are drift-checkable. Consumer repos

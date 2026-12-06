@@ -195,6 +195,9 @@ repos:
   morph:
     area: research
     status: support
+    site:
+      url: https://morph.wyattau.com/
+      status: live
     notes: "Specification of an agentic programming language in Lean 4; own ADR-driven toolchain governance (lakefile ADR-010 note). On v4.27.0, below the LEAN-PKG v4.35.0 baseline — bump blocked on active Stage-C WIP. Added 2026-11-23."
 
     _seen:
@@ -1822,6 +1825,9 @@ repos:
   CivitForge:
     area: app
     status: core
+    site:
+      url: https://civitforge.wyattau.com/
+      status: live
     notes: "Federated forge."
 
     docs:
@@ -1853,6 +1859,9 @@ repos:
   EvergreenImageRegistry:
     area: infra
     status: infra
+    site:
+      url: https://evergreenimageregistry.wyattau.com/
+      status: live
     notes: "Community LTS images."
 
     docs:
@@ -1867,6 +1876,9 @@ repos:
   EvergreenShims:
     area: infra
     status: infra
+    site:
+      url: https://evergreenshims.wyattau.com/
+      status: live
     notes: "Healthcheck shims for images that lack one."
 
     docs:
@@ -2913,6 +2925,9 @@ repos:
   OmniLaTeX-template:
     area: docs
     status: template
+    site:
+      url: https://omnilatex-template.wyattau.com/
+      status: live
     notes: "OmniLaTeX document class; 30 doctypes incl. invoice."
 
     _seen:
@@ -3002,6 +3017,9 @@ repos:
   RunnerImages:
     area: infra
     status: infra
+    site:
+      url: https://runnerimages.wyattau.com/
+      status: live
     notes: "Base images for CI."
 
     docs:
@@ -3030,6 +3048,9 @@ repos:
   Tachyon:
     area: app
     status: dormant
+    site:
+      url: https://tachyon.wyattau.com/
+      status: live
     notes: "JIT documentation server."
 
     _seen:
@@ -3110,6 +3131,9 @@ repos:
   aether-core:
     area: app
     status: dormant
+    site:
+      url: https://aether-core.wyattau.com/
+      status: live
     notes: "Open core logic for aether."
 
     _seen:
@@ -3117,6 +3141,9 @@ repos:
   aileron:
     area: app
     status: infra
+    site:
+      url: https://aileron.wyattau.com/
+      status: live
     notes: "Keyboard-driven web environment (Servo)."
 
     _seen:
@@ -3408,6 +3435,9 @@ repos:
   clawdius:
     area: app
     status: infra
+    site:
+      url: https://clawdius.co.uk/
+      status: live
     notes: "Remote agentic coding sandbox."
 
     _seen:
@@ -3444,6 +3474,9 @@ repos:
   coa:
     area: docs
     status: personal
+    site:
+      url: https://coa.wyattau.com/
+      status: deploying
     notes: "OmniLaTeX monorepo (name is misleading)."
 
     _seen:
@@ -3494,6 +3527,9 @@ repos:
   crawlkit:
     area: data
     status: core
+    site:
+      url: https://crawlkit.wyattau.com/
+      status: live
     notes: "Crawl engine + plugin SDK; own test suite."
     crates:
       - crawlkit-engine
@@ -3588,6 +3624,9 @@ repos:
   dissect:
     area: app
     status: support
+    site:
+      url: https://dissect.wyattau.com/
+      status: live
     notes: "Fork of morluto/rea (MIT), seeded 60149282fcfc 2026-10-31; agent RE bridge, sandboxed providers + tamper-evident evidence."
 
     _seen:
@@ -3640,6 +3679,9 @@ repos:
     gated: true
     area: infra
     status: core
+    site:
+      url: https://engineering-standards.wyattau.com/
+      status: live
     notes: "Shared CI matrix, policies, templates, estate manifest + audit."
 
     docs:
@@ -4136,6 +4178,9 @@ repos:
   ldir:
     area: app
     status: dormant
+    site:
+      url: https://ldir.wyattau.com/
+      status: live
     notes: "Low-level document IR."
 
     _seen:
@@ -4651,6 +4696,9 @@ repos:
   plychart:
     area: ui
     status: support
+    site:
+      url: https://plychart.wyattau.com/
+      status: live
     notes: "WASM charting family (5 crates)."
     crates:
       - ply-viz
@@ -4693,6 +4741,9 @@ repos:
   polyfont:
     area: ui
     status: dormant
+    site:
+      url: https://polyfont.wyattau.com/
+      status: live
     notes: "Multi-font editor plugin family (9 crates)."
     crates:
       - polyfont-cli
@@ -4906,6 +4957,9 @@ repos:
   shroom-theme:
     area: ui
     status: dormant
+    site:
+      url: https://shroom-theme.wyattau.com/
+      status: live
     notes: "VS Code theme; no activity since 2026-05."
 
 
@@ -4914,6 +4968,9 @@ repos:
   solid-fx:
     area: ui
     status: support
+    site:
+      url: https://solid-fx.wyattau.com/
+      status: live
     notes: "SolidJS port of react-bits (DavidHDev): 218 animated TS+Tailwind components, Astro+Starlight docs with live Solid islands. Renamed from solid-bits on GitHub 2026-11-01; MIT+Commons Clause inherited from upstream. Owned by its creating agent."
 
     docs:
@@ -5124,6 +5181,9 @@ repos:
   suture:
     area: app
     status: core
+    site:
+      url: https://suture.wyattau.com/
+      status: live
     notes: "Connector/driver platform; 40 crates, last release 2026-05."
     crates:
       - suture-cli
