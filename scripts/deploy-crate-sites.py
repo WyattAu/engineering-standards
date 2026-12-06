@@ -45,9 +45,15 @@ def cf_create_cname(sub: str) -> str:
         f"https://api.cloudflare.com/client/v4/zones/{CF_ZONE}/dns_records",
         data=body, method="POST",
         headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        d = json.load(resp)
-    if d["success"]:
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            d = json.load(resp)
+    except urllib.error.HTTPError as e:
+        try:
+            d = json.loads(e.read())
+        except Exception:
+            return f"error: HTTP {e.code}"
+    if d.get("success"):
         return "created"
     errs = d.get("errors") or []
     if errs and errs[0].get("code") == 81057:
@@ -92,10 +98,11 @@ def deploy_one(repo: str, site_dir: pathlib.Path, state: dict) -> str:
         parents = [sha]
         base_tree = None
     else:
-        code3, main_ref = gh("GET", f"repos/WyattAu/{repo}/git/ref/heads/main")
+        default_branch = info.get("default_branch") or "main"
+        code3, main_ref = gh("GET", f"repos/WyattAu/{repo}/git/ref/heads/{default_branch}")
         if code3 != 0:
-            state[repo] = "no-main"
-            return f"{repo}: no main branch, skipped"
+            state[repo] = "no-default-branch"
+            return f"{repo}: no {default_branch} branch, skipped"
         parents = []  # orphan
         base_tree = None
 
@@ -149,8 +156,9 @@ def deploy_one(repo: str, site_dir: pathlib.Path, state: dict) -> str:
     domain = f"{repo.lower()}.wyattau.com"
     gh("PUT", f"repos/WyattAu/{repo}/pages", {"cname": domain})
 
-    # 6. DNS
-    dns = cf_create_cname(repo.lower())
+    # 6. DNS: the zone uses a wildcard *.wyattau.com -> wyattau.github.io,
+    # so individual records are unnecessary (and burn record quota).
+    dns = "wildcard"
 
     state[repo] = "deployed"
     return f"{repo}: deployed (dns={dns})"

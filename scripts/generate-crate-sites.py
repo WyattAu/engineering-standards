@@ -59,6 +59,7 @@ def esc(s: str) -> str:
 
 
 def render(repo: str, entry: dict, crate_infos: dict, out: pathlib.Path) -> None:
+    from datetime import date
     status = entry.get("status", "support")
     crates = []
     for name in entry.get("crates", []) or []:
@@ -71,40 +72,94 @@ def render(repo: str, entry: dict, crate_infos: dict, out: pathlib.Path) -> None
     domain = f"{repo.lower()}.wyattau.com"
     desc = crates[0]["description"] if crates else f"{repo}: WyattAu estate repository"
     desc_short = re.split(r"[.;]", desc)[0].strip().rstrip(",") or repo
+    first = crates[0]["name"] if crates else repo
 
-    rows = []
-    install = []
+    title = f"{repo}: {desc_short} | WyattAu"
+    if len(title) > 60:
+        title = f"{repo} | WyattAu"
+    meta_desc = f"{repo} is {desc_short}. Free, open-source Rust crates by WyattAu; API docs on docs.rs."[:155]
+    lead = f"a {'published' if crates else 'maintained'} Rust {'crate family' if len(crates) != 1 else 'crate'}: {desc_short[0].lower() + desc_short[1:] if desc_short else repo}"
+    what_is = (f"{repo} is a WyattAu estate repository that publishes "
+               f"{len(crates) if crates else 'its'} Rust crate{'' if len(crates) == 1 else 's'} "
+               f"({', '.join(c['name'] for c in crates[:6]) or 'see GitHub'}"
+               f"{', and more' if len(crates) > 6 else ''}). "
+               f"Status in the estate registry: {status}. "
+               f"Every release ships API documentation on docs.rs; source and issues live on GitHub.")
+
+    rows, install_lines, faqs = [], [], []
     for c in crates:
         rows.append(
             f"<tr><td><a href='https://docs.rs/{c['name']}'>{c['name']}</a></td>"
             f"<td><code>{c['version']}</code></td>"
             f"<td>{esc(c['description'])}</td></tr>"
         )
-        install.append(f"cargo add {c['name']}")
+        install_lines.append(f"cargo add {c['name']}")
     crates_section = (
-        "<h2>Crates</h2>\n<table><thead><tr><th>crate</th><th>version</th>"
-        "<th>description</th></tr></thead><tbody>\n" + "\n".join(rows) +
-        "\n</tbody></table>" if crates else "<p>Published via this repository; see GitHub.</p>"
+        "<h2>Which crates are in " + esc(repo) + "?</h2>\n"
+        "<table><thead><tr><th>crate</th><th>version</th><th>description</th></tr></thead><tbody>\n"
+        + "\n".join(rows) + "\n</tbody></table>" if crates else "<p>See GitHub for this repository's packages.</p>"
+    )
+    faq_data = [
+        (f"What is {repo}?",
+         f"{repo} is a WyattAu estate repository: {desc_short}. "
+         f"It publishes {len(crates) if crates else 'its'} Rust crate{'' if len(crates) == 1 else 's'} on crates.io."),
+        (f"How do I install {first}?",
+         f"Run cargo add {first} in your project, or see the crates.io page for version pins. "
+         f"API documentation is on docs.rs."),
+        ("Who maintains it?",
+         "WyattAu maintains it under the estate engineering contract "
+         "(https://engineering-standards.wyattau.com/), with CI gates on every change."),
+        ("Is it free to use?",
+         "Yes: the source is public on GitHub under the repository's license, "
+         "and the crates are free to use, subject to that license."),
+    ]
+    faq_section = "\n".join(
+        f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in faq_data
     )
     jsonld = json.dumps({
         "@context": "https://schema.org",
-        "@type": "SoftwareSourceCode",
-        "name": repo,
-        "description": desc_short,
-        "url": f"https://{domain}/",
-        "codeRepository": f"https://github.com/WyattAu/{repo}",
-        "programmingLanguage": "Rust",
-        "publisher": {"@type": "Organization", "name": "WyattAu"},
+        "@graph": [
+            {
+                "@type": "SoftwareSourceCode",
+                "name": repo,
+                "description": desc_short,
+                "url": f"https://{domain}/",
+                "codeRepository": f"https://github.com/WyattAu/{repo}",
+                "programmingLanguage": "Rust",
+                "keywords": "rust, crates.io, " + ", ".join(c["name"] for c in crates[:8]),
+                "publisher": {"@type": "Organization", "name": "WyattAu",
+                              "url": "https://wyattsnotes.wyattau.com/"},
+            },
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {"@type": "Question", "name": q,
+                     "acceptedAnswer": {"@type": "Answer", "text": a}}
+                    for q, a in faq_data
+                ],
+            },
+        ],
     }, indent=2)
 
+    latest = max((c["version"] for c in crates if c["version"] != "?"), default="?")
+    today = date.today().isoformat()
     html = (TEMPLATE.read_text()
             .replace("{{REPO}}", esc(repo))
             .replace("{{DOMAIN}}", domain)
             .replace("{{STATUS}}", esc(status))
-            .replace("{{DESCRIPTION}}", esc(desc_short))
+            .replace("{{TITLE}}", esc(title))
+            .replace("{{META_DESC}}", esc(meta_desc))
+            .replace("{{LEAD}}", esc(lead))
+            .replace("{{WHAT_IS}}", esc(what_is))
+            .replace("{{CRATE_COUNT}}", str(len(crates)))
+            .replace("{{CRATE_PLURAL}}", "" if len(crates) == 1 else "s")
+            .replace("{{LATEST_VERSION}}", esc(latest))
+            .replace("{{FIRST_CRATE}}", esc(first))
             .replace("{{CRATES_SECTION}}", crates_section)
-            .replace("{{INSTALL}}", esc("\n".join(install) or f"# see https://github.com/WyattAu/{repo}"))
-            .replace("{{JSONLD}}", jsonld))
+            .replace("{{INSTALL}}", esc("\n".join(install_lines) or f"# see https://github.com/WyattAu/{repo}"))
+            .replace("{{FAQ_SECTION}}", faq_section)
+            .replace("{{JSONLD}}", jsonld)
+            .replace("{{GENERATED_DATE}}", today))
 
     llms = [
         f"# {repo}",
