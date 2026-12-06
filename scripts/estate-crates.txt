@@ -146,6 +146,7 @@ suture-wasm-plugin
 tamper-audit
 tantivy-helper
 telemetry-init
+text-kit
 theme-egui
 theme-kit
 throttle-kit

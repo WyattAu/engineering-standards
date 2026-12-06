@@ -170,6 +170,7 @@
   "tantivy-helper": "L2",
   "telemetry-init": "L3",
   "test-kit": "L0",
+  "text-kit": "L0",
   "theme-egui": "L2",
   "theme-kit": "L1",
   "throttle-kit": "L2",
