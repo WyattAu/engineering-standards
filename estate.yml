@@ -27,6 +27,19 @@
 # | `personal` | private; not part of the published estate |
 # | `infra` | CI, images, taps, stacks — no published crate |
 
+# ## audit sweep flags (2026-12-06, sweeps A/C follow-ups): TODO, not fixed here
+#
+# Flagged by audit sweep C; owner follow-up pending. Do not batch-fix blind.
+#
+# 1. 12 core/support repos with no CI at all: advent-of-code, ai-memory,
+#    beat-list, competition-scout, context-standards, crypto-primitives,
+#    cryptopals, ferro-fresco-spike, homebrew-suture-merge-driver,
+#    santa-2026, sat-kit, uring-http-kit. (ai-memory was re-statused to
+#    fork in this pass; it was support at sweep time.)
+# 2. 18 invisible-public repos still carry support status, which
+#    contradicts their invisibility; needs an enumeration pass before
+#    any re-statusing.
+
 # ## area
 #
 # `infra` `auth` `net` `obsv` `money` `data` `conc` `ui` `dx` `docs`
@@ -82,6 +95,16 @@ repos:
     _seen:
       last_push: "2026-12-04"
       num-linalg: 0.1.0
+  text-kit:
+    area: infra
+    status: support
+    notes: "Text processing kit: text-kit crate (char-boundary-safe truncate and grapheme/word helpers). Created 2026-12-05 in the serial-sweep program; kani CI job; 7 consumer repos migrated to it (absorb commits across the estate). Added 2026-12-06."
+    crates:
+      - text-kit
+
+    _seen:
+      last_push: "2026-12-05"
+      text-kit: 0.1.0
   hash-kit:
     area: infra
     status: support
@@ -2307,8 +2330,8 @@ repos:
       report-kit: 0.2.3
   graphify:
     area: dx
-    status: support
-    notes: "Turns a codebase (docs, SQL schemas, configs, PDFs) into a queryable knowledge base. A Python project (pyproject.toml, uv.lock), not a Rust crate. The crates.io crate of the same name is an unrelated 2016 graph library that has sat in this account's namespace since before the estate existed; the audit pairs them because both match the name, but the 2016 crate is not the account's and not a publication of this repo (the owner-id check rejects it). Repo registered 2026-10-23 the day it appeared."
+    status: fork
+    notes: "Turns a codebase (docs, SQL schemas, configs, PDFs) into a queryable knowledge base. A Python project (pyproject.toml, uv.lock), not a Rust crate. The crates.io crate of the same name is an unrelated 2016 graph library that has sat in this account's namespace since before the estate existed; the audit pairs them because both match the name, but the 2016 crate is not the account's and not a publication of this repo (the owner-id check rejects it). Repo registered 2026-10-23 the day it appeared. Status corrected to fork 2026-12-06 (audit sweep A follow-up): third-party fork, was misregistered as support."
     crates: []
 
     docs:
@@ -2393,8 +2416,8 @@ repos:
       bizkit-core: 0.1.3
   agentic-awesome-skills:
     area: dx
-    status: support
-    notes: "A skills registry: 2,750 reusable agent instructions with registry-sync automation (version, star count, and update timestamps tracked in-tree). Catalog, inspection, and exact-skill review for agent projects. Registered 2026-10-26."
+    status: fork
+    notes: "A skills registry: 2,750 reusable agent instructions with registry-sync automation (version, star count, and update timestamps tracked in-tree). Catalog, inspection, and exact-skill review for agent projects. Registered 2026-10-26. Status corrected to fork 2026-12-06 (audit sweep A follow-up): third-party fork, was misregistered as support."
     crates: []
 
     docs:
@@ -2409,8 +2432,8 @@ repos:
       fork: true
   ai-memory:
     area: dx
-    status: support
-    notes: "Agent memory infrastructure (Rust workspace, v3.2.4 in-tree). Workspace members are not published to crates.io as of registration. Registered 2026-10-26."
+    status: fork
+    notes: "Agent memory infrastructure (Rust workspace, v3.2.4 in-tree). Workspace members are not published to crates.io as of registration. Registered 2026-10-26. Status corrected to fork 2026-12-06 (audit sweep A follow-up): third-party fork, was misregistered as support."
     crates: []
 
     docs:
@@ -2440,8 +2463,8 @@ repos:
       last_push: "2026-10-31"
   impeccable:
     area: dx
-    status: support
-    notes: "Design guidance for AI coding agents: one skill, 24 commands, live browser iteration, and 62 deterministic detectors (TypeScript, bun). Registered 2026-10-26."
+    status: fork
+    notes: "Design guidance for AI coding agents: one skill, 24 commands, live browser iteration, and 62 deterministic detectors (TypeScript, bun). Registered 2026-10-26. Status corrected to fork 2026-12-06 (audit sweep A follow-up): third-party fork, was misregistered as support."
     crates: []
 
     docs:
