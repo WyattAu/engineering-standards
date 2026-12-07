@@ -16,7 +16,7 @@ import argparse, base64, json, pathlib, subprocess, sys, time, urllib.request
 
 CF_KEY = pathlib.Path.home() / ".config/opencode/keys/cloudflare-wyattau-com"
 CF_ZONE = "55ec52794cd169def38cb5ca2cad3481"
-MARKER = "<!-- wyattau-crate-site v1 -->"
+MARKER_PREFIX = "wyattau-crate-site v"  # any generator version counts as ours
 STATE = pathlib.Path("/tmp/opencode/crate-site-deploy-state.json")
 FILES = ("index.html", "llms.txt", "robots.txt", "CNAME")
 
@@ -91,7 +91,7 @@ def deploy_one(repo: str, site_dir: pathlib.Path, state: dict) -> str:
         marker_found = False
         if code2 == 0 and isinstance(raw, dict) and raw.get("content"):
             content = base64.b64decode(raw["content"]).decode("utf-8", "replace")
-            marker_found = MARKER in content
+            marker_found = MARKER_PREFIX in content
         if code2 == 0 and not marker_found:
             state[repo] = "gh-pages-hand-made"
             return f"{repo}: gh-pages exists without generator marker, skipped"
