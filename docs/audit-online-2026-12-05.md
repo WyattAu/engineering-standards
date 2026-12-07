@@ -187,7 +187,7 @@ CONCURRENT-SESSION = a survey-followup session is committing in the repo after t
 | outrider | clean-env-integration | consent-policy test: xiaohongshu guidance row violates CONSENT.md:45 (implicit login) | red 2026-11-20 | PRE-EXISTING | findings |
 | peregrine | fmt; clippy; supply-chain | fmt fails; 13 clippy errors in peregrine-core; taiki-e/install-action failure in supply-chain | red 2026-11-23 | PRE-EXISTING | findings |
 | standards | gates | markdownlint MD055 table-pipe-style, standards/SKILL.md:23 | red 2026-11-19 | PRE-EXISTING | findings |
-| standards-dist | ci | SC-11 pin freshness: engineering-standards pin `841231c` vs canon HEAD (`506aaa0`→ newer), pattern-standards pin `79f24f5` vs `ef5fc20` | canon moved by engineering-standards sessions (audit + fresco) without projection refresh | OURS-TO-FIX | projection refresh executed this session, immediately after this commit (canon moved by it too) |
+| standards-dist | ci | SC-11 pin freshness: engineering-standards pin `841231c` vs canon HEAD (`506aaa0`→ newer), pattern-standards pin `79f24f5` vs `ef5fc20` | canon moved by engineering-standards sessions (audit + fresco) without projection refresh | OURS-TO-FIX | FIXED this session: projection refresh `c266643`, CI green (pins eng `641ae1e` / pattern `ef5fc20`) |
 | web-estate | web | pnpm `lint` script fails (exit 2) | red 2026-11-20 | PRE-EXISTING | findings |
 
 ### Now green (11)
