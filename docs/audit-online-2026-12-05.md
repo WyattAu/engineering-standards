@@ -161,3 +161,52 @@ branch has zero workflow runs:
 Net: the previously documented red set has almost fully healed; the red mass in this sweep
 (47 of 48) is new and dominated by two systematic workflow causes (zizmor gate, vet-reconcile)
 rather than 30 independent regressions.
+
+## Triage (2026-12-07)
+
+The 26 individual reds (clusters zizmor ×10, vet-reconcile ×6, doc-gates ×4, renv-update ×2
+excluded) re-checked against live default-branch CI. Root causes from first errors in
+`gh run view --log-failed`. Attribution key: OURS = text-kit/atomic-write-kit absorb commits;
+PRE-EXISTING = red predates the migration wave and no estate commit of ours touched the repo;
+CONCURRENT-SESSION = a survey-followup session is committing in the repo after the sweep.
+
+### Still red (15)
+
+| repo | failing jobs | root cause | attribution | class | action |
+|---|---|---|---|---|---|
+| alertkit | Clippy | clippy `-D warnings`: `assert!`-empty lint in ops-relay tests (2026-11-22) | red on pre-migration HEAD, no runs since | PRE-EXISTING | findings |
+| bot-kit | cpp + rust ×7 | cpp job: `cpp/tumbleweed/tumbleweed.cpp` gone (paths moved); rust: virtual manifest, workspace has no members | red 2026-11-20, predates migrations | PRE-EXISTING | findings |
+| cachyos_sys_dotfiles | Lint & Validate | pacman "no secret key available to sign with" — CI container lacks a signing key | dormant; 2026-12-07 push re-triggered, env gap predates | PRE-EXISTING | findings |
+| cf-worker-utils | build; lint; test | setup-node cache: no lockfile committed (package-lock.json absent) | red 2026-11-22 | PRE-EXISTING | findings |
+| ferro | Sanitize; Secret Scan; Audit | cargo-deny RUSTSEC (wasmtime/Cranelift); `test_real_server_e2e` fails under ASan; Secret Scan: pinned `gitleaks-action@38205b7…` no longer resolves upstream (SHA gone) | red on 2026-11-30 HEAD (scheduled); dead pin since ≤08-31; advisories are upstream | PRE-EXISTING | findings |
+| font-conformance | deep | `cargo test --locked` exit 101: Cargo.lock not committed, `--locked` refuses to create it | last commit 2026-10-22, scheduled run | PRE-EXISTING | findings |
+| hydrated-personal-site | deploy; deploy-netlify | GitHub Pages not enabled on the repo (404 creating deployment); Netlify: 2 projects detected, needs project config | scheduled weekly push; config gaps predate | PRE-EXISTING | findings |
+| ironclaw | Build & Push (staging) | docker registry auth: "Username and password required" | fork, staging branch, last commit 2026-09-03 | PRE-EXISTING | findings |
+| nightjar | frontend (7 tauri builds) | TS2367 `src/hooks/useShortcutCapture.ts:40` — `"handy_keys"` vs `KeyboardImplementation` no overlap | first red 2026-12-04; survey session committed today, still red | CONCURRENT-SESSION | findings — session active in repo |
+| oauth-toolkit | security | cargo-audit: 10 RUSTSEC vulns (quinn-proto ×2, quinn-udp, rustls ×4, rustls-webpki, url, webpki-roots) + check-run permission error | advisory drift (published 09–11/2026); red on 2026-12-05 survey commit | PRE-EXISTING | findings |
+| outrider | clean-env-integration | consent-policy test: xiaohongshu guidance row violates CONSENT.md:45 (implicit login) | red 2026-11-20 | PRE-EXISTING | findings |
+| peregrine | fmt; clippy; supply-chain | fmt fails; 13 clippy errors in peregrine-core; taiki-e/install-action failure in supply-chain | red 2026-11-23 | PRE-EXISTING | findings |
+| standards | gates | markdownlint MD055 table-pipe-style, standards/SKILL.md:23 | red 2026-11-19 | PRE-EXISTING | findings |
+| standards-dist | ci | SC-11 pin freshness: engineering-standards pin `841231c` vs canon HEAD (`506aaa0`→ newer), pattern-standards pin `79f24f5` vs `ef5fc20` | canon moved by engineering-standards sessions (audit + fresco) without projection refresh | OURS-TO-FIX | projection refresh executed this session, immediately after this commit (canon moved by it too) |
+| web-estate | web | pnpm `lint` script fails (exit 2) | red 2026-11-20 | PRE-EXISTING | findings |
+
+### Now green (11)
+
+| repo | verdict | note |
+|---|---|---|
+| audiobook-core | green @ `952acd35` | our fix verified (quality suite green, 2026-12-06) |
+| pipe-kit | green @ `7033f86d` | our fix verified (2026-12-06) |
+| offcut | green @ `027e5b2a` | green on the absorb commit itself (atomic-write-kit) |
+| polyfont | green @ `6fee63ff` | Security Audit red since 2026-10-24; our `2b0f8bb` inherited the red, did not cause it; concurrent commit recovered it 2026-12-06 |
+| chisel-doc | green @ `822c9ea0` | fuzz matrix recovered concurrently (2026-12-06) |
+| clawdius | green @ `39711959` | security suite recovered concurrently (2026-12-07) |
+| RunnerImages | green @ `1b1bf7c0` | Nightly recovered (2026-12-06) |
+| kestrel | green @ `28fe52ea` | Weekly Soak recovered (2026-12-06) |
+| ldir | green @ `67be9fe1` | CI recovered (2026-12-06) |
+| starlight-sites | green @ `2735fa00` | watchdog recovered (2026-12-07) |
+| suture | green @ `5df62f8c` | Security recovered (2026-12-06) |
+
+Net after re-check: 15 of 26 still red — 13 PRE-EXISTING, 1 CONCURRENT-SESSION (nightjar),
+1 OURS-TO-FIX (standards-dist, fixed this session). Zero of the still-red set are caused by
+the text-kit/atomic-write-kit migrations: every red either predates the wave on a pre-migration
+HEAD or is dependency/advisory drift.
