@@ -1794,7 +1794,21 @@ repos:
       One bug caught by rehearsing the plan: the ORDER entries carry the fresco-prefix, so bare
       $c interpolation everywhere - the plan output was the test that caught it. 1.0 day is now:
       bump version to 1.0.0, commit, ./scripts/publish-drip.sh, tag v1.0.0, push, release body
-      from docs/RELEASE-NOTES-1.0.md.
+      from docs/RELEASE-NOTES-1.0.md. CARGO-DENY CONFIG MAINTAINED FOR THE GROWN TREE
+      (2026-12-02 late session, fresco d018f4f, CI green): the deny gate (green by construction
+      at zero deps) was maintained for the dependency trees the 1.0 cycle added - [graph]
+      all-features, the estate license allow list (BSD-2/3, ISC, Zlib, Unicode-3.0,
+      CDLA-Permissive-2.0, BSL-1.0, MPL-2.0, CC0-1.0; confidence 0.93), [sources.allow-org]
+      github WyattAu (the alloc-kit git source), and the advisory set refreshed for
+      iai-callgrind 0.16: the serde_json RUSTSEC-2026-0649/-0650 vulnerabilities cleared by the
+      targeted serde_json 1.0.157 update (the fleet pattern's FIRST choice - no ignore needed),
+      ttf-parser RUSTSEC-2026-0192 documented (unmaintained upstream, consumed via the
+      parley/skriva text stack), and the zbus family RUSTSEC-2026-0370/0371/0372 documented (the
+      ATSPI delivery path, feature-gated [atspi], never in the published libraries; upstream
+      accesskit/atspi owns the migration). bans: all internal path deps now carry versions
+      (wildcards = deny satisfied; the render-conformance dev-deps and the alloc-kit git dep
+      which is rev-pinned with a version req). Config-syntax lessons: [sources.allow-org] as a
+      separate table with github as an ARRAY of orgs. The gate is green by construction again.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
