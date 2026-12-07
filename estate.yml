@@ -1809,6 +1809,23 @@ repos:
       (wildcards = deny satisfied; the render-conformance dev-deps and the alloc-kit git dep
       which is rev-pinned with a version req). Config-syntax lessons: [sources.allow-org] as a
       separate table with github as an ARRAY of orgs. The gate is green by construction again.
+      ANDROID GPU SESSION 3 RAN ON THE A53 - THE STARVATION MECHANISM FULLY CHARACTERIZED
+      (2026-12-07, the /tmp tmpfs pipeline survived the restart storm and delivered the complete
+      per-frame evidence): frame 0 presented (22ms), the resize handler FIRED and re-created the
+      surface, frames 1-4 presented FAST (0.9-13ms) - the re-creation healed the post-resize
+      state. Then the staleness RECURS in bursts: ~1s acquire timeouts return, each surface
+      re-init healed it (frames 8-10 fast after re-init #1), but the 3-init budget exhausted ->
+      re-init #2 -> #3 -> the permanent softbuffer fallback engaged -> 757 softbuffer rows after
+      the fallback: THE SCREEN NEVER WENT BLACK (the self-heal guarantee held end to end). THE
+      TRACKED FEATURE TASK UPGRADES FROM RESEARCH-GRADE TO ENGINEERING-DEFINED: the staleness is
+      PERIODIC (compositor consumption stops for seconds at a time on Mali/Android-16) and each
+      surface re-creation heals it - the fix is a RECURRENCE-AWARE RE-INIT POLICY
+      (cooldown-spaced recurring re-inits instead of the finite 3-init budget; optionally
+      DetectStaleness -> immediate recreate) which would keep the GPU path alive through
+      staleness episodes indefinitely. The GP-4 on-device acceptance number also landed:
+      GPU-present frames ran at 0.9-13ms present cost in the healed windows vs the 7.4ms
+      softbuffer baseline - parity, with the collapse deferred to GPU-side scene painting.
+      FORCE_GPU_DEBUG restored to shipping (false) post-run.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
