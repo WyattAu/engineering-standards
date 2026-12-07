@@ -1696,93 +1696,105 @@ repos:
       vello 0.12), criterion 0.7->0.8 and actions/checkout 4->7 and toolchain-group 1.92->1.120
       pending evaluation-then-merge (criterion is off the hot gate since ADR-0022 moved gated
       benches to iai), the stale 8-crate-rename PR closed as superseded by the 1.0.0 publish.
-      A53 GPU SESSION 3 DEFERRED TO A STABLE TREE WINDOW: the fresco working tree btrfs flap
-      escalated (writes vanishing within 5s - target/x subtrees and APKs rolling back between
-      build and install), making on-device Android builds unreliable; the session v3 plan
-      (acquire-outcome logging at HEAD + resize-triggered surface re-creation) is committed and
-      ready, runs when the tree stabilizes. FLEET-DASH SESSION 2 CORE LANDED (2026-12-02, fresco
-      cba43fb, CI green, 558 tests): PacingDashboard - the live dashboard state with the
-      streaming refresh contract (refresh(csv) appends newly-seen rows, dedup by frame ordinal
-      against the last known frame, empty dashboards accept frame 0) and deterministic render
-      for a given row set. The streaming corpus test pins BOTH stages: stage 1 (30-row frame)
-      0xa0ea712c, stage 2 (60-row frame) 0x3ffe322e - matching the render corpus key EXACTLY
-      (the two suites generate the identical synthetic feed). Repeated feeds dedup by frame
-      ordinal. The windowed shell (session 2b) owns the winit loop: refresh on the data tick,
-      render on the draw tick - the session 2b wrapper is the remaining piece, plus the wider
-      estate feeds (sys-check, discovery). SESSION-HYGIENE: the restart storm wiped the shared
-      cargo-target debug subtree twice mid-run - the workspace test sweep was validated locally
-      per-crate (fleet-dash 3 harnesses green, clippy --all-targets clean) with the full sweep
-      riding CI, which is the restart-resilient pattern. FLEET-DASH SESSION 2B LANDED - THE
-      WINDOWED LIVE SHELL (2026-12-02, fresco b685e00, CI green): src/bin/live.rs - a real
-      window streaming the fresco pacing feed into the dashboard panels. The dashboard refreshes
-      on the data tick (1 Hz; the feed path via FRESCO_DASH_FEED, default the fresco game's
-      desktop pacing log at ~/.local/state/fresco-game/pacing.csv) and renders on every redraw;
-      winit's redraw chain drives the loop (WinitRunner + EventSink + Present, the gate_a_pacing
-      pattern). THE FIRST WINDOWED CONSUMER OF THE FRESCO 1.0 STACK OUTSIDE THE SHOWCASE APPS -
-      fleet-dash is now a runnable desktop application: cargo run --release --bin live -p
-      fleet-dash. Dogfood session 3 (the wider estate feeds) next; the ORCA fresh listen remains
-      optional. SESSION 3 INSTRUMENTATION STAGED, RUN STILL ENVIRONMENT-BLOCKED (2026-12-02,
-      fresco 5462838, CI green): the v3 instrumentation is committed - window-kit
-      desired_maximum_frame_latency 1 on the gpu surface (shallowest Fifo queue:
-      compositor-vs-app disagreement surfaces as an immediate acquire timeout instead of a
-      delayed one) and fresco-game per-frame present start/end + acquire-outcome logging for the
-      first ten frames plus window visibility/size on the beat. Four consecutive x build
-      attempts during the flap lost the APK between build and install; the run is deferred until
-      the tree holds writes. The moment it stabilizes: install, launch, and the gpu_debug.log
-      pins the hang point (acquire vs encode vs present, with outcomes) on the A53's Mali - the
-      evidence that either identifies the fix or grades the upstream wgpu-android report.
-      SESSION 3 RUN ATTEMPTED ON THE PIXEL, ENVIRONMENT-BLOCKED AGAIN + NEW EVIDENCE
-      (2026-12-06, devices Pixel 10 Pro + A53): the pipeline (GitHub clone -> tmpfs build ->
-      install -> run -> collect) ran on the Pixel and produced a NEW datapoint: pacing.csv
-      contains ONLY the header - paint_and_present NEVER COMPLETED A FRAME with the GPU debug
-      build (session 1 on the Pixel: frame 0 completed at 5ms then starved; session 2 on the
-      A53: frame 1 painted then the acquire blocked indefinitely). The gpu_debug.log holds
-      android_main only - the per-frame start/end logs never fired, so the hang is BEFORE the
-      gpu branch's first present log. THE DISCRIMINATOR (shipping softbuffer build vs GPU build,
-      same device) is DESIGNED but ENVIRONMENT-BLOCKED: the btrfs flap escalated to rolling back
-      fresh APKs within milliseconds of x build completing (four consecutive attempts lost
-      across both trees), the Pixel dropped off adb mid-session, and server restarts killed the
-      long test runs. BOTH trees (fresco + fresco-xbuild clone) are affected; /tmp tmpfs escapes
-      the flap but a fresh clone + full Android compile needs a 15-20 minute uninterrupted
-      window that the restart cadence has not granted. NEXT SESSION, IN ORDER: (1) confirm
-      main-CI state (the dev-dep restore commit's CI was queued behind runner congestion;
-      7a16576 superseded it and is green), (2) run the discriminator the moment the environment
-      grants a window, (3) fleet-dash session 2 (desktop-only, flap-tolerant - the fresco-xbuild
-      clone remains the Android build mirror for flappy days). SESSION 3 RAN ON THE A53
-      (2026-12-07, Mali-G57, the /tmp tmpfs pipeline: GitHub clone -> 4m16s build -> install ->
-      launch -> collect) AND THE ROOT CAUSE OF EVERY HISTORICAL 'STARVATION' SESSION WAS FOUND:
-      THE LOCK SCREEN. The device was locked at launch - Android never composited the activity's
-      surface - so the swapchain starved (acquire timeouts, black screen, zero rows) on BOTH
-      vendors across ALL prior debug sessions. After KEYCODE_WAKEUP + keyguard dismiss, THE SAME
-      PROCESS PRESENTED 1221 FRAMES THROUGH WGPU ON REAL MALI HARDWARE - the menu renders on
-      screen through the GPU present path with insets intact (screenshot evidence). THE GPU
-      PRESENT PATH IS FUNCTIONAL ON ANDROID; THE TRACKED SURFACE-LIFECYCLE FEATURE TASK
-      DISSOLVES - the starvation was composition withhold while locked, which the shipped
-      self-heal already handles gracefully (Timeout skips -> softbuffer during locked periods ->
-      GPU resumes on wake; exactly the observed behavior). GP-4 ACCEPTANCE ON MALI (1221-row
-      pull): paint median 2498us, PRESENT median 7324us p99 12391us vs the 7.8ms softbuffer
-      baseline - ~6% present-cost improvement and fps parity (35.9 vs 34.8) at the
-      384x853-logical + upscale workload; the collapse hypothesis is FALSIFIED at this workload
-      because both paths pay the full-frame upload - the collapse requires GPU-side scene
-      painting (the post-1.0 widget-level GPU architecture, now pulled by evidence). OPERATIONAL
-      RULE LEARNED: on-device Android GPU sessions REQUIRE the device unlocked before launch -
-      the lock screen withholds composition and mimics every starvation symptom; future session
-      scripts should wake + dismiss the keyguard before am start. DEPENDABOT TRIAGE STATE:
-      pollster 1.0.3 deferred (API migration + its branch CI predated the cycle fix), taffy
-      0.7->0.16 deferred (major layout-engine jump, needs migration testing), vello_cpu/common
-      0.2->0.4 deferred (coupled to the vello version), criterion 0.7->0.8 and actions bumps
-      pending evaluation, the stale fresco-rename PR #5 closed as superseded by the 1.0.0
-      publish. 1.0 PUBLISH PIPELINE AS ONE COMMAND (2026-12-02, fresco 91778c9, CI green):
-      scripts/publish-drip.sh - the 19 crates in dependency order computed from cargo metadata
-      (anim, audio, ecs, layout, path, phys, scene, text, paint, three, video, window, charts,
-      fluid, fx, image-fx, mesh, wave, widget), guards refusing non-1.0.0 workspace versions and
-      dirty trees, per-crate live verification via the crates.io max_version API check,
-      configurable gap (GAP=120s default, ~38 minutes total), --plan mode printing the order
-      without publishing (plan mode rehearsed; the version guard exercised against the rc.2
-      workspace and refused correctly). One bug caught by rehearsing the plan: the ORDER entries
-      carry the fresco-prefix, so bare $c interpolation everywhere - the plan output was the
-      test that caught it. 1.0 day is now: bump version to 1.0.0, commit,
-      ./scripts/publish-drip.sh, tag v1.0.0, push, release body from docs/RELEASE-NOTES-1.0.md.
+      FLEET-DASH SESSION 3 LANDED - THE ESTATE STATUS FEED OVERLAY (2026-12-02 late session,
+      fresco f2af7c0, CI green, 560 tests): panels.rs - status_lines_tree (a transparent-root
+      widget tree, one label per feed line stacked from the top) + overlay_colors (alpha-0
+      surface fill is a no-op in the blender, so the charts frame beneath stays visible);
+      render_status_overlay(surface, painter, lines) draws estate text feed lines (sys-check
+      output captured to a file, the discovery index) as labels over the current frame;
+      deterministic. Corpus test: the overlay changes the frame vs charts-only and is
+      byte-identical across runs. The live bin's status-file wiring rides the next increment
+      (session 3b); the underlying restart-storm (host restarts every 2-4 minutes all session)
+      killed long commands repeatedly - the surviving pattern: ONE short command per step,
+      commit immediately after every green gate, and read-verify every file edit after each
+      restart (three session-3 edits were lost and re-applied). A53 GPU SESSION 3 DEFERRED TO A
+      STABLE TREE WINDOW: the fresco working tree btrfs flap escalated (writes vanishing within
+      5s - target/x subtrees and APKs rolling back between build and install), making on-device
+      Android builds unreliable; the session v3 plan (acquire-outcome logging at HEAD +
+      resize-triggered surface re-creation) is committed and ready, runs when the tree
+      stabilizes. FLEET-DASH SESSION 2 CORE LANDED (2026-12-02, fresco cba43fb, CI green, 558
+      tests): PacingDashboard - the live dashboard state with the streaming refresh contract
+      (refresh(csv) appends newly-seen rows, dedup by frame ordinal against the last known
+      frame, empty dashboards accept frame 0) and deterministic render for a given row set. The
+      streaming corpus test pins BOTH stages: stage 1 (30-row frame) 0xa0ea712c, stage 2 (60-row
+      frame) 0x3ffe322e - matching the render corpus key EXACTLY (the two suites generate the
+      identical synthetic feed). Repeated feeds dedup by frame ordinal. The windowed shell
+      (session 2b) owns the winit loop: refresh on the data tick, render on the draw tick - the
+      session 2b wrapper is the remaining piece, plus the wider estate feeds (sys-check,
+      discovery). SESSION-HYGIENE: the restart storm wiped the shared cargo-target debug subtree
+      twice mid-run - the workspace test sweep was validated locally per-crate (fleet-dash 3
+      harnesses green, clippy --all-targets clean) with the full sweep riding CI, which is the
+      restart-resilient pattern. FLEET-DASH SESSION 2B LANDED - THE WINDOWED LIVE SHELL
+      (2026-12-02, fresco b685e00, CI green): src/bin/live.rs - a real window streaming the
+      fresco pacing feed into the dashboard panels. The dashboard refreshes on the data tick (1
+      Hz; the feed path via FRESCO_DASH_FEED, default the fresco game's desktop pacing log at
+      ~/.local/state/fresco-game/pacing.csv) and renders on every redraw; winit's redraw chain
+      drives the loop (WinitRunner + EventSink + Present, the gate_a_pacing pattern). THE FIRST
+      WINDOWED CONSUMER OF THE FRESCO 1.0 STACK OUTSIDE THE SHOWCASE APPS - fleet-dash is now a
+      runnable desktop application: cargo run --release --bin live -p fleet-dash. Dogfood
+      session 3 (the wider estate feeds) next; the ORCA fresh listen remains optional. SESSION 3
+      INSTRUMENTATION STAGED, RUN STILL ENVIRONMENT-BLOCKED (2026-12-02, fresco 5462838, CI
+      green): the v3 instrumentation is committed - window-kit desired_maximum_frame_latency 1
+      on the gpu surface (shallowest Fifo queue: compositor-vs-app disagreement surfaces as an
+      immediate acquire timeout instead of a delayed one) and fresco-game per-frame present
+      start/end + acquire-outcome logging for the first ten frames plus window visibility/size
+      on the beat. Four consecutive x build attempts during the flap lost the APK between build
+      and install; the run is deferred until the tree holds writes. The moment it stabilizes:
+      install, launch, and the gpu_debug.log pins the hang point (acquire vs encode vs present,
+      with outcomes) on the A53's Mali - the evidence that either identifies the fix or grades
+      the upstream wgpu-android report. SESSION 3 RUN ATTEMPTED ON THE PIXEL,
+      ENVIRONMENT-BLOCKED AGAIN + NEW EVIDENCE (2026-12-06, devices Pixel 10 Pro + A53): the
+      pipeline (GitHub clone -> tmpfs build -> install -> run -> collect) ran on the Pixel and
+      produced a NEW datapoint: pacing.csv contains ONLY the header - paint_and_present NEVER
+      COMPLETED A FRAME with the GPU debug build (session 1 on the Pixel: frame 0 completed at
+      5ms then starved; session 2 on the A53: frame 1 painted then the acquire blocked
+      indefinitely). The gpu_debug.log holds android_main only - the per-frame start/end logs
+      never fired, so the hang is BEFORE the gpu branch's first present log. THE DISCRIMINATOR
+      (shipping softbuffer build vs GPU build, same device) is DESIGNED but ENVIRONMENT-BLOCKED:
+      the btrfs flap escalated to rolling back fresh APKs within milliseconds of x build
+      completing (four consecutive attempts lost across both trees), the Pixel dropped off adb
+      mid-session, and server restarts killed the long test runs. BOTH trees (fresco +
+      fresco-xbuild clone) are affected; /tmp tmpfs escapes the flap but a fresh clone + full
+      Android compile needs a 15-20 minute uninterrupted window that the restart cadence has not
+      granted. NEXT SESSION, IN ORDER: (1) confirm main-CI state (the dev-dep restore commit's
+      CI was queued behind runner congestion; 7a16576 superseded it and is green), (2) run the
+      discriminator the moment the environment grants a window, (3) fleet-dash session 2
+      (desktop-only, flap-tolerant - the fresco-xbuild clone remains the Android build mirror
+      for flappy days). SESSION 3 RAN ON THE A53 (2026-12-07, Mali-G57, the /tmp tmpfs pipeline:
+      GitHub clone -> 4m16s build -> install -> launch -> collect) AND THE ROOT CAUSE OF EVERY
+      HISTORICAL 'STARVATION' SESSION WAS FOUND: THE LOCK SCREEN. The device was locked at
+      launch - Android never composited the activity's surface - so the swapchain starved
+      (acquire timeouts, black screen, zero rows) on BOTH vendors across ALL prior debug
+      sessions. After KEYCODE_WAKEUP + keyguard dismiss, THE SAME PROCESS PRESENTED 1221 FRAMES
+      THROUGH WGPU ON REAL MALI HARDWARE - the menu renders on screen through the GPU present
+      path with insets intact (screenshot evidence). THE GPU PRESENT PATH IS FUNCTIONAL ON
+      ANDROID; THE TRACKED SURFACE-LIFECYCLE FEATURE TASK DISSOLVES - the starvation was
+      composition withhold while locked, which the shipped self-heal already handles gracefully
+      (Timeout skips -> softbuffer during locked periods -> GPU resumes on wake; exactly the
+      observed behavior). GP-4 ACCEPTANCE ON MALI (1221-row pull): paint median 2498us, PRESENT
+      median 7324us p99 12391us vs the 7.8ms softbuffer baseline - ~6% present-cost improvement
+      and fps parity (35.9 vs 34.8) at the 384x853-logical + upscale workload; the collapse
+      hypothesis is FALSIFIED at this workload because both paths pay the full-frame upload -
+      the collapse requires GPU-side scene painting (the post-1.0 widget-level GPU architecture,
+      now pulled by evidence). OPERATIONAL RULE LEARNED: on-device Android GPU sessions REQUIRE
+      the device unlocked before launch - the lock screen withholds composition and mimics every
+      starvation symptom; future session scripts should wake + dismiss the keyguard before am
+      start. DEPENDABOT TRIAGE STATE: pollster 1.0.3 deferred (API migration + its branch CI
+      predated the cycle fix), taffy 0.7->0.16 deferred (major layout-engine jump, needs
+      migration testing), vello_cpu/common 0.2->0.4 deferred (coupled to the vello version),
+      criterion 0.7->0.8 and actions bumps pending evaluation, the stale fresco-rename PR #5
+      closed as superseded by the 1.0.0 publish. 1.0 PUBLISH PIPELINE AS ONE COMMAND
+      (2026-12-02, fresco 91778c9, CI green): scripts/publish-drip.sh - the 19 crates in
+      dependency order computed from cargo metadata (anim, audio, ecs, layout, path, phys,
+      scene, text, paint, three, video, window, charts, fluid, fx, image-fx, mesh, wave,
+      widget), guards refusing non-1.0.0 workspace versions and dirty trees, per-crate live
+      verification via the crates.io max_version API check, configurable gap (GAP=120s default,
+      ~38 minutes total), --plan mode printing the order without publishing (plan mode
+      rehearsed; the version guard exercised against the rc.2 workspace and refused correctly).
+      One bug caught by rehearsing the plan: the ORDER entries carry the fresco-prefix, so bare
+      $c interpolation everywhere - the plan output was the test that caught it. 1.0 day is now:
+      bump version to 1.0.0, commit, ./scripts/publish-drip.sh, tag v1.0.0, push, release body
+      from docs/RELEASE-NOTES-1.0.md.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
