@@ -68,6 +68,9 @@ repos:
   test-kit:
     area: infra
     status: support
+    site:
+      url: https://test-kit.wyattau.com/
+      status: live
     notes: "Testing-rigor kit (roadmap Part 7 R-1): test-kit crate (busy_block_on executor probe, noop contexts, Ready/Pending assertions). Dev-dependency by design; panics are the assertion signal. Added 2026-11-30."
     crates:
       - test-kit
@@ -78,6 +81,9 @@ repos:
   bench-kit:
     area: infra
     status: support
+    site:
+      url: https://bench-kit.wyattau.com/
+      status: live
     notes: "Benchmarking-rigor kit (roadmap Part 7 R-2): bench-kit crate (deterministic fixture builders — arithmetic chains, xorshift64* seeded streams, sorted sequences). iai counters reproduce run-to-run. Added 2026-11-30."
     crates:
       - bench-kit
@@ -88,6 +94,9 @@ repos:
   num-kit:
     area: infra
     status: support
+    site:
+      url: https://num-kit.wyattau.com/
+      status: live
     notes: "Numerical computing kit: num-linalg (Gaussian elimination with partial pivoting, Cholesky for SPD; residual bounds are property-tested; plychart's 4x Gaussian elimination is the A2 absorb target). Added 2026-11-30."
     crates:
       - num-linalg
@@ -98,6 +107,9 @@ repos:
   text-kit:
     area: infra
     status: support
+    site:
+      url: https://text-kit.wyattau.com/
+      status: live
     notes: "Text processing kit: text-kit crate (char-boundary-safe truncate and grapheme/word helpers). Created 2026-12-05 in the serial-sweep program; kani CI job; 7 consumer repos migrated to it (absorb commits across the estate). Added 2026-12-06."
     crates:
       - text-kit
@@ -108,6 +120,9 @@ repos:
   hash-kit:
     area: infra
     status: support
+    site:
+      url: https://hash-kit.wyattau.com/
+      status: live
     notes: "Non-cryptographic hashing kit: hash-fast (streaming-correct FxHash, split-write equivalence + avalanche properties) + hash-gear (Gear rolling windows for CDC, FastCDC-reference tables). Added 2026-11-30."
     crates:
       - hash-fast
@@ -120,6 +135,9 @@ repos:
   math-kit:
     area: infra
     status: support
+    site:
+      url: https://math-kit.wyattau.com/
+      status: live
     notes: "Mathematical foundations (roadmap Part 6, ADR-0026): math-cat (law-checked categories, morphisms, injective witnesses by construction, the algebraic hierarchy). Claims state their proof tier. Added 2026-11-30."
     crates:
       - math-cat
@@ -132,6 +150,9 @@ repos:
   pipe-kit:
     area: infra
     status: support
+    site:
+      url: https://pipe-kit.wyattau.com/
+      status: live
     notes: "Concurrent pipeline kit (roadmap Part 6, ADR-0025): pipe-handoff (bounded handoffs over ds-ring with type-level slow-side contracts). Runtime-portable async queued. Added 2026-11-30."
     crates:
       - pipe-handoff
@@ -144,6 +165,9 @@ repos:
   enc-kit:
     area: infra
     status: support
+    site:
+      url: https://enc-kit.wyattau.com/
+      status: live
     notes: "The estate data-encoding standard (roadmap Part 4, ADR-0024): enc-fixed (checked fixed-width primitives, both byte orders, no_std) + enc-sbe (FIX SBE frame vocabulary). Absorb matrix: wire-kit + omni-sbe primitives migrate here. Added 2026-11-29."
     crates:
       - enc-fixed
@@ -156,6 +180,9 @@ repos:
   alloc-kit:
     area: infra
     status: support
+    site:
+      url: https://alloc-kit.wyattau.com/
+      status: live
     notes: "Allocation budgeting (roadmap M-5/M-6, ADR-0022): Tracking global allocator, Budget guards, *.budget files. check-budgets.py gate mirrors the parser in rust-kit (budgets input). Added 2026-11-29."
     crates:
       - alloc-kit
@@ -166,6 +193,9 @@ repos:
   ds-kit:
     area: infra
     status: support
+    site:
+      url: https://ds-kit.wyattau.com/
+      status: live
     notes: "Data structures, memory-budgeted (roadmap Part 3.2): ds-ring (SampleRing const-N, SpscRing acquire/release, loom models 2/2). Absorbs the survey's 4x ring duplication. Added 2026-11-29."
     crates:
       - ds-ring
@@ -178,6 +208,9 @@ repos:
   type-kit:
     area: infra
     status: support
+    site:
+      url: https://type-kit.wyattau.com/
+      status: live
     notes: "Primitive types with proofs (roadmap Part 3.1): type-fixed (i128 fixed-point, explicit Round policy, penny property vs digit-math oracle). Added 2026-11-29."
     crates:
       - type-fixed
@@ -188,6 +221,9 @@ repos:
   algo-kit:
     area: infra
     status: support
+    site:
+      url: https://algo-kit.wyattau.com/
+      status: live
     notes: "Canonical algorithms kit (roadmap Part 2 A1): algo-accum, algo-search, algo-rng. Tier-A lints, forever-oracles, proptest differential suites, iai-gated benches (ADR-0022). L0/L1 leaf position by design: the estate survey measured crates copying algorithms to avoid upward deps. Added 2026-11-29."
     crates:
       - algo-accum
@@ -228,6 +264,9 @@ repos:
   cal-model:
     area: data
     status: support
+    site:
+      url: https://cal-model.wyattau.com/
+      status: live
     notes: "A2L calibration data model and session layer; publishes cal-model. Added 2026-10-06."
     crates:
       - cal-model
@@ -332,6 +371,9 @@ repos:
   fresco:
     area: ui
     status: support
+    site:
+      url: https://fresco.wyattau.com/
+      status: live
     notes: >-
       SESSION INDEX (2026-11-14 -> 2026-12-01, chronological - the block below is textually
       scrambled by historical mid-sentence appends; every record is intact and findable by its
@@ -1815,6 +1857,9 @@ repos:
   ledger-api:
     area: money
     status: core
+    site:
+      url: https://ledger-api.wyattau.com/
+      status: live
     notes: "HTTP API over the accounting estate \u2014 axum router composing recon-kit (reconcile), sales-tax (compute), and ledger-pg (planned for 0.2). The routes compose estate crates; no business logic lives here. Reconcile chains the three passes with taken-sets feeding each pass. Published 2026-10-28. Renamed to accounting-api for crates.io."
     crates:
       - accounting-api
@@ -1853,6 +1898,9 @@ repos:
   chisel-platform:
     area: app
     status: support
+    site:
+      url: https://chisel-platform.wyattau.com/
+      status: live
     notes: "Platform side of Chisel Docs: chisel-audit (document vocabulary over tamper-audit's SHA-256 chain; 0.2.0 adds the durable desktop trail — DocumentTrail is generic over the store and DurableDocumentTrail::on_disk pins the JSONL FileStore backend from tamper-audit 0.2.3), chisel-kernel (config-kit settings + validated ids), chisel-assets (cas-kit content-addressed store), chisel-auth (tokenkit JWT sessions, oauth-toolkit OIDC loopback, closed four-role vocabulary; 0.2.x adds real-crypto WebAuthn ceremonies through the KitVerifier seam), script-gate-kit (static resource gate for embedded scripts - extracted from chisel-doc's fuzz-converged refuse()). Born-blocking Tier-A gates. Published 0.1.0 to crates.io 2026-10-18. COMPOSED by WyattAu/chisel-doc (exact pins: chisel-audit 0.2.0, chisel-assets 0.1.0, chisel-kernel 0.1.0, script-gate-kit 0.1.0) — the app's Chisel layer records every open and save into the CAS + the durable trail, and loads the platform settings at startup (DesktopSettings: local-only vs team library mode; the UI action sites are wired at finish_open / save_doc_to). auth composes when the platform slice gains the session surface (the service layer). Added 2026-10-17."
     crates:
       - chisel-audit
@@ -1895,6 +1943,9 @@ repos:
   dsp-spectral:
     area: data
     status: support
+    site:
+      url: https://dsp-spectral.wyattau.com/
+      status: live
     notes: "Spectral audio analysis and restoration; publishes dsp-spectral. Added 2026-10-06."
     crates:
       - dsp-spectral
@@ -1968,6 +2019,9 @@ repos:
   font-model:
     area: ui
     status: support
+    site:
+      url: https://font-model.wyattau.com/
+      status: live
     notes: "Typed owned editable font model: glyph outlines, cmap formats 4 and 12, metrics. Added 2026-10-06."
     crates:
       - font-model
@@ -1985,6 +2039,9 @@ repos:
   font-shape:
     area: ui
     status: support
+    site:
+      url: https://font-shape.wyattau.com/
+      status: live
     notes: "Glyph rasterization and text measurement: exact-coverage scanline fill. Added 2026-10-06."
     crates:
       - font-shape
@@ -2002,6 +2059,9 @@ repos:
   color-kit:
     area: ui
     status: support
+    site:
+      url: https://color-kit.wyattau.com/
+      status: live
     notes: "Colour science leaf (L0): linear sRGB core, Oklab/OkLCH gamut mapping, WCAG 2.1 AA contrast, neutral-named perceptual lightness contrast, Brettel-Vienot CVD simulation, deterministic quantisation. The numeric base under theme-kit (ADR-0004 §2). Added 2026-10-18."
     crates:
       - color-kit
@@ -2019,6 +2079,9 @@ repos:
   theme-kit:
     area: ui
     status: support
+    site:
+      url: https://theme-kit.wyattau.com/
+      status: live
     notes: "Typed design-token contract (L1): DTCG 2025.10 round-trip, closed role vocabulary, build-failing WCAG gate, derived light/high-contrast/monochrome/CVD variants, CSS/VS Code/ANSI emitters. The only cross-L2 coupling in the UI family. Added 2026-10-18."
     crates:
       - theme-kit
@@ -2036,6 +2099,9 @@ repos:
   theme-egui:
     area: ui
     status: support
+    site:
+      url: https://theme-egui.wyattau.com/
+      status: live
     notes: "egui/epaint lowering for theme-kit (L2): places approved roles into Visuals with no colour maths. First cross-stack dogfood of the token contract; the first of the one-crate-per-toolkit adapters. Added 2026-10-18."
     crates:
       - theme-egui
@@ -2053,6 +2119,9 @@ repos:
   a11y-kit:
     area: ui
     status: support
+    site:
+      url: https://a11y-kit.wyattau.com/
+      status: live
     notes: "Accessibility semantics layer (L1): platform-free node model plus the headless tree audit that is the estate's a11y CI gate — the layer nobody else funds (AccessKit runs on one maintainer's spare time). Added 2026-10-18."
     crates:
       - a11y-kit
@@ -2070,6 +2139,9 @@ repos:
   tui-actions:
     area: ui
     status: support
+    site:
+      url: https://tui-actions.wyattau.com/
+      status: live
     notes: "Terminal input layer (L2): chord parsing, modal mode stacks, conflict and unbound-key detection, help rows derived from the live keymap. Consolidates the keymaps hand-rolled in kestrel-tui, suture-tui and aileron. Added 2026-10-18."
     crates:
       - tui-actions
@@ -2087,6 +2159,9 @@ repos:
   docs-core:
     area: docs
     status: support
+    site:
+      url: https://docs-core.wyattau.com/
+      status: live
     notes: "Rust docs pipeline core (L2): CommonMark+GFM to HTML with astro-island-compatible island emission and the JS shim — the seam that lets a Rust shell hydrate the estate's existing SolidJS islands (Leptos/Dioxus islands are Rust/WASM-only). Consolidates Tachyon, docs-pipeline and the starlight-* stack (ADR-0004 §2.5). Added 2026-10-18."
     crates:
       - docs-core
@@ -2104,6 +2179,9 @@ repos:
   docs-search:
     area: docs
     status: support
+    site:
+      url: https://docs-search.wyattau.com/
+      status: live
     notes: "Rust, Apache-2.0. Client-side search index for docs sites: FST + roaring postings, BM25-shaped ranking, wasm32-clean. docs-core extension program (REQ-Q). Measured 2026-11-10 via gh api (public, not archived/fork). Published 0.1.0 2026-11-10."
     crates:
       - docs-search
@@ -2121,6 +2199,9 @@ repos:
   docs-symbols:
     area: docs
     status: support
+    site:
+      url: https://docs-symbols.wyattau.com/
+      status: live
     notes: "Rust, Apache-2.0. Symbol-anchored source extraction: tree-sitter resolution of a::b::c paths through modules and impls, byte-exact spans, position-independent anchor IDs (fnv1a64 over lang+path). Rust grammar only in 0.1; native-only by design (extraction is build-time). docs-core extension program (REQ-S). Published 0.1.0 2026-11-11."
     crates:
       - docs-symbols
@@ -2138,6 +2219,9 @@ repos:
   docs-witness:
     area: docs
     status: support
+    site:
+      url: https://docs-witness.wyattau.com/
+      status: live
     notes: "Rust, Apache-2.0. Deterministic WASI execution witnesses: fresh wasmtime engine per run, fuel-bounded, capacity-bounded stdout, serializable payload with engine provenance. wasmtime >=36.0.3 (RUSTSEC-2025-0118 blocking; profiling/threads features off so no shared memories exist). docs-core extension program (REQ-W). Published 0.1.0 2026-11-10."
     crates:
       - docs-witness
@@ -2156,6 +2240,9 @@ repos:
   docs-proof:
     area: docs
     status: support
+    site:
+      url: https://docs-proof.wyattau.com/
+      status: live
     notes: "Rust, Apache-2.0. Lean proof certificates: versioned record (theorem, sha256 source hash, toolchain, kernel result) with a drift verifier flagging stale source or toolchain as typed errors. Zero Lean linkage anywhere in the tree (REQ-P1 structural half; the out-of-process invocation lands in docs-compiler). docs-core extension program (REQ-P). Published 0.1.0 2026-11-11."
     crates:
       - docs-proof
@@ -2173,6 +2260,9 @@ repos:
   docs-compiler:
     area: docs
     status: support
+    site:
+      url: https://docs-compiler.wyattau.com/
+      status: live
     notes: "Rust, Apache-2.0. The composition CLI (L3): include-symbol (docs-symbols), witness (docs-witness), lean-check (out-of-process lean + docs-proof, sorry-guarded), island fences to static HTML via docs-core. Dedicated elan CI job runs the REQ-P2 oracle against a pinned leanprover/lean4:v4.35.0 fixture. docs-core extension program. Published 0.1.0 2026-11-11."
     crates:
       - docs-compiler
@@ -2212,6 +2302,9 @@ repos:
   invoice-kit:
     area: money
     status: core
+    site:
+      url: https://invoice-kit.wyattau.com/
+      status: live
     notes: "Accounts-receivable invoicing for an SME ledger: three orthogonal document states, Peppol/EN 16931 arithmetic, per-jurisdiction rounding policy, integer-minor-unit allocation, gapless hash-chained numbering. Published 2026-10-06 with an estate-integration suite in the same loop. Uses the CreditNote convention so direction is the document type and no amount is negative; see ROADMAP.md round 17. Round 18: the tax vocabulary moved to vat-rules and 0.2.1 fixed the three rounding regimes being one algorithm."
     crates:
       - invoice-kit
@@ -2293,6 +2386,9 @@ repos:
   vat-return:
     area: money
     status: core
+    site:
+      url: https://vat-return.wyattau.com/
+      status: live
     notes: "VAT return boxes computed from the documents: AR invoices via invoice-kit, AP bills via ap-kit, vocabulary from vat-rules. Only deductible input tax reaches Box 4 \u2014 the crate takes bills, not numbers, so it cannot be handed a raw tax total by mistake; the non-deductible part's net still counts in Box 7. Currencies are refused rather than converted; a document outside the period is a loud error. Domestic reverse-charge filing rules out of scope and documented. Published 2026-10-07."
     crates:
       - vat-return
@@ -2310,6 +2406,9 @@ repos:
   statement-ofx:
     area: money
     status: core
+    site:
+      url: https://statement-ofx.wyattau.com/
+      status: live
     notes: "OFX 1.x bank-statement adapter producing recon-kit Statements. Signs become direction at the boundary; amounts go from decimal string to integer minor units without a float on the path (0.07 through a float is 6.999999999999999, and which way that rounds decides whether a line matches). OFX publishes the closing balance but not the opening, so the adapter derives it and records that the balance identity is trivial for this format. Scale is explicit because OFX does not declare it. Published 2026-10-07."
     crates:
       - statement-ofx
@@ -2327,6 +2426,9 @@ repos:
   recon-kit:
     area: money
     status: core
+    site:
+      url: https://recon-kit.wyattau.com/
+      status: live
     notes: "Bank statement types and a matching engine for reconciling statements against a ledger. No format parsing (OFX/CAMT adapters are separate), no tolerance (exact integer comparison only), no silent auto-matching (ambiguity is surfaced, never resolved). Direction is a value, not a sign \u2014 OFX's signed amounts normalise at the boundary. The balance identity is the import check that catches a truncated import. Published 2026-10-07 with a double-entry month-close suite."
     crates:
       - recon-kit
@@ -2344,6 +2446,9 @@ repos:
   report-kit:
     area: money
     status: core
+    site:
+      url: https://report-kit.wyattau.com/
+      status: live
     notes: "Trial balance and aging reports over double-entry (the estate's ledger crate). Per-currency by construction: the balance identity is checked per currency, and a ledger balanced in GBP and unbalanced in JPY is reported as exactly that. The accounting equation is a runtime check with the period's result still sitting in revenue and expense -- no closing entries are required for a truthful report. Aging buckets escalate on the promised date, never the issue date, per the item's own currency. The cut-off is a YYYY-MM-DD string comparison. Registered 2026-10-23 the day it appeared; composed the same day in estate-integration's reporting suite."
     crates:
       - report-kit
@@ -2377,6 +2482,9 @@ repos:
   statement-camt:
     area: money
     status: core
+    site:
+      url: https://statement-camt.wyattau.com/
+      status: live
     notes: "ISO 20022 CAMT.053 bank statement adapter producing recon-kit Statements: both balances (opening/closing) verified against the entries, booked-only entries, sign-normalised at the boundary. The first of recon-kit's declared external-format adapters (its notes reserved OFX/CAMT to separate crates). Depends on recon-kit =0.1.0. Registered 2026-10-24, round 27."
     crates:
       - statement-camt
@@ -2394,6 +2502,9 @@ repos:
   fx-kit:
     area: money
     status: core
+    site:
+      url: https://fx-kit.wyattau.com/
+      status: live
     notes: "Currency revaluation per IAS 21: exact rational rates, closing-rate restatement of monetary items, unrealized gain/loss with the posting split. The foreign-exchange leg of the double-entry stack (statement-camt imports the facts; fx-kit restates them when currencies move). Registered 2026-10-24."
     crates:
       - fx-kit
@@ -2411,6 +2522,9 @@ repos:
   group-kit:
     area: money
     status: core
+    site:
+      url: https://group-kit.wyattau.com/
+      status: live
     notes: "Multi-entity consolidation over the double-entry stack: intercompany matching that surfaces mismatches instead of guessing, eliminations that must cancel (a non-cancelling elimination is surfaced, never absorbed), same-currency matching first. The group close sits above the entity close (recon-kit -> report-kit -> group-kit). Registered 2026-10-24."
     crates:
       - group-kit
@@ -2428,6 +2542,9 @@ repos:
   bizkit:
     area: research
     status: support
+    site:
+      url: https://bizkit.wyattau.com/
+      status: live
     notes: "Business-trend crawler: SEC EDGAR M&A and funding signals, scored into an investment-by-risk idea taxonomy. The EDGAR sibling of trendkit's GitHub/crates.io/HN crawler family. Registered 2026-10-24."
     crates:
       - bizkit
@@ -2510,6 +2627,9 @@ repos:
   ledger-pg:
     area: money
     status: support
+    site:
+      url: https://ledger-pg.wyattau.com/
+      status: live
     notes: "PostgreSQL persistence for double-entry: the accounting core's database adapter. Registered 2026-10-26; graduates to core when a consumer composes it."
     crates:
       - ledger-pg
@@ -2542,6 +2662,9 @@ repos:
   pay-kit:
     area: money
     status: support
+    site:
+      url: https://pay-kit.wyattau.com/
+      status: live
     notes: "Payment webhooks in, settled ledger entries out: Stripe and GoCardless adapters feeding the double-entry ledger. Registered 2026-10-26; graduates to core when a consumer composes it."
     crates:
       - pay-kit
@@ -2568,6 +2691,9 @@ repos:
   vat-mtd:
     area: money
     status: support
+    site:
+      url: https://vat-mtd.wyattau.com/
+      status: live
     notes: "HMRC Making Tax Digital (VAT): the typed submission contract, mapped from the vat-rules vocabulary and vat-return's boxes. Registered 2026-10-26; graduates to core when a consumer composes it."
     crates:
       - vat-mtd
@@ -2600,6 +2726,9 @@ repos:
   sales-tax:
     area: money
     status: support
+    site:
+      url: https://sales-tax.wyattau.com/
+      status: live
     notes: "US sales tax document arithmetic: nexus-gated, destination-sourced, exact rational rates, explicit rounding scope. Rates and taxability are inputs; the rate database is a data service, not a library -- the crate does document arithmetic, the service owns the rates. The US counterpart of the vat-rules/vat-return chain. Registered 2026-10-27; graduates to core when a consumer composes it."
     crates:
       - sales-tax
@@ -2632,6 +2761,9 @@ repos:
   alertkit:
     area: obsv
     status: support
+    site:
+      url: https://alertkit.wyattau.com/
+      status: live
     notes: "Rule-based alerting, extracted from the argus intelligence platform; publishes alertkit. Added 2026-11-09 (measured: gh api + crates.io)."
     crates:
       - alertkit
@@ -2641,6 +2773,9 @@ repos:
   feedkit:
     area: obsv
     status: support
+    site:
+      url: https://feedkit.wyattau.com/
+      status: live
     notes: "Normalized open-source feed adapters, extracted from the argus intelligence platform; publishes feedkit. Added 2026-11-09 (measured: gh api + crates.io)."
     crates:
       - feedkit
@@ -2650,6 +2785,9 @@ repos:
   graphkit:
     area: obsv
     status: support
+    site:
+      url: https://graphkit.wyattau.com/
+      status: live
     notes: "Typed link graph with n-hop queries, extracted from the argus intelligence platform; publishes graphkit. Added 2026-11-09 (measured: gh api + crates.io)."
     crates:
       - graphkit
@@ -2659,6 +2797,9 @@ repos:
   marketdata-kit:
     area: obsv
     status: support
+    site:
+      url: https://marketdata-kit.wyattau.com/
+      status: live
     notes: "Market-data adapters (Binance, Alpaca), extracted from the argus intelligence platform; publishes marketdata-kit. Added 2026-11-09 (measured: gh api + crates.io)."
     crates:
       - marketdata-kit
@@ -2675,6 +2816,9 @@ repos:
   ontokit:
     area: obsv
     status: support
+    site:
+      url: https://ontokit.wyattau.com/
+      status: live
     notes: "Entity ontology with provenance, extracted from the argus intelligence platform; publishes ontokit. Added 2026-11-09 (measured: gh api + crates.io)."
     crates:
       - ontokit
@@ -2774,6 +2918,9 @@ repos:
   vat-rules:
     area: money
     status: core
+    site:
+      url: https://vat-rules.wyattau.com/
+      status: live
     notes: "The tax vocabulary both sides of a ledger share: UNCL5305 categories with their CEF VATEX-* reasons, UNTDID 1001 document types, ZATCA's five issue reasons, the four rounding regimes, and TieMode. Zero dependencies by design \u2014 TieMode is policy vocabulary, not arithmetic machinery, so a table of tax codes does not depend on a double-entry engine to say round-ties-away-from-zero. Extracted 2026-10-06 so AP imports the same table AR does."
     crates:
       - vat-rules
@@ -2791,6 +2938,9 @@ repos:
   ap-kit:
     area: money
     status: core
+    site:
+      url: https://ap-kit.wyattau.com/
+      status: live
     notes: "Accounts payable: supplier bills, input-VAT recoverability (Article 168), and the three-way split between gross payable, deductible tax and expense. The line net is authoritative data, not a derivation \u2014 AP receives documents, it does not issue them. Recoverability never changes what is owed to the supplier. Published 2026-10-06 with a double-entry ledger suite posting the original-then-reversal pair for a supplier credit note."
     crates:
       - ap-kit
@@ -3133,6 +3283,9 @@ repos:
   a2l-parse:
     area: data
     status: support
+    site:
+      url: https://a2l-parse.wyattau.com/
+      status: live
     notes: "ASAP2/A2L parser."
     crates:
       - a2l-parse
@@ -3150,6 +3303,9 @@ repos:
   accessctl:
     area: auth
     status: support
+    site:
+      url: https://accessctl.wyattau.com/
+      status: live
     notes: "Authorization policy checks."
     crates:
       - accessctl
@@ -3167,6 +3323,9 @@ repos:
   actor-kit:
     area: conc
     status: support
+    site:
+      url: https://actor-kit.wyattau.com/
+      status: live
     notes: "Work-stealing OTP runtime."
     crates:
       - actor-kit
@@ -3204,6 +3363,9 @@ repos:
   api-types:
     area: data
     status: support
+    site:
+      url: https://api-types.wyattau.com/
+      status: live
     notes: "Shared API types."
     crates:
       - api-types
@@ -3221,6 +3383,9 @@ repos:
   app-error:
     area: data
     status: support
+    site:
+      url: https://app-error.wyattau.com/
+      status: live
     notes: "Publishes error-classify + derive."
     crates:
       - error-classify
@@ -3254,6 +3419,9 @@ repos:
   audiobook-core:
     area: data
     status: support
+    site:
+      url: https://audiobook-core.wyattau.com/
+      status: live
     notes: "Audiobook domain model over id3-core + mp4-core. Published 2026-10-21 (by concurrent work); the crates list below was added the same day so the audit stops reading it as unclaimed."
     crates:
       - audiobook-core
@@ -3271,6 +3439,9 @@ repos:
   auditlog:
     area: auth
     status: core
+    site:
+      url: https://auditlog.wyattau.com/
+      status: live
     notes: "Publishes tamper-audit; composed and exact-pinned (=0.2.3) by dissect-evidence (2026-10-31, first consumer)."
     crates:
       - tamper-audit
@@ -3295,6 +3466,9 @@ repos:
   axum-stack:
     area: net
     status: support
+    site:
+      url: https://axum-stack.wyattau.com/
+      status: live
     notes: "The Aileron browser — estate agent-browser infrastructure. Triage 2026-11-14: orphan → this status."
     canonical_of: [axum-server]
     notes: "Axum server utilities (shutdown, CORS, health routes)."
@@ -3314,6 +3488,9 @@ repos:
   barbican:
     area: auth
     status: core
+    site:
+      url: https://barbican.wyattau.com/
+      status: live
     notes: "Auth middleware (bearer/session)."
     crates:
       - barbican
@@ -3331,6 +3508,9 @@ repos:
   billing-kit:
     area: money
     status: support
+    site:
+      url: https://billing-kit.wyattau.com/
+      status: live
     notes: "Pricing with tax/discount. Accounting core."
     crates:
       - billing-kit
@@ -3348,6 +3528,9 @@ repos:
   blobkit:
     area: data
     status: core
+    site:
+      url: https://blobkit.wyattau.com/
+      status: live
     notes: "Typed object storage."
     crates:
       - blobkit
@@ -3365,6 +3548,9 @@ repos:
   book-kit:
     area: conc
     status: core
+    site:
+      url: https://book-kit.wyattau.com/
+      status: live
     notes: "Lock-free limit order book."
     crates:
       - book-kit
@@ -3382,6 +3568,9 @@ repos:
   breaker:
     area: net
     status: core
+    site:
+      url: https://breaker.wyattau.com/
+      status: live
     notes: "Circuit breaker."
     crates:
       - breaker
@@ -3399,6 +3588,9 @@ repos:
   cachekit:
     area: data
     status: support
+    site:
+      url: https://cachekit.wyattau.com/
+      status: live
     notes: "Publishes cache-pal; not yet composed."
     crates:
       - cache-pal
@@ -3430,6 +3622,9 @@ repos:
   can-core:
     area: data
     status: support
+    site:
+      url: https://can-core.wyattau.com/
+      status: live
     notes: "CAN/FD frame codec."
     crates:
       - can-core
@@ -3447,6 +3642,9 @@ repos:
   cas-kit:
     area: data
     status: core
+    site:
+      url: https://cas-kit.wyattau.com/
+      status: live
     notes: "Content-addressed store."
     crates:
       - cas-kit
@@ -3471,6 +3669,9 @@ repos:
   chaos-kit:
     area: obsv
     status: core
+    site:
+      url: https://chaos-kit.wyattau.com/
+      status: live
     notes: "Deterministic fault injection."
     crates:
       - chaos-kit
@@ -3498,6 +3699,9 @@ repos:
   clock:
     area: conc
     status: dormant
+    site:
+      url: https://clock.wyattau.com/
+      status: live
     notes: "Publishes chronoshift; clock-kit supersedes it."
     crates:
       - chronoshift
@@ -3508,6 +3712,9 @@ repos:
   clock-kit:
     area: conc
     status: core
+    site:
+      url: https://clock-kit.wyattau.com/
+      status: live
     notes: "Lean proof workspace host. Triage 2026-11-14: orphan → this status."
     canonical_of: [clock]
     notes: "Time-source abstraction; overlaps chronoshift."
@@ -3546,6 +3753,9 @@ repos:
   config-kit:
     area: obsv
     status: core
+    site:
+      url: https://config-kit.wyattau.com/
+      status: live
     notes: "Layered typed config."
     crates:
       - config-kit
@@ -3563,6 +3773,9 @@ repos:
   contact-miner:
     area: data
     status: support
+    site:
+      url: https://contact-miner.wyattau.com/
+      status: live
     notes: "Web contact discovery."
     crates:
       - contact-miner
@@ -3609,6 +3822,9 @@ repos:
   crdts-kit:
     area: data
     status: support
+    site:
+      url: https://crdts-kit.wyattau.com/
+      status: live
     notes: "RGA CRDT; crdt-demo exercises it, no estate suite."
     crates:
       - crdts-kit
@@ -3626,6 +3842,9 @@ repos:
   cryptkit:
     area: auth
     status: support
+    site:
+      url: https://cryptkit.wyattau.com/
+      status: live
     notes: "Crypto primitives; Tier A."
     crates:
       - cryptkit
@@ -3643,6 +3862,9 @@ repos:
   dbc-parse:
     area: data
     status: support
+    site:
+      url: https://dbc-parse.wyattau.com/
+      status: live
     notes: "DBC signal layout parser."
     crates:
       - dbc-parse
@@ -3660,6 +3882,9 @@ repos:
   delta-kit:
     area: data
     status: support
+    site:
+      url: https://delta-kit.wyattau.com/
+      status: live
     notes: "Binary delta codec."
     crates:
       - delta-kit
@@ -3687,6 +3912,9 @@ repos:
   docs-pipeline:
     area: data
     status: support
+    site:
+      url: https://docs-pipeline.wyattau.com/
+      status: live
     notes: "Markdown + tree-sitter rendering."
     crates:
       - docs-pipeline
@@ -3704,6 +3932,9 @@ repos:
   dsp-core:
     area: data
     status: core
+    site:
+      url: https://dsp-core.wyattau.com/
+      status: live
     notes: "Audio DSP primitives; consumed and exact-pinned (=0.1.1) by nightjar visualizer (2026-10-31, first consumer)."
     crates:
       - dsp-core
@@ -3749,6 +3980,9 @@ repos:
   envstack:
     area: obsv
     status: support
+    site:
+      url: https://envstack.wyattau.com/
+      status: live
     notes: "Env layering; overlaps config-kit."
     crates:
       - envstack
@@ -3759,6 +3993,9 @@ repos:
   errcode:
     area: data
     status: support
+    site:
+      url: https://errcode.wyattau.com/
+      status: live
     notes: "Publishes error-codes; no_std."
     crates:
       - error-codes
@@ -3790,6 +4027,9 @@ repos:
   eventbus:
     area: data
     status: support
+    site:
+      url: https://eventbus.wyattau.com/
+      status: live
     notes: "Publishes eventbus-kit."
     crates:
       - eventbus-kit
@@ -3828,6 +4068,9 @@ repos:
   fetch-kit:
     area: net
     status: core
+    site:
+      url: https://fetch-kit.wyattau.com/
+      status: live
     notes: "HTTP client; supersedes resilient-fetch (still pinned for the migration round)."
     crates:
       - fetch-kit
@@ -3847,6 +4090,9 @@ repos:
   flag-kit:
     area: obsv
     status: support
+    site:
+      url: https://flag-kit.wyattau.com/
+      status: live
     notes: "Feature flags; not yet composed."
     crates:
       - flag-kit
@@ -3864,6 +4110,9 @@ repos:
   font-parse:
     area: data
     status: support
+    site:
+      url: https://font-parse.wyattau.com/
+      status: live
     notes: "SFNT/OTF/WOFF2 parser."
     crates:
       - font-parse
@@ -3902,6 +4151,9 @@ repos:
   formula-lang:
     area: money
     status: support
+    site:
+      url: https://formula-lang.wyattau.com/
+      status: live
     notes: "Formula tokenizer/parser/evaluator."
     crates:
       - formula-lang
@@ -3919,6 +4171,9 @@ repos:
   geo-kit:
     area: data
     status: support
+    site:
+      url: https://geo-kit.wyattau.com/
+      status: live
     notes: "Geo primitives; Tier B."
     crates:
       - geo-kit
@@ -3943,6 +4198,9 @@ repos:
   graceful:
     area: obsv
     status: core
+    site:
+      url: https://graceful.wyattau.com/
+      status: live
     notes: "Graceful shutdown guards (ShutdownGuard); publishes shutdown-kit."
     crates:
       - shutdown-kit
@@ -3960,6 +4218,9 @@ repos:
   hdwallet:
     area: auth
     status: support
+    site:
+      url: https://hdwallet.wyattau.com/
+      status: live
     notes: "Publishes multi-chain-wallet; Tier A."
     crates:
       - multi-chain-wallet
@@ -3977,6 +4238,9 @@ repos:
   healthkit:
     area: obsv
     status: core
+    site:
+      url: https://healthkit.wyattau.com/
+      status: live
     notes: "Liveness/readiness/startup probes."
     crates:
       - healthkit
@@ -4016,6 +4280,9 @@ repos:
   http-error:
     area: data
     status: support
+    site:
+      url: https://http-error.wyattau.com/
+      status: live
     notes: "Publishes http-errors + derive."
     crates:
       - http-errors
@@ -4033,6 +4300,9 @@ repos:
   hw-kit:
     area: conc
     status: core
+    site:
+      url: https://hw-kit.wyattau.com/
+      status: live
     notes: "CPU/NUMA pinning, hugepages."
     crates:
       - hw-kit
@@ -4065,6 +4335,9 @@ repos:
   i18n-kit:
     area: data
     status: support
+    site:
+      url: https://i18n-kit.wyattau.com/
+      status: live
     notes: "Runtime i18n catalogs; not yet composed."
     crates:
       - i18n-kit
@@ -4082,6 +4355,9 @@ repos:
   input-kit:
     area: ui
     status: core
+    site:
+      url: https://input-kit.wyattau.com/
+      status: live
     notes: "Toolkit-neutral text-composition semantics (L1): IME preedit state machine, grapheme-cluster caret mapping for all four platform cursor units (Win32/macOS/web UTF-16, Wayland/X11 bytes), dead-key composition. no_std + alloc, zero estate deps. The gap was measured, not assumed: no crate in the ledger provided composition semantics. Published 2026-10-18 with a consumer already in place per ADR-0005; the composing suite recorded the a11y-kit `busy`-state gap."
     crates:
       - input-kit
@@ -4099,6 +4375,9 @@ repos:
   ui-text-edit:
     area: ui
     status: core
+    site:
+      url: https://ui-text-edit.wyattau.com/
+      status: live
     notes: "Text-field semantics (L2): a buffer-agnostic TextBuffer trait (insurance against ropey 2.0 flipping char indexing to byte), a grapheme-correct caret/selection/edit model, an IME bridge over input-kit, and an a11y bridge over a11y-kit behind the `a11y` feature. Deliberately NOT an editing engine: the estate's four UI surfaces include no code editor, so a Helix-class engine would have zero consumers. ADR-0006 records the survey of five existing crates and why none was adopted. Published 2026-10-18; its composing suite found a real bug in the crate (unbounded accessible announcement) before publication."
     crates:
       - ui-text-edit
@@ -4116,6 +4395,9 @@ repos:
   id3-core:
     area: data
     status: support
+    site:
+      url: https://id3-core.wyattau.com/
+      status: live
     notes: "ID3v1/v2 tag codec (CHAP/CTOC chapters, APIC art), no_std. Published 2026-10-21 (by concurrent work)."
     crates:
       - id3-core
@@ -4133,6 +4415,9 @@ repos:
   idempotency-kit:
     area: net
     status: core
+    site:
+      url: https://idempotency-kit.wyattau.com/
+      status: live
     notes: "Idempotency keys; composed by ledger-kit + webhook suite."
     crates:
       - idempotency-kit
@@ -4157,6 +4442,9 @@ repos:
   json-envelope:
     area: data
     status: support
+    site:
+      url: https://json-envelope.wyattau.com/
+      status: live
     notes: "Standard API envelope."
     crates:
       - json-envelope
@@ -4241,6 +4529,9 @@ repos:
   ledger-kit:
     area: money
     status: core
+    site:
+      url: https://ledger-kit.wyattau.com/
+      status: live
     notes: "Double-entry ledger, outbox journal, tamper chain."
     crates:
       - ledger-kit
@@ -4258,6 +4549,9 @@ repos:
   leptos-capital-markers:
     area: ui
     status: support
+    site:
+      url: https://leptos-capital-markers.wyattau.com/
+      status: live
     notes: "Capital city markers."
     crates:
       - leptos-capital-markers
@@ -4275,6 +4569,9 @@ repos:
   leptos-crypto-ws:
     area: ui
     status: support
+    site:
+      url: https://leptos-crypto-ws.wyattau.com/
+      status: live
     notes: "Crypto-over-WS component."
     crates:
       - leptos-crypto-ws
@@ -4292,6 +4589,9 @@ repos:
   leptos-leaflet:
     area: ui
     status: support
+    site:
+      url: https://leptos-leaflet.wyattau.com/
+      status: live
     notes: "Publishes leptos-leaflet-wyatt."
     crates:
       - leptos-leaflet-wyatt
@@ -4309,6 +4609,9 @@ repos:
   leptos-macro:
     area: ui
     status: support
+    site:
+      url: https://leptos-macro.wyattau.com/
+      status: live
     notes: "Publishes leptos-macros/derive."
     crates:
       - leptos-derive
@@ -4328,6 +4631,9 @@ repos:
   leptos-map-search:
     area: ui
     status: support
+    site:
+      url: https://leptos-map-search.wyattau.com/
+      status: live
     notes: "Map search component."
     crates:
       - leptos-map-search
@@ -4345,6 +4651,9 @@ repos:
   leptos-sparkline:
     area: ui
     status: support
+    site:
+      url: https://leptos-sparkline.wyattau.com/
+      status: live
     notes: "Sparkline component."
     crates:
       - leptos-sparkline
@@ -4362,6 +4671,9 @@ repos:
   leptos-stale-indicator:
     area: ui
     status: support
+    site:
+      url: https://leptos-stale-indicator.wyattau.com/
+      status: live
     notes: "Data freshness indicator."
     crates:
       - leptos-stale-indicator
@@ -4387,6 +4699,9 @@ repos:
   mail-sync-kit:
     area: net
     status: core
+    site:
+      url: https://mail-sync-kit.wyattau.com/
+      status: live
     notes: "IMAP/JMAP/SMTP sync."
     crates:
       - mail-sync-kit
@@ -4404,6 +4719,9 @@ repos:
   mailkit:
     area: net
     status: core
+    site:
+      url: https://mailkit.wyattau.com/
+      status: live
     notes: "MIME composition/sending."
     crates:
       - mailkit
@@ -4421,6 +4739,9 @@ repos:
   media-kit:
     area: data
     status: core
+    site:
+      url: https://media-kit.wyattau.com/
+      status: live
     notes: "Image pipeline."
     crates:
       - media-kit
@@ -4438,6 +4759,9 @@ repos:
   metrics-kit:
     area: obsv
     status: core
+    site:
+      url: https://metrics-kit.wyattau.com/
+      status: live
     notes: "Prometheus exposition."
     crates:
       - metrics-kit
@@ -4455,6 +4779,9 @@ repos:
   model-router:
     area: app
     status: support
+    site:
+      url: https://model-router.wyattau.com/
+      status: live
     notes: "Cost-aware LLM routing."
     crates:
       - model-router
@@ -4472,6 +4799,9 @@ repos:
   money:
     area: money
     status: support
+    site:
+      url: https://money.wyattau.com/
+      status: live
     notes: "Publishes decimal-money. Accounting core."
     crates:
       - decimal-money
@@ -4489,6 +4819,9 @@ repos:
   double-entry:
     area: money
     status: core
+    site:
+      url: https://double-entry.wyattau.com/
+      status: live
     notes: "Immutable double-entry accounting core: append-only journals, balanced posting, period close, reversal by counter-entry. Published 2026-10-05 with an estate-integration suite in the same loop. Models a posting as an integer count of minor units with an explicit rounding mode, which ledger-kit does not; see ROADMAP.md round 14."
     crates:
       - double-entry
@@ -4513,6 +4846,9 @@ repos:
   mp4-core:
     area: data
     status: support
+    site:
+      url: https://mp4-core.wyattau.com/
+      status: live
     notes: "ISO-BMFF box codec (ilst metadata, chpl chapters), no_std. Published 2026-10-21 (by concurrent work)."
     crates:
       - mp4-core
@@ -4537,6 +4873,9 @@ repos:
   oauth-toolkit:
     area: auth
     status: support
+    site:
+      url: https://oauth-toolkit.wyattau.com/
+      status: live
     notes: "OAuth2/OIDC primitives; not yet composed."
     crates:
       - oauth-toolkit
@@ -4575,6 +4914,9 @@ repos:
   os-core:
     area: research
     status: support
+    site:
+      url: https://os-core.wyattau.com/
+      status: live
     notes: "Sovereign operating system, not derived from Unix; derived from OmniRust-template 2026-11-08."
     crates:
       - omni-block
@@ -4601,6 +4943,9 @@ repos:
   otel-stack:
     area: obsv
     status: dormant
+    site:
+      url: https://otel-stack.wyattau.com/
+      status: live
     notes: "Superseded by otelkit + telemetry-init."
     crates:
       - otel-stack
@@ -4611,6 +4956,9 @@ repos:
   otelkit:
     area: obsv
     status: core
+    site:
+      url: https://otelkit.wyattau.com/
+      status: live
     notes: "UI consumer target. Triage 2026-11-14: orphan → this status."
     canonical_of: [otel-stack]
     notes: "Tracing/metrics/OTLP."
@@ -4630,6 +4978,9 @@ repos:
   outbox-kit:
     area: net
     status: core
+    site:
+      url: https://outbox-kit.wyattau.com/
+      status: live
     notes: "Transactional outbox; composed by ledger-kit."
     crates:
       - outbox-kit
@@ -4654,6 +5005,9 @@ repos:
   paginate:
     area: data
     status: support
+    site:
+      url: https://paginate.wyattau.com/
+      status: live
     notes: "Publishes api-paginate."
     crates:
       - api-paginate
@@ -4701,6 +5055,9 @@ repos:
   percentile-kit:
     area: obsv
     status: core
+    site:
+      url: https://percentile-kit.wyattau.com/
+      status: live
     notes: "Latency budget gates."
     crates:
       - percentile-kit
@@ -4732,6 +5089,9 @@ repos:
   pid-manager:
     area: obsv
     status: support
+    site:
+      url: https://pid-manager.wyattau.com/
+      status: live
     notes: "PID file lifecycle."
     crates:
       - pid-manager
@@ -4777,6 +5137,9 @@ repos:
   policy-kit:
     area: app
     status: core
+    site:
+      url: https://policy-kit.wyattau.com/
+      status: live
     notes: "Fail-closed Rego policy; used by the accounting product."
     crates:
       - policy-kit
@@ -4823,6 +5186,9 @@ repos:
   poolkit:
     area: conc
     status: support
+    site:
+      url: https://poolkit.wyattau.com/
+      status: live
     notes: "Object pools."
     crates:
       - poolkit
@@ -4849,6 +5215,9 @@ repos:
   ratelimit:
     area: net
     status: core
+    site:
+      url: https://ratelimit.wyattau.com/
+      status: live
     notes: "Publishes throttle-kit."
     crates:
       - throttle-kit
@@ -4866,6 +5235,9 @@ repos:
   retry-backoff:
     area: net
     status: support
+    site:
+      url: https://retry-backoff.wyattau.com/
+      status: live
     notes: "Async retry with jitter; publishes loop-retry."
     crates:
       - loop-retry
@@ -4883,6 +5255,9 @@ repos:
   salting:
     area: auth
     status: core
+    site:
+      url: https://salting.wyattau.com/
+      status: live
     notes: "Argon2id+pepper derivation."
     crates:
       - salting
@@ -4900,6 +5275,9 @@ repos:
   scim-kit:
     area: auth
     status: support
+    site:
+      url: https://scim-kit.wyattau.com/
+      status: live
     notes: "SCIM 2.0 provisioning; target of the accounting product."
     crates:
       - scim-kit
@@ -4925,6 +5303,9 @@ repos:
   shared-state:
     area: conc
     status: support
+    site:
+      url: https://shared-state.wyattau.com/
+      status: live
     notes: "Readiness gates, TTL caches, counters."
     crates:
       - shared-state
@@ -4942,6 +5323,9 @@ repos:
   sheet-core:
     area: money
     status: support
+    site:
+      url: https://sheet-core.wyattau.com/
+      status: live
     notes: "Spreadsheet model + DAG."
     crates:
       - sheet-core
@@ -4959,6 +5343,9 @@ repos:
   sheet-engine:
     area: money
     status: support
+    site:
+      url: https://sheet-engine.wyattau.com/
+      status: live
     notes: "Incremental recalc engine."
     crates:
       - sheet-engine
@@ -4976,6 +5363,9 @@ repos:
   sheet-xlsx:
     area: money
     status: support
+    site:
+      url: https://sheet-xlsx.wyattau.com/
+      status: live
     notes: "XLSX codec."
     crates:
       - sheet-xlsx
@@ -4993,6 +5383,9 @@ repos:
   shm-rings:
     area: conc
     status: support
+    site:
+      url: https://shm-rings.wyattau.com/
+      status: live
     notes: "Shared-memory SPMC ring."
     crates:
       - shm-rings
@@ -5048,6 +5441,9 @@ repos:
   sieve-kit:
     area: net
     status: core
+    site:
+      url: https://sieve-kit.wyattau.com/
+      status: live
     notes: "Mail filtering rules."
     crates:
       - sieve-kit
@@ -5081,6 +5477,9 @@ repos:
   simd-tokenizer:
     area: data
     status: core
+    site:
+      url: https://simd-tokenizer.wyattau.com/
+      status: live
     notes: "Token estimation; composed and exact-pinned (=1.0.0) by offcut-tokencount (2026-10-31, first consumer)."
     crates:
       - simd-tokenizer
@@ -5098,6 +5497,9 @@ repos:
   slab-pool:
     area: conc
     status: support
+    site:
+      url: https://slab-pool.wyattau.com/
+      status: live
     notes: "Lock-free slab pool."
     crates:
       - slab-pool
@@ -5321,6 +5723,9 @@ repos:
   tantivy-ext:
     area: data
     status: support
+    site:
+      url: https://tantivy-ext.wyattau.com/
+      status: live
     notes: "Publishes tantivy-helper."
     crates:
       - tantivy-helper
@@ -5361,6 +5766,9 @@ repos:
   telemetry-init:
     area: obsv
     status: core
+    site:
+      url: https://telemetry-init.wyattau.com/
+      status: live
     notes: "One-call observability bootstrap."
     crates:
       - telemetry-init
@@ -5392,6 +5800,9 @@ repos:
   tokenkit:
     area: auth
     status: core
+    site:
+      url: https://tokenkit.wyattau.com/
+      status: live
     notes: "JWT mint/decode/revocation."
     crates:
       - tokenkit
@@ -5423,6 +5834,9 @@ repos:
   typed-id:
     area: data
     status: support
+    site:
+      url: https://typed-id.wyattau.com/
+      status: live
     notes: "Typed ID newtypes + derive."
     crates:
       - typed-id-derive
@@ -5460,6 +5874,9 @@ repos:
   uds-kit:
     area: net
     status: support
+    site:
+      url: https://uds-kit.wyattau.com/
+      status: live
     notes: "UDS transport helpers."
     crates:
       - uds-kit
@@ -5491,6 +5908,9 @@ repos:
   uring-kit:
     area: conc
     status: core
+    site:
+      url: https://uring-kit.wyattau.com/
+      status: live
     notes: "io_uring substrate."
     crates:
       - uring-kit
@@ -5508,6 +5928,9 @@ repos:
   validkit:
     area: data
     status: support
+    site:
+      url: https://validkit.wyattau.com/
+      status: live
     notes: "Typed input validation."
     crates:
       - validkit
@@ -5527,6 +5950,9 @@ repos:
   vane:
     area: net
     status: core
+    site:
+      url: https://vane.wyattau.com/
+      status: live
     notes: "L4/L7 proxy monorepo; 12 published crates."
     crates:
       - vane-client-sdk
@@ -5585,6 +6011,9 @@ repos:
   webauthn-kit:
     area: auth
     status: support
+    site:
+      url: https://webauthn-kit.wyattau.com/
+      status: live
     notes: "WebAuthn/FIDO2 verification; composed by estate-integration."
     crates:
       - webauthn-kit
@@ -5602,6 +6031,9 @@ repos:
   webhookkit:
     area: net
     status: core
+    site:
+      url: https://webhookkit.wyattau.com/
+      status: live
     notes: "Webhook parsing/verification."
     crates:
       - webhookkit
@@ -5627,6 +6059,9 @@ repos:
   wire-kit:
     area: net
     status: core
+    site:
+      url: https://wire-kit.wyattau.com/
+      status: live
     notes: "SBE + FIX codecs."
     crates:
       - wire-kit
@@ -5644,6 +6079,9 @@ repos:
   worker-kit:
     area: obsv
     status: core
+    site:
+      url: https://worker-kit.wyattau.com/
+      status: live
     notes: "Job scheduling + drain."
     crates:
       - worker-kit
@@ -5669,6 +6107,9 @@ repos:
   ws-barbican:
     area: net
     status: support
+    site:
+      url: https://ws-barbican.wyattau.com/
+      status: live
     notes: "ws-kit + JWT auth wrapper."
     crates:
       - ws-barbican
@@ -5686,6 +6127,9 @@ repos:
   ws-kit:
     area: net
     status: support
+    site:
+      url: https://ws-kit.wyattau.com/
+      status: live
     notes: "Typed authenticated WebSocket hub."
     crates:
       - ws-kit
@@ -5718,6 +6162,9 @@ repos:
   xcp-core:
     area: data
     status: support
+    site:
+      url: https://xcp-core.wyattau.com/
+      status: live
     notes: "XCP on CAN."
     crates:
       - xcp-core
@@ -5755,6 +6202,9 @@ repos:
   comfyui-kit:
     area: net
     status: support
+    site:
+      url: https://comfyui-kit.wyattau.com/
+      status: live
     notes: "Typed Rust client for the ComfyUI HTTP API: queue workflows, track history, fetch generations. Published 2026-10-21 (by concurrent work); registered the same day the audit flagged it."
     crates:
       - comfyui-kit
@@ -5829,6 +6279,9 @@ repos:
   signalkit:
     area: data
     status: support
+    site:
+      url: https://signalkit.wyattau.com/
+      status: live
     notes: "Snapshot, store, and score any counter: subjects, observations, clamped velocity. Workspace of three."
     crates:
       - signalkit
@@ -5850,6 +6303,9 @@ repos:
   skillkit:
     area: dx
     status: support
+    site:
+      url: https://skillkit.wyattau.com/
+      status: live
     notes: "Tooling for the agent-skill economy: lint, package, verify, and audit SKILL.md skills. Workspace of three; validates OmniSkill-template in CI."
     crates:
       - skillkit
@@ -5871,6 +6327,9 @@ repos:
   trendkit:
     area: research
     status: support
+    site:
+      url: https://trendkit.wyattau.com/
+      status: live
     notes: "Dev-trend crawler: GitHub / crates.io / Hacker News snapshots, velocity scoring, personal relevance ranking. Workspace of three."
     crates:
       - trendkit
@@ -6088,6 +6547,9 @@ repos:
   uring-http-kit:
     area: net
     status: support
+    site:
+      url: https://uring-http-kit.wyattau.com/
+      status: live
     notes: "Single-thread io_uring HTTP/1.1 server plus pure-Rust read-only SQLite reader (mmap B-tree/WAL), built for the arjaythedev 2-server challenge. Publishes uring-http and sqlite-btree; workspace member sqlite-ffi stays in-tree unpublished. Registered 2026-12-04 (council D5 bulk registration)."
     crates:
       - uring-http
