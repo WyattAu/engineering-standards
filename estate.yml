@@ -1712,48 +1712,57 @@ repos:
       estate feeds (sys-check, discovery). SESSION-HYGIENE: the restart storm wiped the shared
       cargo-target debug subtree twice mid-run - the workspace test sweep was validated locally
       per-crate (fleet-dash 3 harnesses green, clippy --all-targets clean) with the full sweep
-      riding CI, which is the restart-resilient pattern. SESSION 3 INSTRUMENTATION STAGED, RUN
-      STILL ENVIRONMENT-BLOCKED (2026-12-02, fresco 5462838, CI green): the v3 instrumentation
-      is committed - window-kit desired_maximum_frame_latency 1 on the gpu surface (shallowest
-      Fifo queue: compositor-vs-app disagreement surfaces as an immediate acquire timeout
-      instead of a delayed one) and fresco-game per-frame present start/end + acquire-outcome
-      logging for the first ten frames plus window visibility/size on the beat. Four consecutive
-      x build attempts during the flap lost the APK between build and install; the run is
-      deferred until the tree holds writes. The moment it stabilizes: install, launch, and the
-      gpu_debug.log pins the hang point (acquire vs encode vs present, with outcomes) on the
-      A53's Mali - the evidence that either identifies the fix or grades the upstream
-      wgpu-android report. SESSION 3 RUN ATTEMPTED ON THE PIXEL, ENVIRONMENT-BLOCKED AGAIN + NEW
-      EVIDENCE (2026-12-06, devices Pixel 10 Pro + A53): the pipeline (GitHub clone -> tmpfs
-      build -> install -> run -> collect) ran on the Pixel and produced a NEW datapoint:
-      pacing.csv contains ONLY the header - paint_and_present NEVER COMPLETED A FRAME with the
-      GPU debug build (session 1 on the Pixel: frame 0 completed at 5ms then starved; session 2
-      on the A53: frame 1 painted then the acquire blocked indefinitely). The gpu_debug.log
-      holds android_main only - the per-frame start/end logs never fired, so the hang is BEFORE
-      the gpu branch's first present log. THE DISCRIMINATOR (shipping softbuffer build vs GPU
-      build, same device) is DESIGNED but ENVIRONMENT-BLOCKED: the btrfs flap escalated to
-      rolling back fresh APKs within milliseconds of x build completing (four consecutive
-      attempts lost across both trees), the Pixel dropped off adb mid-session, and server
-      restarts killed the long test runs. BOTH trees (fresco + fresco-xbuild clone) are
-      affected; /tmp tmpfs escapes the flap but a fresh clone + full Android compile needs a
-      15-20 minute uninterrupted window that the restart cadence has not granted. NEXT SESSION,
-      IN ORDER: (1) confirm main-CI state (the dev-dep restore commit's CI was queued behind
-      runner congestion; 7a16576 superseded it and is green), (2) run the discriminator the
-      moment the environment grants a window, (3) fleet-dash session 2 (desktop-only,
-      flap-tolerant - the fresco-xbuild clone remains the Android build mirror for flappy days).
-      DEPENDABOT TRIAGE STATE: pollster 1.0.3 deferred (API migration + its branch CI predated
-      the cycle fix), taffy 0.7->0.16 deferred (major layout-engine jump, needs migration
-      testing), vello_cpu/common 0.2->0.4 deferred (coupled to the vello version), criterion
-      0.7->0.8 and actions bumps pending evaluation, the stale fresco-rename PR #5 closed as
-      superseded by the 1.0.0 publish. 1.0 PUBLISH PIPELINE AS ONE COMMAND (2026-12-02, fresco
-      91778c9, CI green): scripts/publish-drip.sh - the 19 crates in dependency order computed
-      from cargo metadata (anim, audio, ecs, layout, path, phys, scene, text, paint, three,
-      video, window, charts, fluid, fx, image-fx, mesh, wave, widget), guards refusing non-1.0.0
-      workspace versions and dirty trees, per-crate live verification via the crates.io
-      max_version API check, configurable gap (GAP=120s default, ~38 minutes total), --plan mode
-      printing the order without publishing (plan mode rehearsed; the version guard exercised
-      against the rc.2 workspace and refused correctly). One bug caught by rehearsing the plan:
-      the ORDER entries carry the fresco-prefix, so bare $c interpolation everywhere - the plan
-      output was the test that caught it. 1.0 day is now: bump version to 1.0.0, commit,
+      riding CI, which is the restart-resilient pattern. FLEET-DASH SESSION 2B LANDED - THE
+      WINDOWED LIVE SHELL (2026-12-02, fresco b685e00, CI green): src/bin/live.rs - a real
+      window streaming the fresco pacing feed into the dashboard panels. The dashboard refreshes
+      on the data tick (1 Hz; the feed path via FRESCO_DASH_FEED, default the fresco game's
+      desktop pacing log at ~/.local/state/fresco-game/pacing.csv) and renders on every redraw;
+      winit's redraw chain drives the loop (WinitRunner + EventSink + Present, the gate_a_pacing
+      pattern). THE FIRST WINDOWED CONSUMER OF THE FRESCO 1.0 STACK OUTSIDE THE SHOWCASE APPS -
+      fleet-dash is now a runnable desktop application: cargo run --release --bin live -p
+      fleet-dash. Dogfood session 3 (the wider estate feeds) next; the ORCA fresh listen remains
+      optional. SESSION 3 INSTRUMENTATION STAGED, RUN STILL ENVIRONMENT-BLOCKED (2026-12-02,
+      fresco 5462838, CI green): the v3 instrumentation is committed - window-kit
+      desired_maximum_frame_latency 1 on the gpu surface (shallowest Fifo queue:
+      compositor-vs-app disagreement surfaces as an immediate acquire timeout instead of a
+      delayed one) and fresco-game per-frame present start/end + acquire-outcome logging for the
+      first ten frames plus window visibility/size on the beat. Four consecutive x build
+      attempts during the flap lost the APK between build and install; the run is deferred until
+      the tree holds writes. The moment it stabilizes: install, launch, and the gpu_debug.log
+      pins the hang point (acquire vs encode vs present, with outcomes) on the A53's Mali - the
+      evidence that either identifies the fix or grades the upstream wgpu-android report.
+      SESSION 3 RUN ATTEMPTED ON THE PIXEL, ENVIRONMENT-BLOCKED AGAIN + NEW EVIDENCE
+      (2026-12-06, devices Pixel 10 Pro + A53): the pipeline (GitHub clone -> tmpfs build ->
+      install -> run -> collect) ran on the Pixel and produced a NEW datapoint: pacing.csv
+      contains ONLY the header - paint_and_present NEVER COMPLETED A FRAME with the GPU debug
+      build (session 1 on the Pixel: frame 0 completed at 5ms then starved; session 2 on the
+      A53: frame 1 painted then the acquire blocked indefinitely). The gpu_debug.log holds
+      android_main only - the per-frame start/end logs never fired, so the hang is BEFORE the
+      gpu branch's first present log. THE DISCRIMINATOR (shipping softbuffer build vs GPU build,
+      same device) is DESIGNED but ENVIRONMENT-BLOCKED: the btrfs flap escalated to rolling back
+      fresh APKs within milliseconds of x build completing (four consecutive attempts lost
+      across both trees), the Pixel dropped off adb mid-session, and server restarts killed the
+      long test runs. BOTH trees (fresco + fresco-xbuild clone) are affected; /tmp tmpfs escapes
+      the flap but a fresh clone + full Android compile needs a 15-20 minute uninterrupted
+      window that the restart cadence has not granted. NEXT SESSION, IN ORDER: (1) confirm
+      main-CI state (the dev-dep restore commit's CI was queued behind runner congestion;
+      7a16576 superseded it and is green), (2) run the discriminator the moment the environment
+      grants a window, (3) fleet-dash session 2 (desktop-only, flap-tolerant - the fresco-xbuild
+      clone remains the Android build mirror for flappy days). DEPENDABOT TRIAGE STATE: pollster
+      1.0.3 deferred (API migration + its branch CI predated the cycle fix), taffy 0.7->0.16
+      deferred (major layout-engine jump, needs migration testing), vello_cpu/common 0.2->0.4
+      deferred (coupled to the vello version), criterion 0.7->0.8 and actions bumps pending
+      evaluation, the stale fresco-rename PR #5 closed as superseded by the 1.0.0 publish. 1.0
+      PUBLISH PIPELINE AS ONE COMMAND (2026-12-02, fresco 91778c9, CI green):
+      scripts/publish-drip.sh - the 19 crates in dependency order computed from cargo metadata
+      (anim, audio, ecs, layout, path, phys, scene, text, paint, three, video, window, charts,
+      fluid, fx, image-fx, mesh, wave, widget), guards refusing non-1.0.0 workspace versions and
+      dirty trees, per-crate live verification via the crates.io max_version API check,
+      configurable gap (GAP=120s default, ~38 minutes total), --plan mode printing the order
+      without publishing (plan mode rehearsed; the version guard exercised against the rc.2
+      workspace and refused correctly). One bug caught by rehearsing the plan: the ORDER entries
+      carry the fresco-prefix, so bare $c interpolation everywhere - the plan output was the
+      test that caught it. 1.0 day is now: bump version to 1.0.0, commit,
       ./scripts/publish-drip.sh, tag v1.0.0, push, release body from docs/RELEASE-NOTES-1.0.md.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
