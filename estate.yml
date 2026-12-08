@@ -1986,6 +1986,13 @@ repos:
       last_audit: "2026-10-31"
     _seen:
       last_push: "2026-10-31"
+  keymoat:
+    area: auth
+    status: support
+    notes: "Secret-management kit family (10 crates): vendored RFC 8439 AEAD, bounded HLC, TOTP, AOF state logs, paper backup, slot vault daemon. Recreated on GitHub 2026-12-08; hlc-kit published; site keymoat.wyattau.com."
+    crates:
+      - hlc-kit
+
   ledger-api:
     area: money
     status: core
