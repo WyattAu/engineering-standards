@@ -76,7 +76,7 @@ repos:
       - test-kit
 
     _seen:
-      last_push: "2026-12-02"
+      last_push: "2026-12-07"
       test-kit: 0.1.0
   bench-kit:
     area: infra
@@ -89,7 +89,7 @@ repos:
       - bench-kit
 
     _seen:
-      last_push: "2026-12-02"
+      last_push: "2026-12-07"
       bench-kit: 0.1.0
   num-kit:
     area: infra
@@ -102,7 +102,7 @@ repos:
       - num-linalg
 
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-07"
       num-linalg: 0.1.0
   text-kit:
     area: infra
@@ -115,8 +115,8 @@ repos:
       - text-kit
 
     _seen:
-      last_push: "2026-12-05"
-      text-kit: 0.1.0
+      last_push: "2026-12-07"
+      text-kit: 0.1.1
   hash-kit:
     area: infra
     status: support
@@ -129,7 +129,7 @@ repos:
       - hash-gear
 
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-07"
       hash-fast: 0.1.0
       hash-gear: 0.1.0
   math-kit:
@@ -144,7 +144,7 @@ repos:
       - math-graph
 
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-07"
       math-cat: 0.1.0
       math-graph: 0.1.0
   pipe-kit:
@@ -159,7 +159,7 @@ repos:
       - pipe-async
 
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-07"
       pipe-handoff: 0.1.0
       pipe-async: 0.1.0
   enc-kit:
@@ -174,7 +174,7 @@ repos:
       - enc-sbe
 
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-07"
       enc-fixed: 0.1.0
       enc-sbe: 0.1.0
   alloc-kit:
@@ -188,8 +188,17 @@ repos:
       - alloc-kit
 
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-07"
       alloc-kit: 0.1.0
+  atomic-write-kit:
+    area: infra
+    status: support
+    notes: "Crash-safe file persistence: write to a sibling temp file in the target's directory, fsync it, then atomically rename it over the target. Created in the serial-sweep program (the temp+rename pattern was missing across the estate, including two tamper-evidence chains where a crash mid-write truncates the chain file). Kani-verified harnesses; 6 estate sites migrated including 2 tamper-evidence chains. Published 2026-12-06. Added 2026-12-08."
+    crates:
+      - atomic-write-kit
+    _seen:
+      last_push: "2026-12-06"
+      atomic-write-kit: 0.1.1
   ds-kit:
     area: infra
     status: support
@@ -203,8 +212,10 @@ repos:
       - ds-mpmc
 
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-07"
       ds-ring: 0.2.0
+      ds-arena: 0.2.0
+      ds-mpmc: 0.2.0
   type-kit:
     area: infra
     status: support
@@ -216,7 +227,7 @@ repos:
       - type-fixed
 
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-07"
       type-fixed: 0.1.0
   algo-kit:
     area: infra
@@ -232,7 +243,7 @@ repos:
       - algo-stream
 
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-07"
       algo-accum: 0.2.1
       algo-search: 0.2.0
       algo-rng: 0.2.0
@@ -260,7 +271,7 @@ repos:
     notes: "Specification of an agentic programming language in Lean 4; own ADR-driven toolchain governance (lakefile ADR-010 note). On v4.27.0, below the LEAN-PKG v4.35.0 baseline — bump blocked on active Stage-C WIP. Added 2026-11-23."
 
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-08"
   cal-model:
     area: data
     status: support
@@ -279,8 +290,17 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-04"
+      last_push: "2026-12-07"
       cal-model: 0.1.2
+  civil-date:
+    area: data
+    status: support
+    notes: "Total civil-calendar math: Howard Hinnant's days_from_civil/civil_from_days as const fns over i64. const, zero-dependency, core-only (no_std, no alloc), every function total on its documented domain. 6/6 kani harnesses. Created 2026-12-06 in the survey program; the 3 epoch variants stay local to consumers. Added 2026-12-08."
+    crates:
+      - civil-date
+    _seen:
+      last_push: "2026-12-08"
+      civil-date: 0.1.0
   mcp-kit-core:
     area: dx
     status: infra
@@ -1924,7 +1944,7 @@ repos:
       - fresco-three-kit
       - fresco-fluid-kit
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-08"
       fresco-path-kit: 1.0.0
       fresco-anim-kit: 1.0.0
       fresco-layout-kit: 1.0.0
@@ -1950,7 +1970,7 @@ repos:
     notes: "MCP supply-chain integrity gate: config IoC scanning (Deadbugz rules), tool-definition hash pinning + drift verify on tamper-audit chains. Infra-critical per beat-list. Added 2026-11-02."
 
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-05"
   mcp-fleet-doctor:
     area: dx
     status: support
@@ -1984,7 +2004,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-07"
       accounting-api: 0.1.2
   accounting-spec:
     area: research
@@ -2006,7 +2026,7 @@ repos:
     notes: "Chisel Docs — industrial fork of storytold/pdfcraft (Apache-2.0/MIT): PDF reader+editor in pure Rust, rebrand-complete, estate gate matrix (fuzz harnesses for cos+js, vendor-ledger checker, blocking rebrand gate). Dogfoods the kit estate at app scale. Consumes `theme-kit` and `color-kit` since 2026-10-18 (branch `rebrand`, commit 5c9e7fac): the chrome palette moved out of 764 lines of hand-picked hex into gated DTCG, which surfaced three real contrast findings (border 1.23–1.39:1; success 4.45:1 and error 4.29:1 under protanopia) that no prior tooling could see. Listed in estate-audit CONSUMERS so that product consumption is visible to the coverage claim. Added 2026-10-17."
 
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-06"
   chisel-platform:
     area: app
     status: support
@@ -2029,7 +2049,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
+      last_push: "2026-12-07"
       chisel-audit: 0.2.0
       chisel-kernel: 0.1.2
       chisel-assets: 0.1.3
@@ -2051,7 +2071,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-12-03"
+      last_push: "2026-12-06"
   dsp-spectral:
     area: data
     status: support
@@ -2070,7 +2090,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
+      last_push: "2026-12-07"
       dsp-spectral: 0.1.1
   EvergreenImageRegistry:
     area: infra
@@ -2088,7 +2108,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-07"
   EvergreenShims:
     area: infra
     status: infra
@@ -2105,7 +2125,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-06"
   flaglab:
     area: dx
     status: infra
@@ -2146,7 +2166,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-10-31"
+      last_push: "2026-12-07"
       font-model: 0.1.1
   font-shape:
     area: ui
@@ -2166,7 +2186,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-04"
+      last_push: "2026-12-07"
       font-shape: 0.1.1
   color-kit:
     area: ui
@@ -2186,8 +2206,8 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-04"
-      color-kit: 0.1.1
+      last_push: "2026-12-07"
+      color-kit: 0.1.2
   theme-kit:
     area: ui
     status: support
@@ -2206,7 +2226,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-10-31"
+      last_push: "2026-12-07"
       theme-kit: 0.1.1
   theme-egui:
     area: ui
@@ -2226,7 +2246,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-10-31"
+      last_push: "2026-12-07"
       theme-egui: 0.1.1
   a11y-kit:
     area: ui
@@ -2246,7 +2266,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-10-31"
+      last_push: "2026-12-07"
       a11y-kit: 0.2.1
   tui-actions:
     area: ui
@@ -2266,7 +2286,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-10-31"
+      last_push: "2026-12-07"
       tui-actions: 0.1.1
   docs-core:
     area: docs
@@ -2286,8 +2306,8 @@ repos:
       status: current
       last_audit: "2026-11-12"
     _seen:
-      last_push: "2026-12-01"
-      docs-core: 0.3.0
+      last_push: "2026-12-07"
+      docs-core: 0.3.1
   docs-search:
     area: docs
     status: support
@@ -2306,7 +2326,7 @@ repos:
       status: draft
       last_audit: "2026-11-10"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       docs-search: 0.3.1
   docs-symbols:
     area: docs
@@ -2326,7 +2346,7 @@ repos:
       status: draft
       last_audit: "2026-11-11"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       docs-symbols: 0.1.1
   docs-witness:
     area: docs
@@ -2347,7 +2367,7 @@ repos:
       last_audit: "2026-11-10"
 
     _seen:
-      last_push: "2026-12-01"
+      last_push: "2026-12-07"
       docs-witness: 0.1.1
   docs-proof:
     area: docs
@@ -2367,7 +2387,7 @@ repos:
       status: draft
       last_audit: "2026-11-11"
     _seen:
-      last_push: "2026-11-21"
+      last_push: "2026-12-07"
       docs-proof: 0.1.2
   docs-compiler:
     area: docs
@@ -2387,7 +2407,7 @@ repos:
       status: draft
       last_audit: "2026-11-11"
     _seen:
-      last_push: "2026-12-01"
+      last_push: "2026-12-07"
       docs-compiler: 0.7.10
   font-conformance:
     area: ui
@@ -2396,7 +2416,7 @@ repos:
     crates: []
 
     _seen:
-      last_push: "2026-11-01"
+      last_push: "2026-12-07"
   hosting-api:
     area: infra
     status: infra
@@ -2410,7 +2430,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-06"
   invoice-kit:
     area: money
     status: core
@@ -2429,7 +2449,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       invoice-kit: 2.0.0
   warploom-game:
     area: personal
@@ -2466,7 +2486,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-10-31"
+      last_push: "2026-12-06"
   hosting-dashboard:
     area: app
     status: core
@@ -2513,7 +2533,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       vat-return: 0.1.11
   statement-ofx:
     area: money
@@ -2533,7 +2553,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       statement-ofx: 0.1.3
   recon-kit:
     area: money
@@ -2553,7 +2573,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       recon-kit: 0.2.0
   report-kit:
     area: money
@@ -2573,7 +2593,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       report-kit: 0.2.3
   graphify:
     area: dx
@@ -2609,7 +2629,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       statement-camt: 0.1.3
   fx-kit:
     area: money
@@ -2629,7 +2649,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       fx-kit: 0.1.5
   group-kit:
     area: money
@@ -2649,7 +2669,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       group-kit: 0.2.4
   bizkit:
     area: research
@@ -2670,7 +2690,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-01"
+      last_push: "2026-12-07"
       bizkit: 0.1.3
       bizkit-core: 0.1.3
   agentic-awesome-skills:
@@ -2754,7 +2774,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       ledger-pg: 0.2.2
   memory-handoff-skill:
     area: dx
@@ -2789,7 +2809,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       pay-kit: 0.1.4
   trade-tester:
     area: money
@@ -2798,7 +2818,7 @@ repos:
     crates: []
 
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-08"
       private: true
   vat-mtd:
     area: money
@@ -2818,7 +2838,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       vat-mtd: 0.1.7
   waves:
     area: research
@@ -2853,7 +2873,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       sales-tax: 0.2.1
   argus:
     area: obsv
@@ -2869,7 +2889,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-06"
   alertkit:
     area: obsv
     status: support
@@ -2880,7 +2900,7 @@ repos:
     crates:
       - alertkit
     _seen:
-      last_push: "2026-11-22"
+      last_push: "2026-12-07"
       alertkit: 0.1.0
   feedkit:
     area: obsv
@@ -2892,7 +2912,7 @@ repos:
     crates:
       - feedkit
     _seen:
-      last_push: "2026-11-19"
+      last_push: "2026-12-07"
       feedkit: 0.1.0
   graphkit:
     area: obsv
@@ -2904,7 +2924,7 @@ repos:
     crates:
       - graphkit
     _seen:
-      last_push: "2026-11-19"
+      last_push: "2026-12-07"
       graphkit: 0.1.0
   marketdata-kit:
     area: obsv
@@ -2916,7 +2936,7 @@ repos:
     crates:
       - marketdata-kit
     _seen:
-      last_push: "2026-11-22"
+      last_push: "2026-12-07"
       marketdata-kit: 0.1.0
   origami-core:
     area: research
@@ -2935,7 +2955,7 @@ repos:
     crates:
       - ontokit
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       ontokit: 0.1.0
   beat-list:
     area: research
@@ -2959,7 +2979,7 @@ repos:
     crates: []
 
     _seen:
-      last_push: "2026-11-27"
+      last_push: "2026-12-06"
       private: true
   competitions:
     area: app
@@ -2976,7 +2996,7 @@ repos:
     crates: []
 
     _seen:
-      last_push: "2026-11-29"
+      last_push: "2026-12-07"
   game-spec:
     area: app
     status: support
@@ -3010,7 +3030,7 @@ repos:
     crates: []
 
     _seen:
-      last_push: "2026-11-19"
+      last_push: "2026-12-07"
   standards-dist:
     area: docs
     status: support
@@ -3018,7 +3038,7 @@ repos:
     crates: []
 
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
   tumbleweed:
     area: app
     status: support
@@ -3045,7 +3065,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       vat-rules: 0.1.1
   ap-kit:
     area: money
@@ -3065,7 +3085,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-17"
+      last_push: "2026-12-07"
       ap-kit: 0.1.5
   kit-conformance:
     area: dx
@@ -3094,7 +3114,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-05"
       private: true
   aperture-vault:
     area: app
@@ -3109,7 +3129,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-06"
   eventbusd:
     area: data
     status: support
@@ -3123,7 +3143,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-05"
       private: true
   flagsd:
     area: infra
@@ -3138,7 +3158,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-05"
       private: true
   OmniCPP-docker:
     area: dx
@@ -3162,7 +3182,7 @@ repos:
     notes: "Starlight docs site."
 
     _seen:
-      last_push: "2026-11-30"
+      last_push: "2026-12-06"
   OmniDotfiles-template:
     # Loop-owned: estate gates (one pin per action, llms contract)
     gated: true
@@ -3171,7 +3191,7 @@ repos:
     notes: "chezmoi-first dotfiles."
 
     _seen:
-      last_push: "2026-11-15"
+      last_push: "2026-12-06"
   OmniEmbedded-template:
     # Loop-owned: estate gates (one pin per action, llms contract)
     gated: true
@@ -3180,7 +3200,7 @@ repos:
     notes: "RP2040/RP2350 embedded."
 
     _seen:
-      last_push: "2026-11-01"
+      last_push: "2026-12-06"
   OmniFlutter-template:
     area: dx
     status: dormant
@@ -3197,7 +3217,7 @@ repos:
     notes: "go.work anchor + golangci-lint v2."
 
     _seen:
-      last_push: "2026-11-01"
+      last_push: "2026-12-06"
   OmniHaskell-template:
     # Loop-owned: estate gates (one pin per action, llms contract)
     gated: true
@@ -3215,7 +3235,7 @@ repos:
     notes: "OpenTofu + conftest/OPA."
 
     _seen:
-      last_push: "2026-11-15"
+      last_push: "2026-12-06"
   OmniLaTeX-CV:
     area: docs
     status: dormant
@@ -3255,7 +3275,7 @@ repos:
     notes: "Lean 4 + mathlib."
 
     _seen:
-      last_push: "2026-11-02"
+      last_push: "2026-12-06"
   OmniPython-template:
     # Loop-owned: estate gates (one pin per action, llms contract)
     gated: true
@@ -3264,7 +3284,7 @@ repos:
     notes: "Python starter; description still the placeholder."
 
     _seen:
-      last_push: "2026-11-16"
+      last_push: "2026-12-07"
   OmniR-template:
     area: dx
     status: template
@@ -3312,7 +3332,7 @@ repos:
     notes: "Pinned-toolchain Rust monorepo with estate tier-a gates."
 
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
   OmniTS-template:
     # Loop-owned: estate gates (one pin per action, llms contract)
     gated: true
@@ -3321,7 +3341,7 @@ repos:
     notes: "bun workspaces + Astro/SolidJS."
 
     _seen:
-      last_push: "2026-11-29"
+      last_push: "2026-12-06"
   PatentSafePermissiveLicense:
     area: infra
     status: dormant
@@ -3345,7 +3365,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-06"
   SimpleInfrastructureStack:
     area: infra
     status: infra
@@ -3359,7 +3379,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-08"
   Tachyon:
     area: app
     status: dormant
@@ -3369,7 +3389,7 @@ repos:
     notes: "JIT documentation server."
 
     _seen:
-      last_push: "2026-11-08"
+      last_push: "2026-12-08"
   uofg_sml_soc_docs:
     area: personal
     status: personal
@@ -3384,7 +3404,7 @@ repos:
     notes: "Profile repo."
 
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-05"
   WyattsNotes:
     area: docs
     status: dormant
@@ -3410,7 +3430,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
+      last_push: "2026-12-07"
       a2l-parse: 0.1.2
   accessctl:
     area: auth
@@ -3430,7 +3450,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-30"
+      last_push: "2026-12-07"
       accessctl: 0.1.3
   actor-kit:
     area: conc
@@ -3450,7 +3470,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       actor-kit: 0.2.7
   aether-core:
     area: app
@@ -3461,7 +3481,7 @@ repos:
     notes: "Open core logic for aether."
 
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-07"
   aileron:
     area: app
     status: infra
@@ -3471,7 +3491,7 @@ repos:
     notes: "Keyboard-driven web environment (Servo)."
 
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-06"
   api-types:
     area: data
     status: support
@@ -3490,7 +3510,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       api-types: 0.1.2
   app-error:
     area: data
@@ -3511,7 +3531,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       error-classify: 0.3.1
       error-classify-derive: 0.1.1
   audiobook-conformance:
@@ -3527,7 +3547,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-06"
   audiobook-core:
     area: data
     status: support
@@ -3546,7 +3566,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-19"
+      last_push: "2026-12-07"
       audiobook-core: 0.5.1
   auditlog:
     area: auth
@@ -3566,7 +3586,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       tamper-audit: 0.2.3
   axum-server:
     area: net
@@ -3595,7 +3615,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       axum-stack: 1.0.0
   barbican:
     area: auth
@@ -3615,7 +3635,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       barbican: 0.2.4
   billing-kit:
     area: money
@@ -3635,7 +3655,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       billing-kit: 0.2.1
   blobkit:
     area: data
@@ -3655,7 +3675,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-17"
+      last_push: "2026-12-07"
       blobkit: 0.4.3
   book-kit:
     area: conc
@@ -3675,7 +3695,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-14"
+      last_push: "2026-12-07"
       book-kit: 0.1.1
   breaker:
     area: net
@@ -3695,7 +3715,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       breaker: 2.0.2
   cachekit:
     area: data
@@ -3715,7 +3735,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       cache-pal: 0.5.0
   disk-janitor:
     area: infra
@@ -3730,7 +3750,7 @@ repos:
     notes: "Personal CachyOS dotfiles."
 
     _seen:
-      last_push: "2026-12-02"
+      last_push: "2026-12-07"
   can-core:
     area: data
     status: support
@@ -3749,7 +3769,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-04"
+      last_push: "2026-12-07"
       can-core: 0.1.1
   cas-kit:
     area: data
@@ -3769,15 +3789,15 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-30"
-      cas-kit: 1.0.0
+      last_push: "2026-12-07"
+      cas-kit: 1.0.1
   cf-worker-utils:
     area: net
     status: support
     notes: "Cloudflare Worker helpers."
 
     _seen:
-      last_push: "2026-11-22"
+      last_push: "2026-12-07"
   chaos-kit:
     area: obsv
     status: core
@@ -3796,7 +3816,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-24"
+      last_push: "2026-12-08"
       chaos-kit: 0.1.2
   clawdius:
     area: app
@@ -3807,7 +3827,7 @@ repos:
     notes: "Remote agentic coding sandbox."
 
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-07"
   clock:
     area: conc
     status: dormant
@@ -3819,7 +3839,7 @@ repos:
       - chronoshift
 
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       chronoshift: 1.0.1
   clock-kit:
     area: conc
@@ -3841,8 +3861,8 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-12-03"
-      clock-kit: 0.1.1
+      last_push: "2026-12-07"
+      clock-kit: 0.1.2
   coa:
     area: docs
     status: personal
@@ -3852,7 +3872,15 @@ repos:
     notes: "OmniLaTeX monorepo (name is misleading)."
 
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-08"
+      private: true
+  competitive-intel:
+    area: research
+    status: support
+    notes: "Competitive intelligence corpus: structured analysis of engineering organizations the estate benchmarks against (FAANG-grade code quality, HFT/MFT/LFT trading firms, defence-grade software, and the services layers around them). Per-company profiles across identity, architecture, code-quality, markets, services and sources angles. Document and JSON repo, publishes no crate. Added 2026-12-08."
+    crates: []
+    _seen:
+      last_push: "2026-12-04"
       private: true
   conan-center-index:
     area: infra
@@ -3880,8 +3908,8 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-17"
-      config-kit: 1.0.0
+      last_push: "2026-12-07"
+      config-kit: 1.0.1
   contact-miner:
     area: data
     status: support
@@ -3900,7 +3928,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-27"
+      last_push: "2026-12-07"
       contact-miner: 0.1.0
   crawlkit:
     area: data
@@ -3914,7 +3942,7 @@ repos:
       - crawlkit-plugin-sdk
 
     _seen:
-      last_push: "2026-12-03"
+      last_push: "2026-12-06"
       crawlkit-engine: 2.0.0
       crawlkit-plugin-sdk: 1.0.0
   crdt-demo:
@@ -3949,7 +3977,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       crdts-kit: 1.0.0
   cryptkit:
     area: auth
@@ -3969,7 +3997,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-19"
+      last_push: "2026-12-07"
       cryptkit: 0.1.1
   dbc-parse:
     area: data
@@ -3989,8 +4017,8 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
-      dbc-parse: 0.1.2
+      last_push: "2026-12-07"
+      dbc-parse: 0.1.3
   delta-kit:
     area: data
     status: support
@@ -4009,7 +4037,7 @@ repos:
       last_audit: "2026-10-31"
 
     _seen:
-      last_push: "2026-11-30"
+      last_push: "2026-12-07"
       delta-kit: 0.2.2
   dissect:
     area: app
@@ -4020,7 +4048,7 @@ repos:
     notes: "Fork of morluto/rea (MIT), seeded 60149282fcfc 2026-10-31; agent RE bridge, sandboxed providers + tamper-evident evidence."
 
     _seen:
-      last_push: "2026-11-28"
+      last_push: "2026-12-06"
   docs-pipeline:
     area: data
     status: support
@@ -4039,7 +4067,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       docs-pipeline: 0.1.4
   dsp-core:
     area: data
@@ -4059,7 +4087,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-19"
+      last_push: "2026-12-07"
       dsp-core: 0.1.1
   duckduckgo-kit:
     area: dx
@@ -4088,7 +4116,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-08"
   envstack:
     area: obsv
     status: support
@@ -4100,7 +4128,7 @@ repos:
       - envstack
 
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       envstack: 1.0.1
   errcode:
     area: data
@@ -4120,7 +4148,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       error-codes: 1.1.1
   estate-integration:
     area: dx
@@ -4135,7 +4163,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-12-03"
+      last_push: "2026-12-04"
   eventbus:
     area: data
     status: support
@@ -4154,15 +4182,15 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-02"
-      eventbus-kit: 1.0.0
+      last_push: "2026-12-07"
+      eventbus-kit: 1.0.1
   ferro:
     area: app
     status: core
     notes: "Self-hosted file storage platform."
 
     _seen:
-      last_push: "2026-11-30"
+      last_push: "2026-12-07"
   ferro-fresco-spike:
     area: ui
     status: support
@@ -4196,9 +4224,17 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-30"
+      last_push: "2026-12-07"
       fetch-kit: 0.2.3
       resilient-fetch: 0.1.1
+  fidan:
+    area: dx
+    status: support
+    notes: "AI-native general-purpose programming language and compiler toolchain: lexer, parser, type checker, HIR/MIR, interpreter, Cranelift and LLVM codegen, LSP, formatter, CLI. A workspace of fidan-* crates, none published to crates.io. Added 2026-12-08."
+    crates: []
+    _seen:
+      last_push: "2026-12-07"
+      fork: true
   flag-kit:
     area: obsv
     status: support
@@ -4217,7 +4253,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-30"
+      last_push: "2026-12-07"
       flag-kit: 2.0.0
   font-parse:
     area: data
@@ -4237,7 +4273,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-02"
+      last_push: "2026-12-07"
       font-parse: 0.1.1
   forgejo-k8s-runner:
     area: infra
@@ -4278,7 +4314,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
+      last_push: "2026-12-08"
       formula-lang: 0.1.3
   geo-kit:
     area: data
@@ -4298,7 +4334,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
+      last_push: "2026-12-07"
       geo-kit: 1.1.2
   gitea-setup:
     area: infra
@@ -4325,7 +4361,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
+      last_push: "2026-12-07"
       shutdown-kit: 0.3.3
   hdwallet:
     area: auth
@@ -4345,7 +4381,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       multi-chain-wallet: 0.3.1
   healthkit:
     area: obsv
@@ -4365,7 +4401,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
+      last_push: "2026-12-07"
       healthkit: 1.3.2
   homebite_docs:
     area: docs
@@ -4407,7 +4443,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       http-errors: 0.1.1
   hw-kit:
     area: conc
@@ -4427,7 +4463,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-04"
+      last_push: "2026-12-07"
       hw-kit: 0.1.1
   hydrated-personal-site:
     area: docs
@@ -4435,7 +4471,7 @@ repos:
     notes: "Personal site."
 
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-07"
   hydrated-site:
     area: ui
     status: support
@@ -4462,7 +4498,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       i18n-kit: 0.1.4
   input-kit:
     area: ui
@@ -4482,8 +4518,22 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-10-31"
+      last_push: "2026-12-07"
       input-kit: 0.1.0
+  keymoat:
+    area: auth
+    status: support
+    notes: "Rust security monorepo (hlc-kit, totp-kit, aead-kit, secmem-kit, orset-kit, paper-kit, otpauth-kit, aof-kit, keymoat-cli, keymoat-daemon). LOCAL-ONLY: no GitHub remote exists yet, so the audit reports it as a manifest repo GitHub does not return until one is created. hlc-kit 0.1.0 published 2026-12-07. Added 2026-12-08."
+    crates:
+      - hlc-kit
+  kiln-metrics:
+    area: obsv
+    status: support
+    notes: "Kiln Platform's company-wide metrics platform: 117 dimensions across quantitative and qualitative aspects, stored as estate.data v1 (kind kiln.metrics) and referenceable from any repo. Shell collectors and query tooling, publishes no crate. Added 2026-12-08."
+    crates: []
+    _seen:
+      last_push: "2026-12-05"
+      private: true
   ui-text-edit:
     area: ui
     status: core
@@ -4502,7 +4552,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-04"
+      last_push: "2026-12-07"
       ui-text-edit: 0.1.2
   id3-core:
     area: data
@@ -4522,7 +4572,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       id3-core: 0.3.1
   idempotency-kit:
     area: net
@@ -4542,7 +4592,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-30"
+      last_push: "2026-12-07"
       idempotency-kit: 1.0.1
   ironclaw:
     area: app
@@ -4569,7 +4619,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       json-envelope: 0.1.2
   janus_docs:
     area: docs
@@ -4583,7 +4633,7 @@ repos:
       status: current
       last_audit: "2026-11-03"
     _seen:
-      last_push: "2026-11-04"
+      last_push: "2026-12-08"
       private: true
   kestrel:
     area: app
@@ -4591,7 +4641,7 @@ repos:
     notes: "tui+gui email client; needs mail-sync-kit + mailkit to ship."
 
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-08"
   latent-oracle:
     area: research
     status: core
@@ -4605,7 +4655,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-29"
+      last_push: "2026-12-05"
   latent-oracle-data:
     area: research
     status: core
@@ -4637,7 +4687,7 @@ repos:
     notes: "Low-level document IR."
 
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-06"
   ledger-kit:
     area: money
     status: core
@@ -4656,7 +4706,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
+      last_push: "2026-12-07"
       ledger-kit: 1.0.2
   leptos-capital-markers:
     area: ui
@@ -4676,7 +4726,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
+      last_push: "2026-12-07"
       leptos-capital-markers: 0.1.1
   leptos-crypto-ws:
     area: ui
@@ -4696,7 +4746,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       leptos-crypto-ws: 0.1.1
   leptos-leaflet:
     area: ui
@@ -4716,7 +4766,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
+      last_push: "2026-12-07"
       leptos-leaflet-wyatt: 0.1.2
   leptos-macro:
     area: ui
@@ -4737,7 +4787,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       leptos-derive: None
       leptos-macros: 0.1.1
   leptos-map-search:
@@ -4758,7 +4808,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       leptos-map-search: 0.1.1
   leptos-sparkline:
     area: ui
@@ -4778,7 +4828,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       leptos-sparkline: 0.1.1
   leptos-stale-indicator:
     area: ui
@@ -4798,7 +4848,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       leptos-stale-indicator: 0.1.1
   luaotfload:
     area: docs
@@ -4826,7 +4876,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       mail-sync-kit: 0.1.2
   mailkit:
     area: net
@@ -4846,7 +4896,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       mailkit: 1.0.0
   media-kit:
     area: data
@@ -4866,7 +4916,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-30"
+      last_push: "2026-12-07"
       media-kit: 1.0.0
   metrics-kit:
     area: obsv
@@ -4886,8 +4936,8 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-11"
-      metrics-kit: 1.0.0
+      last_push: "2026-12-07"
+      metrics-kit: 1.0.1
   model-router:
     area: app
     status: support
@@ -4906,7 +4956,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
+      last_push: "2026-12-07"
       model-router: 1.0.0
   money:
     area: money
@@ -4926,7 +4976,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       decimal-money: 1.1.2
   double-entry:
     area: money
@@ -4946,7 +4996,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       double-entry: 0.1.1
   morph:
     area: app
@@ -4954,7 +5004,7 @@ repos:
     notes: "Agentic programming language spec."
 
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-08"
   mp4-core:
     area: data
     status: support
@@ -4973,7 +5023,7 @@ repos:
       last_audit: "2026-10-31"
 
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       mp4-core: 0.3.2
   nightjar:
     area: app
@@ -4981,7 +5031,7 @@ repos:
     notes: "Fork of cjpais/Handy (MIT), seeded 7bfb2e2c934b 2026-10-31; offline dictation, Wayland-first, voice suite planned. Rebrand required before distribution (upstream trademark clause)."
 
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
   oauth-toolkit:
     area: auth
     status: support
@@ -5000,7 +5050,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-24"
+      last_push: "2026-12-07"
       oauth-toolkit: 0.4.2
   observability-assets:
     area: obsv
@@ -5022,7 +5072,7 @@ repos:
     notes: "Fork of FujiwaraChoki/supoclip (AGPL-3.0), seeded 4bc76f83b342 2026-10-31; local-first clip pipeline, Rust render planned. Fork keeps AGPL-3.0."
 
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-06"
   os-core:
     area: research
     status: support
@@ -5034,6 +5084,7 @@ repos:
       - omni-block
       - omni-cap
       - omni-heap
+      - omni-io
       - omni-ring
       - omni-sbe
       - omni-task
@@ -5045,10 +5096,11 @@ repos:
       status: draft
       last_audit: "2026-11-08"
     _seen:
-      last_push: "2026-12-02"
+      last_push: "2026-12-08"
       omni-block: 0.1.0
       omni-cap: 0.1.0
       omni-heap: 0.1.0
+      omni-io: 0.1.0
       omni-ring: 0.2.0
       omni-sbe: 0.1.1
       omni-task: 0.1.0
@@ -5063,7 +5115,7 @@ repos:
       - otel-stack
 
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       otel-stack: 0.3.0
   otelkit:
     area: obsv
@@ -5085,7 +5137,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       otelkit: 3.0.1
   outbox-kit:
     area: net
@@ -5105,7 +5157,7 @@ repos:
       last_audit: "2026-10-31"
 
     _seen:
-      last_push: "2026-11-25"
+      last_push: "2026-12-07"
       outbox-kit: 0.2.2
   outrider:
     area: app
@@ -5132,7 +5184,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       api-paginate: 0.2.0
   pediment:
     area: ui
@@ -5182,14 +5234,14 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-01"
+      last_push: "2026-12-07"
       percentile-kit: 1.0.0
   peregrine:
     area: app
     status: core
     notes: "Multi-platform Matrix client: correct E2EE (UTD cluster), split-engine store, latency budgets as release gates; TUI first then desktop/web/mobile. Design scaffold 2026-11-10; protocol substrate = matrix-rust-sdk, spike pending."
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
   phys-maths-gypt-notes:
     area: docs
     status: personal
@@ -5216,7 +5268,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       pid-manager: 0.1.0
   plychart:
     area: ui
@@ -5240,7 +5292,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-12-03"
+      last_push: "2026-12-06"
       ply-viz: None
       plychart: 0.2.1
       plycharts: None
@@ -5264,7 +5316,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-13"
+      last_push: "2026-12-07"
       policy-kit: 0.1.1
   polyfont:
     area: ui
@@ -5285,7 +5337,7 @@ repos:
       - polyfont-themes
 
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-06"
       polyfont-cli: 0.10.0
       polyfont-config: 0.10.0
       polyfont-core: 0.10.0
@@ -5313,7 +5365,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       poolkit: 0.1.3
   quinn:
     area: net
@@ -5342,8 +5394,8 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-22"
-      throttle-kit: 3.0.0
+      last_push: "2026-12-07"
+      throttle-kit: 3.1.1
   retry-backoff:
     area: net
     status: support
@@ -5362,8 +5414,8 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
-      loop-retry: 0.1.1
+      last_push: "2026-12-07"
+      loop-retry: 0.2.0
   salting:
     area: auth
     status: core
@@ -5382,7 +5434,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       salting: 2.0.1
   scim-kit:
     area: auth
@@ -5402,7 +5454,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       scim-kit: 1.0.0
   sensors_rpi_pico:
     area: research
@@ -5430,7 +5482,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       shared-state: 0.1.3
   sheet-core:
     area: money
@@ -5450,8 +5502,8 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
-      sheet-core: 0.1.1
+      last_push: "2026-12-07"
+      sheet-core: 0.1.2
   sheet-engine:
     area: money
     status: support
@@ -5470,8 +5522,8 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
-      sheet-engine: 0.1.1
+      last_push: "2026-12-07"
+      sheet-engine: 0.1.2
   sheet-xlsx:
     area: money
     status: support
@@ -5490,7 +5542,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
+      last_push: "2026-12-07"
       sheet-xlsx: 0.1.4
   shm-rings:
     area: conc
@@ -5510,7 +5562,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       shm-rings: 1.0.0
   shroom-theme:
     area: ui
@@ -5522,7 +5574,7 @@ repos:
 
 
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-06"
   solid-fx:
     area: ui
     status: support
@@ -5540,7 +5592,7 @@ repos:
       last_audit: "2026-11-01"
 
     _seen:
-      last_push: "2026-12-01"
+      last_push: "2026-12-07"
   siegekit:
     area: auth
     status: support
@@ -5568,7 +5620,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       sieve-kit: 0.2.2
   skygauge:
     area: data
@@ -5584,7 +5636,7 @@ repos:
       status: draft
       last_audit: "2026-11-12"
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-08"
       private: true
   simd-tokenizer:
     area: data
@@ -5604,7 +5656,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
+      last_push: "2026-12-07"
       simd-tokenizer: 1.0.0
   slab-pool:
     area: conc
@@ -5624,7 +5676,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       slab-pool: 0.1.1
   starlight-content-guard:
     area: ui
@@ -5744,7 +5796,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-12-03"
+      last_push: "2026-12-07"
   suture:
     area: app
     status: core
@@ -5793,7 +5845,7 @@ repos:
       - suture-wasm-plugin
 
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-06"
       suture-cli: 5.3.1
       suture-common: 5.1.0
       suture-connector-airtable: 0.1.1
@@ -5850,7 +5902,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
+      last_push: "2026-12-07"
       tantivy-helper: 0.3.1
   tao:
     area: app
@@ -5893,7 +5945,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
+      last_push: "2026-12-07"
       telemetry-init: 1.0.1
   testkit:
     area: dx
@@ -5927,7 +5979,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       tokenkit: 1.0.1
   traefik-setup:
     area: infra
@@ -5963,7 +6015,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       typed-id-derive: 0.1.2
       typedids: 0.1.0
       typed-id-new: None
@@ -5972,7 +6024,7 @@ repos:
     status: support
     notes: "Physics monorepo: Python packages, Jupyter notebooks and LaTeX papers under one lockfile — the Python counterpart of uofg_r_mono."
     _seen:
-      last_push: "2026-11-30"
+      last_push: "2026-12-07"
       private: true
   tmp-push-probe:
     area: infra
@@ -6001,7 +6053,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       uds-kit: 1.0.0
   uofg_r_mono:
     area: research
@@ -6016,7 +6068,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-12-02"
+      last_push: "2026-12-07"
   uring-kit:
     area: conc
     status: core
@@ -6035,8 +6087,8 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-12-03"
-      uring-kit: 0.1.4
+      last_push: "2026-12-07"
+      uring-kit: 0.1.5
   validkit:
     area: data
     status: support
@@ -6056,8 +6108,8 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-30"
-      validkit: 1.3.3
+      last_push: "2026-12-07"
+      validkit: 1.4.0
       validkit-derive: 0.1.1
   vane:
     area: net
@@ -6087,7 +6139,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-12-03"
+      last_push: "2026-12-07"
       vane-client-sdk: 0.5.4
       vane-control: 0.13.1
       vane-filters: 0.6.2
@@ -6138,7 +6190,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       webauthn-kit: 1.0.0
   webhookkit:
     area: net
@@ -6158,7 +6210,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       webhookkit: 2.2.4
   windows-dotfiles:
     area: infra
@@ -6186,7 +6238,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-21"
+      last_push: "2026-12-07"
       wire-kit: 0.1.1
   worker-kit:
     area: obsv
@@ -6206,7 +6258,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-25"
+      last_push: "2026-12-07"
       worker-kit: 0.3.2
   wry:
     area: app
@@ -6234,7 +6286,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-20"
+      last_push: "2026-12-07"
       ws-barbican: 0.1.6
   ws-kit:
     area: net
@@ -6254,7 +6306,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-23"
+      last_push: "2026-12-07"
       ws-kit: 1.0.1
   wyatt-cv:
     area: docs
@@ -6289,7 +6341,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-11-04"
+      last_push: "2026-12-07"
       xcp-core: 0.1.1
   # --- registered 2026-10-19: repos that existed on GitHub and on crates.io
   # without an estate.yml entry, which estate-audit reported as errors. Crates
@@ -6329,7 +6381,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-10-31"
+      last_push: "2026-12-07"
       comfyui-kit: 0.2.3
   pdfcraft:
     area: app
@@ -6408,7 +6460,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-10-31"
+      last_push: "2026-12-07"
       signalkit: 0.3.0
       signalkit-core: 0.3.0
       signalkit-integrity: 0.3.1
@@ -6432,7 +6484,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-10-31"
+      last_push: "2026-12-07"
       skillkit: 0.1.5
       skillkit-core: 0.1.0
       skillkit-store: 0.1.2
@@ -6456,7 +6508,7 @@ repos:
       status: draft
       last_audit: "2026-10-31"
     _seen:
-      last_push: "2026-10-31"
+      last_push: "2026-12-07"
       trendkit: 0.6.2
       trendkit-core: 0.6.2
       trendkit-profile: 0.6.2
@@ -6602,7 +6654,7 @@ repos:
     crates: []
 
     _seen:
-      last_push: "2026-11-18"
+      last_push: "2026-12-04"
       fork: true
   problem-vault:
     area: research
@@ -6636,7 +6688,7 @@ repos:
     crates: []
 
     _seen:
-      last_push: "2026-12-04"
+      last_push: "2026-12-07"
       fork: true
   uofg_robonexus_sumo:
     area: research
@@ -6645,7 +6697,7 @@ repos:
     crates: []
 
     _seen:
-      last_push: "2026-12-03"
+      last_push: "2026-12-05"
       private: true
   uofg_robonexus_sumo_docs:
     area: docs
@@ -6654,7 +6706,7 @@ repos:
     crates: []
 
     _seen:
-      last_push: "2026-12-03"
+      last_push: "2026-12-07"
       private: true
   uring-http-kit:
     area: net
@@ -6666,7 +6718,9 @@ repos:
     crates:
       - uring-http
       - sqlite-btree
+      - feed-server
     _seen:
-      last_push: "2026-11-30"
+      last_push: "2026-12-07"
       uring-http: 0.1.0
       sqlite-btree: 0.1.0
+      feed-server: 0.1.0
