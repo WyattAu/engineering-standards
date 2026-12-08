@@ -57,6 +57,15 @@
 #
 # Currently one hold: webhookkit, held by estate-integration until the
 # 2.2.4 publish lands (2.2.3 does not compile under its own hmac stack).
+pins_held:
+
+schema: 1
+updated: "2026-11-09"
+owner: WyattAu
+crates_io_user_id: 404181
+
+repos:
+
   sat-kit:
     area: research
     status: support
@@ -74,14 +83,6 @@
     status: personal
     notes: "University of Guelph RoboNexus team CAD files (Python). Personal, not part of the published estate."
 
-pins_held:
-
-schema: 1
-updated: "2026-11-09"
-owner: WyattAu
-crates_io_user_id: 404181
-
-repos:
   test-kit:
     area: infra
     status: support
