@@ -186,6 +186,12 @@ def render(repo: str, entry: dict, crate_infos: dict, out: pathlib.Path) -> None
     (out / "index.html").write_text(html)
     (out / "llms.txt").write_text("\n".join(llms))
     (out / "robots.txt").write_text("User-agent: *\nAllow: /\n")
+    (out / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f'  <url><loc>https://{domain}/</loc><changefreq>weekly</changefreq></url>\n'
+        '</urlset>\n'
+    )
     (out / "CNAME").write_text(domain + "\n")
 
 
@@ -194,6 +200,8 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--repos", default="")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--include-wired", action="store_true",
+                    help="render repos already stamped live (for template refreshes)")
     args = ap.parse_args()
 
     import yaml  # PyYAML; estate.yml is plain YAML
@@ -206,7 +214,7 @@ def main() -> int:
     for name, entry in sorted(repos.items()):
         site = (entry.get("site") or {}).get("status")
         crates = entry.get("crates") or []
-        if site in ("live", "deploying"):
+        if site in ("live", "deploying") and not args.include_wired:
             skipped.append(f"{name}: wired ({site})")
             continue
         if not crates:

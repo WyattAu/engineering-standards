@@ -18,7 +18,7 @@ CF_KEY = pathlib.Path.home() / ".config/opencode/keys/cloudflare-wyattau-com"
 CF_ZONE = "55ec52794cd169def38cb5ca2cad3481"
 MARKER_PREFIX = "wyattau-crate-site v"  # any generator version counts as ours
 STATE = pathlib.Path("/tmp/opencode/crate-site-deploy-state.json")
-FILES = ("index.html", "llms.txt", "robots.txt", "CNAME")
+FILES = ("index.html", "llms.txt", "robots.txt", "sitemap.xml", "CNAME")
 
 
 def gh(method: str, path: str, body: dict | None = None) -> tuple[int, dict | list | str]:
