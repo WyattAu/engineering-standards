@@ -1,17 +1,21 @@
 # Weekly dependency-health sweep over the kit repos (ROADMAP Part 8 O-2).
 # Canonical logic: scripts/dep-health-sweep.py (workflows call scripts;
-# OMNI-CORE 5). Detection only - the run NEVER fixes anything. Response
-# playbooks, including the same-commit vet rule and the expiry discipline,
-# live in docs/dependency-response.md.
+# OMNI-CORE 5). The scheduled run is detection only and NEVER fixes
+# anything. The opt-in `fix` job (workflow_dispatch input fix=true) runs
+# scripts/dep-health-fix.py, the scripted advisory response: it edits a
+# clone of each kit repo, verifies the tree, uploads the patch, and never
+# commits or pushes. Response playbooks, including the same-commit vet
+# rule and the expiry discipline, live in docs/dependency-response.md.
 #
 # Cron: Tue 07:00 UTC. A low-traffic slot chosen to be distinct from the
 # other scheduled sweeps (estate-audit Mon 06:00, security Fri 08:00) and
 # away from the working-day push peak. Detection bound is therefore 7 days.
 #
 # Reporting surface: a job-summary table plus inline ::error/::warning
-# annotations. No issue is opened automatically and nothing is auto-fixed:
-# every response is a human action through the runbook, so a bump always
-# lands as a reviewed commit, never as a bot mutation.
+# annotations. No issue is opened automatically and nothing is auto-fixed
+# on a scheduled run: every response is a human action through the
+# runbook, so a bump always lands as a reviewed commit, never as a bot
+# mutation.
 
 name: deps-health
 
@@ -19,6 +23,11 @@ on:
   schedule:
     - cron: "0 7 * * 2" # Tue 07:00 UTC
   workflow_dispatch:
+    inputs:
+      fix:
+        description: "Run the scripted advisory-response job (edits clones, uploads patches, never commits)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -42,3 +51,49 @@ jobs:
           tool: cargo-audit,cargo-deny
       - name: dependency-health sweep (kit repos)
         run: python3 scripts/dep-health-sweep.py
+
+  fix:
+    # Opt-in only: scheduled runs stay report-only. Each kit repo is cloned,
+    # the advisory response is applied and verified, and the resulting diff
+    # is uploaded as an artifact. Nothing is committed or pushed: a human
+    # reviews the patch and lands it through docs/dependency-response.md.
+    if: ${{ inputs.fix }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      # One target dir for the whole job so rust-cache sees the same path
+      # the builds write to.
+      CARGO_TARGET_DIR: ${{ github.workspace }}/.cargo-target
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d  # stable
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6  # v2
+      - uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
+        with:
+          tool: cargo-audit,cargo-deny
+      # Same reason as rust-kit.yml: the install-action cargo-vet release
+      # predates trusted-publisher support in imports.lock parsing.
+      - name: Install cargo-vet
+        run: cargo install --locked cargo-vet --version 0.10.2
+      - name: scripted advisory response (write, never commit)
+        run: >-
+          python3 scripts/dep-health-fix.py --write
+          --workdir "$RUNNER_TEMP/dhf-work"
+      - name: collect patches
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/patches"
+          for dir in "$RUNNER_TEMP"/dhf-work/*/; do
+            [ -d "$dir/.git" ] || continue
+            # Intent-to-add so untracked files (for example a new
+            # .cargo/audit.toml) land in the patch instead of being lost.
+            git -C "$dir" add -N . 2>/dev/null || true
+            git -C "$dir" diff > "$RUNNER_TEMP/patches/$(basename "$dir").patch"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always()
+        with:
+          name: deps-health-fix-patches
+          path: ${{ runner.temp }}/patches

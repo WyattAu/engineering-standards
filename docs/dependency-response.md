@@ -15,8 +15,9 @@ time pressure, so a firing gate maps to a playbook instead of a scramble.
 
 Detection bound is 7 days by construction of the weekly cron; a finding may
 sit up to one sweep before it is seen. That is the budget the playbooks are
-written against. Nothing in this runbook is auto-applied: the sweep reports,
-a human responds.
+written against. Nothing in this runbook is auto-applied to a repository:
+the opt-in fix job prepares a verified working tree, and a human reviews and
+lands it.
 
 ## Playbook 1: yanked dependency
 
@@ -172,5 +173,32 @@ and `cargo deny check advisories` (which also enforces the template's
 `yanked = "deny"`), plus the expiry scan described above. Canonical logic
 in `scripts/dep-health-sweep.py`, self-tested by
 `scripts/test-dep-health-sweep.py`. Output is a job-summary table and
-inline annotations. The run never fixes, never opens issues, never pushes:
-detection is automated, response is this runbook.
+inline annotations. The scheduled run never fixes, never opens issues,
+never pushes: detection is automated, response is this runbook.
+
+## Scripted response (opt-in, O-8)
+
+`workflow_dispatch` with `fix=true` adds a second job that runs
+`scripts/dep-health-fix.py` (self-test: `scripts/test-dep-health-fix.py`).
+For each kit repo it applies the playbooks above to a clone:
+
+1. Findings come from `cargo deny --format json check advisories` (repos
+   with `deny.toml`) or `cargo audit --json` (repos without), so IDs,
+   crates, and fix availability are read from the tool, not guessed.
+2. Fixable findings get one targeted
+   `cargo update -p <crate>@<current> --precise <version>`, where the
+   version is the latest non-yanked release at or above the advisory floor
+   that the graph accepts (`--dry-run` is the compatibility oracle). A full
+   `cargo update` is never run.
+3. No-fix findings get a documented ignore in `deny.toml` (or
+   `.cargo/audit.toml`) with the advisory title as reason,
+   `Owner: WyattAu estate ops`, and an expiry 90 days out, in the fleet
+   block style. An advisory already ignored is left alone.
+4. The vet store is resynced (`cargo vet fmt`, then the resync script or a
+   direct exemption bump) and gated with `cargo vet --locked`.
+5. The tree is verified: advisory gate clean and `cargo check --workspace`
+   green. The script exits nonzero on any residual finding or failed check.
+
+The default mode is `--dry-run` (plan only, `Cargo.lock` restored). With
+`--write` the working tree is kept for review and its diff is uploaded as
+an artifact. The script never commits and never pushes.
