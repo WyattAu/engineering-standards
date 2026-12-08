@@ -66,13 +66,6 @@ crates_io_user_id: 404181
 
 repos:
 
-  sat-kit:
-    area: research
-    status: support
-    notes: "CDCL SAT solver kit: DIMACS in, model out, brute-force-verified correctness. Active (2026-12-07)."
-    crates:
-      - sat-kit
-
   pier:
     area: dx
     status: fork
@@ -6634,7 +6627,7 @@ repos:
   crypto-primitives:
     area: research
     status: support
-    notes: "Pure-Rust std-only crypto primitives (AES-128, state-exposed SHA-1, PKCS#7, hex, base64); single in-tree crate, unpublished. Registered 2026-12-04 (council D5 bulk registration)."
+    notes: "Pure-Rust std-only crypto primitives (AES-128, state-exposed SHA-1, PKCS#7, hex, base64); single in-tree crate; sat-kit 0.1.0 published 2026-12 (council D5 bulk registration)."
     crates: []
 
     _seen:
@@ -6737,8 +6730,9 @@ repos:
   sat-kit:
     area: research
     status: support
-    notes: "CDCL SAT solver in pure Rust targeting SAT Competition 2027 with proof certificates; single in-tree crate, unpublished. Registered 2026-12-04 (council D5 bulk registration)."
-    crates: []
+    notes: "CDCL SAT solver in pure Rust targeting SAT Competition 2027 with proof certificates; single in-tree crate; sat-kit 0.1.0 published 2026-12 (council D5 bulk registration)."
+    crates:
+      - sat-kit
 
     _seen:
       last_push: "2026-11-24"
