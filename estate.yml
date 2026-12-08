@@ -1864,7 +1864,17 @@ repos:
       bench_baselines and render_rects (FNV 0xe0474b85) through the harness, closing the
       agent-native loop on fresco's own tools. ROADMAP DECISIONS (owner, 2026-12-08): fresco-mcp
       worth it (done), browser present a confirmed want (roadmap), 1.1 GPU scene painting starts
-      after the MCP arc. NEXT: 1.1 GPU-side scene painting. voyager-so/vork - the
+      after the MCP arc. NEXT: 1.1 GPU-side scene painting. DONE - 1.1 INCREMENT 1: GPU-WIDGET
+      RENDERER (2026-12-02 late session, fresco 7fdf6d1, CI green, 571 tests): GpuWidgetRenderer
+      in paint-gpu-kit feeds widget-kit's WidgetRenderer draw calls into the Vello-recording
+      GpuPainter, so paint_tree_with paints widgets ENTIRELY on the GPU (vello::Scene -> wgpu ->
+      surface). Chrome helpers map to recorded fills + clip layers (button frame + focus ring,
+      checkbox + check, text field + caret, panel, the tab/select/tree frames); text is COUNTED
+      not silent (glyph atlas = increment 2); composite widgets approximated and counted. THE
+      PARITY ORACLE: a text-free widget corpus through the CPU DrawListPainter vs
+      GpuWidgetRenderer + OffscreenGpu, GP-3 block-mean - measured bad 2 blocks (clip-edge AA,
+      allowed 4), global mean 0.11: the GPU paints the widget tree and matches the CPU
+      reference. Increment 2 next: the glyph atlas (text on the GPU path). voyager-so/vork - the
       3D/VFX/motion-graphics engine for AI agents (Rust on Vulkan/Metal; active;
       source-available NOASSERTION) is adjacent to video-kit/three-kit; its agent-facing CLI
       design (refusals name the fix) and benchmark discipline are the transferable ideas, no
