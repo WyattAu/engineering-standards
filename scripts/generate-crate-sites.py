@@ -58,7 +58,7 @@ def esc(s: str) -> str:
     return (s or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
 
-def render(repo: str, entry: dict, crate_infos: dict, out: pathlib.Path) -> None:
+def render(repo: str, entry: dict, crate_infos: dict, out: pathlib.Path, area_links: list | None = None) -> None:
     from datetime import date
     status = entry.get("status", "support")
     crates = []
@@ -179,8 +179,13 @@ def render(repo: str, entry: dict, crate_infos: dict, out: pathlib.Path) -> None
         f"- [Source](https://github.com/WyattAu/{repo})",
         "- [Wyatt's Notes hub](https://wyattsnotes.wyattau.com/)",
         "- [Estate tools](https://tools.wyattau.com/)",
-        "",
     ]
+    if area_links:
+        llms += ["", "## Related estate sites", ""]
+        llms += [f"- [{n}]({u}): same estate area, {d}" for n, u, d in area_links[:5]]
+        llms += [""]
+    else:
+        llms += [""]
 
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(html)
@@ -230,11 +235,26 @@ def main() -> int:
         return 0
 
     out_root = pathlib.Path(args.out)
+
+    # area -> [(name, url, desc)] for same-area cross-links (live sites only)
+    area_map: dict[str, list] = {}
+    for name2, entry2 in repos.items():
+        st = (entry2.get("site") or {}).get("status")
+        if st != "live":
+            continue
+        a = entry2.get("area")
+        area_map.setdefault(a, []).append(
+            (name2, f"https://{name2.lower()}.wyattau.com/",
+             (entry2.get("notes") or name2)[:80]))
+    def area_links_for(name: str, _map=area_map):
+        a = repos.get(name, {}).get("area")
+        links = [x for x in _map.get(a, []) if not x[1].startswith(f"https://{name.lower()}.")]
+        return links[:5]
     done = 0
     for name in targets:
         entry = repos[name]
         infos = {c: cratesio(c, cache) for c in (entry.get("crates") or [])}
-        render(name, entry, infos, out_root / name)
+        render(name, entry, infos, out_root / name, area_links=area_links_for(name))
         done += 1
         if done % 20 == 0:
             CACHE.write_text(json.dumps(cache))
