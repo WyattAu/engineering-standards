@@ -57,6 +57,23 @@
 #
 # Currently one hold: webhookkit, held by estate-integration until the
 # 2.2.4 publish lands (2.2.3 does not compile under its own hmac stack).
+  sat-kit:
+    area: research
+    status: support
+    notes: "CDCL SAT solver kit: DIMACS in, model out, brute-force-verified correctness. Active (2026-12-07)."
+    crates:
+      - sat-kit
+
+  pier:
+    area: dx
+    status: fork
+    notes: "Vendored fork of pier-cli/pier (script organizer CLI). Upstream: https://github.com/pier-cli/pier"
+
+  uofg_robonexus_cad:
+    area: personal
+    status: personal
+    notes: "University of Guelph RoboNexus team CAD files (Python). Personal, not part of the published estate."
+
 pins_held:
 
 schema: 1

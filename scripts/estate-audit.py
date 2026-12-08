@@ -133,6 +133,15 @@ STATUSES = {
     "infra",     # CI/infra/tooling, not a published crate
 }
 
+# Published crates orphaned by deleted repositories: the publishing repo is
+# gone upstream, so no manifest entry can claim them. Candidates for yank or
+# ownership transfer; recorded so the audit reports intent, not an error.
+UNCLAIMED_EXEMPT = {
+    "omni-md": "publishing repo deleted; omni markdown tools pending yank-or-transfer decision",
+    "omni-md-server": "publishing repo deleted; omni markdown tools pending yank-or-transfer decision",
+    "omni-tick": "publishing repo deleted; omni markdown tools pending yank-or-transfer decision",
+}
+
 # Published crates that are never dogfooded by design, with the reason. Keeps
 # the coverage report honest instead of shouting about every lepto.
 COVERAGE_EXEMPT = {
@@ -669,8 +678,13 @@ def audit(man: Manifest, repos: list[dict], crates: dict, pins_by_repo: dict,
                     "publish it or drop the entry")
     for crate, info in sorted(crates.items()):
         if crate not in declared:
-            add("error", crate, "published under the account but unclaimed by any repo",
-                "add it to the owning repo's crates list")
+            reason = UNCLAIMED_EXEMPT.get(crate)
+            if reason:
+                add("info", crate, f"published but unclaimed [exempt: {reason}]",
+                    "yank it, transfer ownership, or recreate the owning repo")
+            else:
+                add("error", crate, "published under the account but unclaimed by any repo",
+                    "add it to the owning repo's crates list")
 
     # --- declared sites are reachable --------------------------------------
     # Opt-in: only repos that declare `site:` are checked, and only when they
