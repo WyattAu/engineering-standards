@@ -1826,36 +1826,43 @@ repos:
       backends; 4-stage flatten->rasterize->sort->paint pipeline; curvature-aware flattening,
       O(1) pixel-grid intersection; Apache-2.0; dormant since 2023-05) is the closest peer to
       paint-kit's raster core - its algorithm notes are reference reading before the next raster
-      optimization, no code action (dormant). voyager-so/vork - the 3D/VFX/motion-graphics
-      engine for AI agents (Rust on Vulkan/Metal; active; source-available NOASSERTION) is
-      adjacent to video-kit/three-kit; its agent-facing CLI design (refusals name the fix) and
-      benchmark discipline are the transferable ideas, no absorption (license + domain). The
-      window-kit gpu-present tests stay green (12 across the suites). The debug instrumentation
-      stays in the game crate (zero cost when the path is off). THE GPU PATH VERIFIED END TO END
-      ON MALI (2026-12-08, fresco 3b67700, CI green, 560 tests): after THREE real bugs found by
-      device evidence in sequence - (1) the session latch set before it was read (gpu_wanted
-      always false; the pacing profile was pure softbuffer), (2) the resize handler's
-      drop-and-recreate racing the old Surface's release (IN_USE panic; Resized fires repeatedly
-      on Android), (3) the init block re-entering while a live GpuPresent existed (a second
-      surface on the same window -> IN_USE) - the final run shows the COMPLETE DESIGNED CYCLE:
-      gpu init once -> frames 0-3 presented fast (0.9-15ms) -> the staleness burst (3
-      consecutive ~1s acquires) -> the stale-drop to permanent softbuffer -> NO PANIC -> 1472
-      continuous softbuffer frames at 34.8fps median. The screen was alive throughout. LESSON:
-      env-gated platform paths have no unit-test oracle; the on-device pacing profile IS the
-      oracle, and reading it against the expected signature caught three bugs that compile and
-      pass CI silently. The Android GPU ergonomics are now fully characterized: works unlocked,
-      starves when composition is withheld (lock screen, periodic bursts), self-heals
-      permanently, never black. DEPENDABOT TRIAGE STATE: pollster 1.0.3 deferred (API migration
-      + its branch CI predated the cycle fix), taffy 0.7->0.16 deferred (major layout-engine
-      jump, needs migration testing), vello_cpu/common 0.2->0.4 deferred (coupled to the vello
-      version), criterion 0.7->0.8 and actions bumps pending evaluation, the stale fresco-rename
-      PR #5 closed as superseded by the 1.0.0 publish. 1.0 PUBLISH PIPELINE AS ONE COMMAND
-      (2026-12-02, fresco 91778c9, CI green): scripts/publish-drip.sh - the 19 crates in
-      dependency order computed from cargo metadata (anim, audio, ecs, layout, path, phys,
-      scene, text, paint, three, video, window, charts, fluid, fx, image-fx, mesh, wave,
-      widget), guards refusing non-1.0.0 workspace versions and dirty trees, per-crate live
-      verification via the crates.io max_version API check, configurable gap (GAP=120s default,
-      ~38 minutes total), --plan mode printing the order without publishing (plan mode
+      optimization, no code action (dormant). CORRECTION (2026-12-08, same day): the owner's
+      forma is wrong-nebula/forma (branded Sculta) - a ~1.7MB pure-Rust headless 3D polyhedral
+      modeling engine for AI agents, an independent alternative to headless Blender (B-rep
+      modeling, a declarative pipe language, CLI/WASM/MCP, a zero-GPU studio renderer,
+      glTF/STEP/3MF import-export); 13.8K stars, GPL-3.0, active. Relevance to fresco: adjacent
+      to three-kit's geometry work, the zero-GPU renderer and compact agent-facing CLI design
+      are reference-worthy, and the GPL-3.0 license rules out code absorption into the
+      Apache-2.0 estate. google/forma stands only as an unrelated raster reference.
+      voyager-so/vork - the 3D/VFX/motion-graphics engine for AI agents (Rust on Vulkan/Metal;
+      active; source-available NOASSERTION) is adjacent to video-kit/three-kit; its agent-facing
+      CLI design (refusals name the fix) and benchmark discipline are the transferable ideas, no
+      absorption (license + domain). The window-kit gpu-present tests stay green (12 across the
+      suites). The debug instrumentation stays in the game crate (zero cost when the path is
+      off). THE GPU PATH VERIFIED END TO END ON MALI (2026-12-08, fresco 3b67700, CI green, 560
+      tests): after THREE real bugs found by device evidence in sequence - (1) the session latch
+      set before it was read (gpu_wanted always false; the pacing profile was pure softbuffer),
+      (2) the resize handler's drop-and-recreate racing the old Surface's release (IN_USE panic;
+      Resized fires repeatedly on Android), (3) the init block re-entering while a live
+      GpuPresent existed (a second surface on the same window -> IN_USE) - the final run shows
+      the COMPLETE DESIGNED CYCLE: gpu init once -> frames 0-3 presented fast (0.9-15ms) -> the
+      staleness burst (3 consecutive ~1s acquires) -> the stale-drop to permanent softbuffer ->
+      NO PANIC -> 1472 continuous softbuffer frames at 34.8fps median. The screen was alive
+      throughout. LESSON: env-gated platform paths have no unit-test oracle; the on-device
+      pacing profile IS the oracle, and reading it against the expected signature caught three
+      bugs that compile and pass CI silently. The Android GPU ergonomics are now fully
+      characterized: works unlocked, starves when composition is withheld (lock screen, periodic
+      bursts), self-heals permanently, never black. DEPENDABOT TRIAGE STATE: pollster 1.0.3
+      deferred (API migration + its branch CI predated the cycle fix), taffy 0.7->0.16 deferred
+      (major layout-engine jump, needs migration testing), vello_cpu/common 0.2->0.4 deferred
+      (coupled to the vello version), criterion 0.7->0.8 and actions bumps pending evaluation,
+      the stale fresco-rename PR #5 closed as superseded by the 1.0.0 publish. 1.0 PUBLISH
+      PIPELINE AS ONE COMMAND (2026-12-02, fresco 91778c9, CI green): scripts/publish-drip.sh -
+      the 19 crates in dependency order computed from cargo metadata (anim, audio, ecs, layout,
+      path, phys, scene, text, paint, three, video, window, charts, fluid, fx, image-fx, mesh,
+      wave, widget), guards refusing non-1.0.0 workspace versions and dirty trees, per-crate
+      live verification via the crates.io max_version API check, configurable gap (GAP=120s
+      default, ~38 minutes total), --plan mode printing the order without publishing (plan mode
       rehearsed; the version guard exercised against the rc.2 workspace and refused correctly).
       One bug caught by rehearsing the plan: the ORDER entries carry the fresco-prefix, so bare
       $c interpolation everywhere - the plan output was the test that caught it. 1.0 day is now:
