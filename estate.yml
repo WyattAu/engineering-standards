@@ -1721,9 +1721,17 @@ repos:
       identical synthetic feed). Repeated feeds dedup by frame ordinal. The windowed shell
       (session 2b) owns the winit loop: refresh on the data tick, render on the draw tick - the
       session 2b wrapper is the remaining piece, plus the wider estate feeds (sys-check,
-      discovery). SESSION-HYGIENE: the restart storm wiped the shared cargo-target debug subtree
-      twice mid-run - the workspace test sweep was validated locally per-crate (fleet-dash 3
-      harnesses green, clippy --all-targets clean) with the full sweep riding CI, which is the
+      discovery). FLEET-DASH SESSION 3B LANDED - THE LIVE BIN'S STATUS-FEED WIRING (2026-12-02
+      late session, fresco 6871929, CI green): FleetSink gains status_path
+      (FRESCO_DASH_STATUS_FILE), a 1 Hz status tick (poll_status with its own last_status_poll
+      gate), and the overlay render after the dashboard render - the estate status lines
+      (sys-check output captured to a file, the discovery index) draw as labels over the charts
+      on every redraw; missing file = no overlay, the lines track the file content per poll. The
+      windowed shell now renders BOTH feeds live: the pacing charts (session 2 core) and the
+      estate status overlay (session 3 renderer) in one 1 Hz-polled, per-redraw pipeline.
+      SESSION-HYGIENE: the restart storm wiped the shared cargo-target debug subtree twice
+      mid-run - the workspace test sweep was validated locally per-crate (fleet-dash 3 harnesses
+      green, clippy --all-targets clean) with the full sweep riding CI, which is the
       restart-resilient pattern. FLEET-DASH SESSION 2B LANDED - THE WINDOWED LIVE SHELL
       (2026-12-02, fresco b685e00, CI green): src/bin/live.rs - a real window streaming the
       fresco pacing feed into the dashboard panels. The dashboard refreshes on the data tick (1
