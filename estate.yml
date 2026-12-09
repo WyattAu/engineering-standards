@@ -2015,26 +2015,6 @@ repos:
       status: draft
       last_audit: "2026-11-01"
 
-    crates:
-      - fresco-path-kit
-      - fresco-anim-kit
-      - fresco-layout-kit
-      - fresco-scene-kit
-      - fresco-paint-kit
-      - fresco-text-kit
-      - fresco-window-kit
-      - fresco-widget-kit
-      - fresco-audio-kit
-      - fresco-charts
-      - fresco-fx
-      - fresco-video-kit
-      - fresco-wave-kit
-      - fresco-image-fx
-      - fresco-mesh-kit
-      - fresco-phys-kit
-      - fresco-ecs-kit
-      - fresco-three-kit
-      - fresco-fluid-kit
     _seen:
       last_push: "2026-12-08"
       fresco-path-kit: 1.0.0
@@ -3108,14 +3088,6 @@ repos:
 
     _seen:
       last_push: "2026-12-07"
-  game-spec:
-    area: app
-    status: support
-    notes: "Formal specifications and Lean 4 proofs for the WyattAu competition bots. Registered 2026-10-29; re-registered 2026-10-31."
-    crates: []
-
-    _seen:
-      last_push: "2026-11-22"
   homebite-scraper:
     area: app
     status: support
@@ -3712,9 +3684,8 @@ repos:
     site:
       url: https://axum-stack.wyattau.com/
       status: live
-    notes: "The Aileron browser — estate agent-browser infrastructure. Triage 2026-11-14: orphan → this status."
+    notes: "Axum server utilities (shutdown, CORS, health routes). Former aileron browser-infrastructure triage entry (2026-11-14), resolved to axum-stack."
     canonical_of: [axum-server]
-    notes: "Axum server utilities (shutdown, CORS, health routes)."
     crates:
       - axum-stack
 
@@ -3958,9 +3929,8 @@ repos:
     site:
       url: https://clock-kit.wyattau.com/
       status: live
-    notes: "Lean proof workspace host. Triage 2026-11-14: orphan → this status."
+    notes: "Time-source abstraction; overlaps chronoshift. Former Lean proof workspace host triage entry (2026-11-14), resolved to clock-kit."
     canonical_of: [clock]
-    notes: "Time-source abstraction; overlaps chronoshift."
     crates:
       - clock-kit
 
@@ -5103,13 +5073,6 @@ repos:
     _seen:
       last_push: "2026-12-07"
       double-entry: 0.1.1
-  morph:
-    area: app
-    status: dormant
-    notes: "Agentic programming language spec."
-
-    _seen:
-      last_push: "2026-12-08"
   mp4-core:
     area: data
     status: support
@@ -5228,9 +5191,8 @@ repos:
     site:
       url: https://otelkit.wyattau.com/
       status: live
-    notes: "UI consumer target. Triage 2026-11-14: orphan → this status."
+    notes: "Tracing/metrics/OTLP. Former UI consumer target triage entry (2026-11-14), resolved to otelkit."
     canonical_of: [otel-stack]
-    notes: "Tracing/metrics/OTLP."
     crates:
       - otelkit
 
@@ -6133,9 +6095,8 @@ repos:
       private: true
   tmp-push-probe:
     area: infra
-    notes: "Archived 2026-11-14 (probe served its purpose)."
+    notes: "Private automation probe for push-pipeline verification; archived 2026-11-14 (probe served its purpose). No source content, safe to delete after the pipeline stabilises."
     status: dormant
-    notes: "Private automation probe for push-pipeline verification; no source content, safe to delete after the pipeline stabilises."
     _seen:
       last_push: "2026-11-05"
       archived: true

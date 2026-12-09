@@ -529,6 +529,16 @@ def save_cache(data: dict) -> None:
 
 class Manifest:
     def __init__(self, path: pathlib.Path):
+        # strict duplicate-key check first: safe_load silently lets the
+        # LAST duplicate key win, which has twice shadowed fresh registry
+        # data (sat-kit 2026-12-04, keymoat 2026-12-09).
+        lint = ROOT / "scripts" / "estate-yaml-lint.py"
+        if lint.exists():
+            import subprocess
+            r = subprocess.run([sys.executable, str(lint), str(path)],
+                               capture_output=True, text=True, timeout=60)
+            if r.returncode != 0:
+                raise ValueError(f"estate.yml lint failed: {r.stderr.strip()}")
         raw = yaml.safe_load(path.read_text())
         self.schema = raw.get("schema", 1)
         self.repos: dict[str, dict] = raw["repos"]
