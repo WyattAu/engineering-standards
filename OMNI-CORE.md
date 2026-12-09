@@ -50,6 +50,22 @@ rules and the reference implementation (clawdius-core `datafmt`):
 [docs/data-envelope.md](docs/data-envelope.md). New state files without
 the envelope are review blockers.
 
+## Release profile canon
+
+Cargo build profiles are canon, not per-repo taste. The Rust template's
+`[workspace] Cargo.toml` (and therefore every derived repo) declares:
+
+| Profile | Keys | Why |
+|---|---|---|
+| `[profile.release]` | `lto = "thin"`, `codegen-units = 1`, `strip = true` | the required trio |
+| `[profile.dev]` | `opt-level = 1` | faster iteration; debuginfo and debug assertions stay on |
+| `[profile.bench]` | `debug = true` | optimized benches still profile |
+
+Lib-only crates are exempt: a library publishes no profile of its own;
+the consumer's profile applies. Security-posture overrides are permitted
+when stated -- `overflow-checks = true` in release (keymoat) is the
+recorded example. Deriving repos may tighten, never silently diverge.
+
 ## Coverage tiers (informational defaults)
 
 | Language | a | b | c |
