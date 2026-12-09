@@ -208,16 +208,22 @@ the existing gates load-bearing - not in new kit planes.
 | O-3 | hygiene automation | 1,435 committed target/ files, workstation-absolute .cargo/config.toml in 2 repos, tmpfs fills, and orphan processes were all found manually | sys-check extensions: tracked-artifact detection, tmpfs watermark, orphan-process report |
 | O-4 | adoption telemetry | M-5/M-6 budget numbers wait on consumers nobody measures | estate-audit extension: declared crates vs actually-depended crates per tier; adoption on the audit page |
 | O-5 | release-kit breadth | 1 of 306 repos ever released; M-10 path unexercised at scale | next 5 releases go through release-kit (gate -> SBOM -> publish) |
-| O-6 | Forgejo execution (M-4) | ADR-0023 deadline 2027-02-27 | migration plan + cutover date decided by 2027-01-15 |
+| O-6 | Forgejo execution (M-4) | ADR-0023 deadline 2027-02-27 | owner reports Forgejo operational 2026-12-09; ADR updated (2f3a5b8); the CI-standby verification remains the ADR's decision |
 | O-7 | consumption sweeps | baseline re-recorded 2026-12-04: 9,686 groups (clone-aware method, `docs/redundancy-sweep-method.md`); prior records kept: 13,378 (2026-11-29) and 13,548 (first re-sweep) | quarterly sweep; new byte-identical groups become A2 work items unless registered as known-no-action in the latest sweep doc |
-
-Open carry-overs logged 2026-12-04: ds-arena/ds-mpmc estate-registered
-as published but absent from crates.io (publish is an owner nod -
-irreversible); EvergreenShims percentile migration blocked on a
-foreign in-flight slice; clawdius pricing-contract decision (the
-pinned tests in billing.rs document that the annual "2 months free"
-discount cancels algebraically and Monthly truncates - changing that
-is an owner decision with revenue attached).
+| O-8 | scripted advisory response | fresh RUSTSEC DBs reddened ~20 repos twice in one week, each by hand | done (4f97fc1): scripts/dep-health-fix.py - targeted updates, documented ignores (owner + 90d expiry), vet resync; opt-in fix job in deps-health.yml |
+| O-9 | multi-session safety | a stash sweep, a force-push rebase, three sessions on one lockfile in one month | done (2026-12-09): docs/multi-session.md; estate-commit guard (refuses foreign staged paths); sys-check stale-WIP (>48h) detector; fleet-saved 413af13 |
+| O-10 | adoption push | M-5/M-6 numbers wait on unmeasured consumers | done (5e4c14b): DEBT list empty (exempt, <30d, or justified); 69.3% measured |
+| O-11 | chrono -> jiff | chrono is the last unmaintained-dependency class | owner unsure 2026-12-09; jiff is the documented successor; dated ignores hold; NO deadline |
+| Kit freeze | no new kit planes until measured | the last 5 sweeps returned clean for everything the kits own | declared after the lru-policy migrations; the March 2027 sweep is the next gate that can lift it |
+Open carry-overs (2026-12-09): EvergreenShims percentile migration
+blocked on a stale foreign slice (>48h, sys-check flagged); clawdius
+pricing-contract decision (pinned tests in billing.rs document that
+the annual "2 months free" discount cancels algebraically and Monthly
+truncates - the owner deferred it 2026-12-09 as arbitrary for now);
+tailscale enrollment (needs a headscale pre-auth key; the hourly
+enroll timer waits for it). Resolved since 2026-12-04: ds-arena and
+ds-mpmc published 0.2.0; Forgejo operational per owner; chrono
+answered (third-party; jiff is the successor - O-11, no deadline).
 
 ### Standing rules additions (2026-12-04)
 
@@ -229,6 +235,27 @@ overflow, rounding). Money-paths use fixed-point or checked arithmetic
 with pinned contracts: no silent overflow, no silent behavior change
 (the D1 proration lesson: a pinning test per documented behavior,
 contract changes decided by the owner, never refactored silently).
+
+## Session status (2026-12-08)
+
+The redundancy hunt and the estate-wide audit closed. Eleven class
+families swept over the tree; three crates created; every audit red
+attributed to a lane (ours / pre-existing / concurrent / upstream).
+
+| ID | Status | Evidence |
+|----|--------|----------|
+| Redundancy hunt (11 classes) | done | docs/algo-survey-2026-12-04.md: numeric, infra, encode/parse, text/web, validation, time/calendar, fileformat, protocol/web, collections, serialization, domain-leaf - every confirmed dup carries a verdict and SHA |
+| New crates | done | text-kit (escape/percent/slugify/boundary-safe truncate; 7 consumers; the latent multibyte panic fixed), civil-date (Hinnant core; 6/6 kani), atomic-write-kit (crash-safe persistence; 6 sites incl. 2 tamper chains) |
+| Existing kits expanded | done | num-linalg (plychart P1), sheet-core 0.1.2 (kahn_order), loop-retry 0.2.0 (JitterMode), throttle-kit (Tachyon), validkit 1.4.0, shutdown-kit x7 consumers, crypto-primitives/subtle x6 |
+| Reclassified after design read | done | double-entry money table: deliberate divergence (Copy ledger ints vs 96-bit decimal), not duplication |
+| Estate audit A-D | done | docs/audit-{online,readmes,rigor}-2026-12-05.md: 299 repos swept, README checker scripted, scorecard 111/120 with layering 22/22 (zero cycles), profile README fixed |
+| Kani sweep (A3) | done | 18/18 L0 product crates verified, zero real violations; kani input shipped in rust-kit and wired in all 9 kit CIs |
+| Part 8 operations plane | open O-1..O-7 | O-1/O-2/O-3/O-4/O-7 done; O-5 release breadth and O-6 Forgejo execution are ongoing |
+
+Open: civil-date consumer migrations (in flight), Tachyon main landing
+(in flight), EvergreenShims (blocked on a foreign slice), the owner
+decision list (pricing contract, chrono->jiff, machete flip, 14
+pre-existing red repos).
 
 ## Session status (2026-12-04)
 
