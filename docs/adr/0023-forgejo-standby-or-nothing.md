@@ -30,3 +30,11 @@ which argues for a standby; half-working mirrors argue for honesty.
 
 Option 1, sequenced after the fix lands on one runner; until then option 2
 applies to the 18 files. Decision deadline: 2027-02-27 (roadmap review).
+
+## Update 2026-12-09
+
+Owner reports the Forgejo service itself is operational. That settles
+the service question, not the CI-standby question this ADR decides:
+the act_runner crippled-checkout finding above still needs one runner
+re-verified before option 1 can be accepted. Status stays Proposed
+until that verification; the 2027-02-27 deadline is unchanged.
