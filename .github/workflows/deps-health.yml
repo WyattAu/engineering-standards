@@ -46,7 +46,7 @@ jobs:
           persist-credentials: false
       # Prebuilt binaries from GitHub Releases: the sweep reads lockfiles
       # only, so no rust toolchain is installed at all.
-      - uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
+      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a  # v2
         with:
           tool: cargo-audit,cargo-deny
       - name: dependency-health sweep (kit repos)
@@ -69,8 +69,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d  # stable
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6  # v2
-      - uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2
+      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a  # v2
         with:
           tool: cargo-audit,cargo-deny
       # Same reason as rust-kit.yml: the install-action cargo-vet release
