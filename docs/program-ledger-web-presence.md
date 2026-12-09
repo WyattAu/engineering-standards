@@ -1,0 +1,135 @@
+# Program ledger: web presence + estate audits
+
+Append-only. Master record of the 2026-12 web-presence program and
+the audit/standardization track. Living copy also maintained by
+sessions in tmp; this file is the durable, versioned record.
+
+- 2026-12-09 (Phase D + deploy-path repair): apex /network directory
+  page LIVE on wyattau.com (172 crate landings grouped by area, 47
+  writing sites grouped by topic, 5 doc sites, FAQ schema, llms.txt +
+  markdown variants; data generated from estate.yml+sites.meta.json
+  via committed gen-network-data.py; nav + homepage aside links;
+  footer em-dash fixed per copy rules). Deploy-path discovered: Forgejo
+  CI deploy.yml has NO CF secrets + continue-on-error, so CI green
+  != deployed; real deploy = local wrangler from apps/site with
+  cloudflare-api-token (documented in site AGENTS.md). CF Pages had
+  been frozen at Dec 4 commit; network page + CI-gate fixes pushed to
+  BOTH remotes (Forgejo + GitHub), prod deployed via wrangler, smoke
+  green. CI gates fixed on the way: dead SWPC re-exports (worker tsc),
+  index.astro import order (biome). v5c: 152/158 already had v5b
+  markers; 5 wired sites (crawlkit, os-core, plychart, polyfont,
+  skillkit) were build_type=workflow so branch deploys were ignored -
+  flipped to legacy, redeloyed (os-core, skillkit build-lag pending);
+  suture excluded by design (real docs). Keymoat COMPLETE: 10/10
+  crates on crates.io (aof-kit, cli, daemon 0.1.0), full table live,
+  estate.yml consolidated (duplicate-entry bug again - 2081 vs 4622,
+  last-wins shadowing; fixed). estate-audit: ERROR 0, DRIFT 0.
+- 2026-12-09 addendum: os-core + skillkit verified correct end-to-end
+  (gh-pages tip = built sha, llms.txt has area links, legacy build
+  type, CF purged); GitHub's Fastly edge still serving 30-60min-old
+  content. Same self-resolution pattern as os-core's earlier
+  provisioning lag. No action required; recheck in the morning.
+  CF cache-purge token in keys is dead (auth error) - zone token
+  cloudflare-wyattau-com carries purge instead.
+- 2026-12-09 addendum 2: "rankhub integration" roadmap item closed as
+  a category error - RankHub is the public leaderboards/voting product
+  (rankhub.app, DO workers rankhub-do-production live and healthy),
+  not a metrics store. The GSC monthly ledger (automated) is the
+  measurement system; no wiring exists or is needed. Forgejo repo
+  secrets CF_API_TOKEN/CF_ACCOUNT_ID set (was the deploy no-op root
+  cause); deploy dispatched to activate the real CI deploy path.
+- 2026-12-09 addendum 3: Forgejo repo secrets set (CF_API_TOKEN,
+  CF_ACCOUNT_ID) - the deploy path is now REAL. Worker prod healthy
+  (health/crypto-ticker/kp-index 200, AA_API_KEY secret persists
+  across wrangler deploys). Validate/TS CI failures confirmed as
+  runner flakiness: docs-only commit failed TypeScript with zero
+  code change, failures rotate across commits, every gate passes
+  locally; Forgejo log API unavailable (404) so exact runner cause
+  undiagnosable remotely. Deploy-pages runs build-site+verify-worker
+  only, so it ships even when Validate flakes. Rankhub item closed.
+  os-core/skillkit: branch+build+config verified correct, GitHub
+  Fastly serving stale; will converge.
+- 2026-12-09 (Phase M executed): estate-yaml-lint.py added (strict
+  duplicate-key loader) + wired into estate-audit before parse; found
+  and consolidated 7 shadowed entries (game-spec, morph, fresco double
+  crates block, axum-stack/clock-kit/otelkit/tmp-push-probe double
+  notes) - the duplicate pattern was systemic across concurrent
+  sessions. Audit green post-consolidation (ERROR 0 DRIFT 0). Weekly
+  cron estate-audit-weekly armed (Mondays 06:30 UTC, id
+  aut_25940babb001Uv2JQOnmc7nXrw, ntfy on failure, dirty-tree-safe
+  pull). Dead cloudflare-cache-purge-token deleted (was unreferenced).
+  GSC monthly confirmed armed (Jan 1 07:00 UTC). Phase M COMPLETE:
+  measurement window open until the Jan 1 pull; triage session ~Jan 8.
+- 2026-12-09 (runner fixed properly): root cause of ALL rotating CI
+  failures = the workstation rebooted for kernel updates (3x today)
+  killing in-flight jobs on the desktop runner, whose ubuntu-latest
+  labels competed with 4 runners (nas, docker02, desktop, hosting01)
+  in a free-for-all. Fix: runner01 VM (hosting01, always-on, docker
+  29, capacity 4) is now the canonical ubuntu-latest runner with an
+  exclusive hosting01-ci label; desktop runner stripped to docker-host
+  (KP host-executor binds) + cachyos-kp-ecomm; hydrated's 28 jobs
+  pinned to hosting01-ci; orphan registrations 135/136 deleted.
+  Desktop config fix was one label block; runner01 config.yml repair
+  (yaml validate round-trip) done via guest-exec. Full deploy chain
+  GREEN through runner01 (run 88684): Validate included - the flaky
+  era is over. FLAG for KP lane: KBTR_web runs-on "general" matches
+  no runner; docker02-runner01 advertises docker-host (KP ci-v2
+  host-mode jobs could land there and fail). Estate-label convention
+  proposal: canonical=ubuntu-latest on hosting01 only, desktop keeps
+  bind-specific labels only.
+- 2026-12-09 (audit stack + projections built, per the 4 decisions):
+  ops-audit.py (operational lens: gh-pages pipeline integrity, CF
+  Pages freshness - 18 stale projects WARNed incl web-estate-* 32d,
+  blocmarket 67d, rankhub-app 73d, homebite 83d; keys health w/ live
+  token verification - fixed forgejo UA 403 + CF per_page 400 en
+  route; estate.data scan). central-audit.py: estate+ops into one
+  verdict, PASS on first run; weekly cron switched to it
+  (aut_25991d079001MT9v7wb36K3a6a). gen-agents-md.py: registry-fed
+  projections, hand-authored regions preserved, hand-written files
+  never clobbered; 211 staged in agents-projections/ (220 repos
+  missing AGENTS.md, 56 hand-written protected); a2l-parse adopted
+  as the first live adoption. Pushed a4f33aa. Registry governance =
+  guardrail mode per decision (write-API pre-specified if incidents
+  recur).
+- 2026-12-09 (AGENTS.md mass adoption): batch-adopted 200 projections
+  across the dev tree (+ fidan local-only, its .gitignore excludes
+  AGENTS.md by design; a2l-parse earlier) - final coverage: 56
+  hand-written + 211 generated + 9 unregistered (deleted-era forks
+  and experiments correctly skipped; registry entry is the
+  prerequisite). Two lanes left mid-flight by design: latent-oracle
+  (AGENTS.md staged; lane owner commits after resolving their
+  RESULTS.md rebase conflict) and poolkit (AGENTS.md in local main
+  1d0e68e; lane's own commits conflict with origin's parallel pushes,
+  standard pull --rebase reconcile lands it). ops-audit findings
+  standing: 18 stale CF Pages projects (web-estate-* 32-33d,
+  blocmarket 67d, rankhub-app 73d, homebite 83d,
+  wyattsnotes-university 149d) - user review before any redeploy.
+  All tooling pushed (a4f33aa).
+- 2026-12-09 (stale-pages triage + web-estate redeploy): ops-audit's
+  18-stale-Pages WARN triaged to conclusion. 71 Pages projects total.
+  Verdicts: web-estate-docs/directory/ledger were REALLY stale (source
+  committed Dec 8 vs Nov deploys) - rebuilt (directory 518 pages) and
+  redeployed, all 200. wyattsnotes-university/qualifications/
+  infrastructure legit-stable (source unchanged since 2026-07-12 =
+  deploy age). QuestHive x4, clawdius x2, rankhub-docs/app, blocmarket
+  x2, homebite, flutterfolio (411d) = other-product projects,
+  superseded or dormant - user call. os-core/skillkit: force-new
+  commits + Pages built (c8fe959) + CF purged; edge STILL stale =
+  GitHub Fastly propagation for cold custom domains, verified correct
+  at branch/build/CF layers; self-resolves. Note: bun.lock left dirty
+  in web-estate (non-frozen install side effect, lane's file).
+
+---
+
+## Runner topology (2026-12-09 convention)
+
+- hosting01-runner01 (VM 145, always-on): canonical `ubuntu-latest`,
+  `ubuntu-22.04`, `ubuntu-24.04`, `sis-rust`, and the exclusive
+  `hosting01-ci` label (capacity 4, docker 29, onboot).
+- cachyos-hydrated (workstation desktop runner): ONLY `docker-host`
+  (host-executor jobs with workstation binds, e.g. KP ci-v2) and
+  `cachyos-kp-ecomm`. It dies on workstation reboots - never give it
+  general-purpose labels.
+- Known KP-lane issues: KBTR_web runs-on `general` matches no runner;
+  docker02-runner01 advertises `docker-host` but lacks workstation
+  binds (KP ci-v2 host-mode jobs can fail there).
