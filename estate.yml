@@ -1890,8 +1890,14 @@ repos:
       CPU raster vs GPU scene path, both upscaled - block-mean 0/0/0.00 (byte-identical for
       axis-aligned opaque fills). NEXT: wire the game's widget painting through
       GpuWidgetRenderer + present_scene behind the debug flag (the on-device acceptance), then
-      the browser present. voyager-so/vork - the 3D/VFX/motion-graphics engine for AI agents
-      (Rust on Vulkan/Metal; active; source-available NOASSERTION) is adjacent to
+      the browser present. DONE - 1.1 INCREMENT 4 + 1.1.0 CUT (2026-12-08, fresco df6ddfe then
+      953b14f, tag v1.1.0): the game menu presents through GpuWidgetRenderer + present_scene
+      when the present path is live (MenuScreen::render_into; the CPU paint stays as oracle
+      reference, fallback, and pacing row). Then the owner-ordered cut: workspace 1.0.0 -> 1.1.0
+      across all 19 crates and internal pins, CHANGELOG entry, 573 tests green, tag v1.1.0
+      pushed. NEXT: fleet-dash session 4 (ALL estate feeds as panels), then browser present
+      (present_scene is the seam). voyager-so/vork - the 3D/VFX/motion-graphics engine for AI
+      agents (Rust on Vulkan/Metal; active; source-available NOASSERTION) is adjacent to
       video-kit/three-kit; its agent-facing CLI design (refusals name the fix) and benchmark
       discipline are the transferable ideas, no absorption (license + domain). The window-kit
       gpu-present tests stay green (12 across the suites). The debug instrumentation stays in
