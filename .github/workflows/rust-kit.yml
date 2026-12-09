@@ -655,7 +655,10 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
       - name: install iai-callgrind-runner
         if: ${{ inputs.iai }}
-        run: cargo install --locked iai-callgrind-runner
+        # Pin = the estate machine runner version (0.16.1): iai-callgrind
+        # errors on ANY runner/library version delta, so CI and local must
+        # agree. Bump together with the iai-callgrind locks (num-kit, ds-kit).
+        run: cargo install --locked --version 0.16.1 iai-callgrind-runner
       - name: budget file syntax gate (M-5/M-6)
         if: ${{ inputs.budgets }}
         run: |
