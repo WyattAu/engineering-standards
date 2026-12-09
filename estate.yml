@@ -2081,9 +2081,21 @@ repos:
   keymoat:
     area: auth
     status: support
-    notes: "Secret-management kit family (10 crates): vendored RFC 8439 AEAD, bounded HLC, TOTP, AOF state logs, paper backup, slot vault daemon. Recreated on GitHub 2026-12-08; hlc-kit published; site keymoat.wyattau.com."
+    notes: "Secret-management kit family (10 crates): vendored RFC 8439 AEAD, bounded HLC, TOTP, AOF state logs, paper backup, slot vault daemon. Recreated on GitHub 2026-12-08; site keymoat.wyattau.com. Consolidated duplicate entries 2026-12-09 (the earlier LOCAL-ONLY note shadowed the recreation)."
+    site:
+      url: https://keymoat.wyattau.com/
+      status: live
     crates:
       - hlc-kit
+      - totp-kit
+      - aead-kit
+      - secmem-kit
+      - orset-kit
+      - paper-kit
+      - otpauth-kit
+      - aof-kit
+      - keymoat-cli
+      - keymoat-daemon
 
   ledger-api:
     area: money
@@ -4619,12 +4631,6 @@ repos:
     _seen:
       last_push: "2026-12-07"
       input-kit: 0.1.0
-  keymoat:
-    area: auth
-    status: support
-    notes: "Rust security monorepo (hlc-kit, totp-kit, aead-kit, secmem-kit, orset-kit, paper-kit, otpauth-kit, aof-kit, keymoat-cli, keymoat-daemon). LOCAL-ONLY: no GitHub remote exists yet, so the audit reports it as a manifest repo GitHub does not return until one is created. hlc-kit 0.1.0 published 2026-12-07. Added 2026-12-08."
-    crates:
-      - hlc-kit
   kiln-metrics:
     area: obsv
     status: support
