@@ -1955,10 +1955,23 @@ repos:
       game screen paints atlas sprite blits (draw_image_region) which the GPU recording backend
       does not support - wiring it now would silently skip sprites; GPU images in the recorded
       scene is a REAL capability (1.2 candidate), not wiring. NEXT: post-fix screencap when the
-      device frees; GPU images (1.2); wgpu 31 when vello unpins. voyager-so/vork - the
-      3D/VFX/motion-graphics engine for AI agents (Rust on Vulkan/Metal; active;
-      source-available NOASSERTION) is adjacent to video-kit/three-kit; its agent-facing CLI
-      design (refusals name the fix) and benchmark discipline are the transferable ideas, no
+      device frees; GPU images (1.2); wgpu 31 when vello unpins. GPU IMAGES SHIPPED + PLAY
+      SCREEN WIRED (2026-12-09, fresco 0e742c5 + 7559bf3, local gates 577 tests/clippy/wasm
+      green, CI pending on runner backlog). CAPABILITY: PaintBackend::draw_image_region (no-op
+      default) + has_image_support probe; GpuPainter records the region via peniko ImageData
+      (premultiplied Rgba8, identity-keyed cache so one blob backs every frame of a long-lived
+      atlas) + clip layer + draw_image under the src->dst transform. ORACLE: CPU raster
+      (nearest) vs GPU scene (bilinear) - block-mean 0 bad / worst 17 / mean 0.90. WIRING:
+      GameScreen::paint + Atlas::draw + DrawListPainter.painter all take dyn PaintBackend; the
+      game's GPU branch records the PLAY screen into a GpuPainter scene and presents it (menu
+      keeps GpuWidgetRenderer). CRITICAL PIN: Painter's dyn impl OVERRIDES draw_image_region +
+      has_image_support - through dyn the trait default is a silent no-op and would have dropped
+      every sprite from the CPU raster; the no-op default is exactly the failure mode the probe
+      contract exists to avoid. Device still held by the user (Chrome focus) - post-fix
+      mirror-fix screencap and on-device Play-screen pacing both pending device availability.
+      voyager-so/vork - the 3D/VFX/motion-graphics engine for AI agents (Rust on Vulkan/Metal;
+      active; source-available NOASSERTION) is adjacent to video-kit/three-kit; its agent-facing
+      CLI design (refusals name the fix) and benchmark discipline are the transferable ideas, no
       absorption (license + domain). The window-kit gpu-present tests stay green (12 across the
       suites). The debug instrumentation stays in the game crate (zero cost when the path is
       off). THE GPU PATH VERIFIED END TO END ON MALI (2026-12-08, fresco 3b67700, CI green, 560
