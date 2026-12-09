@@ -24,12 +24,12 @@ printed, never silently passed.
 
 | Metric | Value |
 |---|---|
-| Concerns listed | 58 |
-| With a standard | 50 |
+| Concerns listed | 59 |
+| With a standard | 51 |
 | With a machine check | 46 |
 | Gated | 31 |
 | Advisory | 12 |
-| Declared only | 8 |
+| Declared only | 9 |
 | No standard | 7 |
 
 The enforcement rows (gated + advisory + declared + none) sum to the
@@ -71,6 +71,7 @@ assertion this index exists to prevent.
 | SBOM and VEX | OMNI-CORE.md | 11h | none | declared | 1/125 checkouts |
 | Reproducibility input record | REPRODUCIBILITY.md | 11b | scripts/buildinfo.sh | advisory | 3 crates hash-verified |
 | Release policy and changelog | OMNI-CORE.md | 11 | scripts/release-gate.py | gated | 82/125 have CHANGELOG |
+| Release profile keys (release lto/codegen-units/strip) | OMNI-CORE.md | release profile canon | none | declared | 0 measured (2026-12-09) |
 
 ## Quality
 
