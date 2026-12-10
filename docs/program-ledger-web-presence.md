@@ -259,3 +259,11 @@ check all 200. FINAL: 285/351 have Pages. The remaining 66: 20 forks
 + 45 private (private-repo Pages needs a paid plan) + WyattAu meta
 repo. Custom domains (*.wyattau.com CNAMEs for the new landings) are
 a separate opt-in decision (~90 DNS records + Pages cname settings).
+
+## 2026-12-10: five-year roadmap adopted
+
+docs/ROADMAP-2027-2031.md is the roadmap of record (rolling-wave:
+Q1 2027 sprint-detailed, later quarters themed + re-planned at each
+quarterly review). Sprint 0 gate: owner decides goals ranking before
+2027-Q1-S3 triage. Standing workflows WF-1..WF-9 defined. Five-year
+targets measurable against the ledger's instruments.
