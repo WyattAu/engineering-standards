@@ -6952,8 +6952,8 @@ repos:
       last_push: "2026-11-25"
   cryptopals:
     area: research
-    status: support
-    notes: "Cryptopals challenges in Rust, Set 1 (single std-only crate). The in-tree crate is unpublished: the crates.io name cryptopals is held by an unrelated third-party crate, so publication would need a rename. Registered 2026-12-04 (council D5 bulk registration)."
+    status: personal
+    notes: "Cryptopals challenges in Rust, Set 1 (single std-only crate). The in-tree crate is unpublished: the crates.io name cryptopals is held by an unrelated third-party crate, so publication would need a rename. Registered 2026-12-04 (council D5 bulk registration). Status corrected to personal 2026-12-10 (audit sweep A follow-up): a challenge workbench, not estate support; the canonical primitives were promoted out to crypto-primitives, which carries the gate."
     crates: []
 
     _seen:
