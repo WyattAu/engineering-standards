@@ -300,6 +300,7 @@ The rigor ladder applied to numbers: the workshop's differentiator is that its k
 **Goal**: batch research (grids, Monte Carlo, training) offloads to hosting01 automatically; interactive work stays local.
 **Workflow**: a submit script (rsync or git push + detached run + result pull), a queue convention (one dir per job), a status command; the split rule documented.
 **Gate**: a 20-minute research batch completes remotely and its results land locally.
+**Implementation**: `scripts/research-submit.sh` (subcommands `submit`, `status`, `fetch`, `clean`, `self-test`); the split rule, transport choice, and queue convention are documented in `docs/research-vm.md`.
 
 ## Q9-2: dashboards for the workshop
 
