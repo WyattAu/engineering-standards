@@ -1984,7 +1984,17 @@ repos:
       stands: publish drip only on owner ask). Android default path DECISION RECORDED:
       softbuffer stays the shipped default; the GPU path is opt-in (FORCE_GPU_DEBUG) and now
       renders correctly on-device. PENDING (device-held): post-fix screencap + on-device
-      Play-screen pacing. voyager-so/vork - the 3D/VFX/motion-graphics engine for AI agents
+      Play-screen pacing. OWNER DIRECTIVE (2026-12-10, RECORDED AS DURABLE): 'we are nowhere
+      near 2.0 - do not suggest that again.' The v2.0.0 tag was DELETED (local + remote, never
+      published, no GH release) and superseded by 1.2.0 (985744e, tag v1.2.0, CI green after one
+      transient ALSA-apt infra flake - rerun passed). RULE FOR ALL FUTURE FRESCO RELEASES: minor
+      bumps for additive capability + call-site-coercing signature updates; majors are for the
+      owner to call, not the agent. The formal semver gate at 1.2.0 flags exactly three majors,
+      OWNER-ACCEPTED and documented in the changelog: auto_trait_impl_removed on
+      fresco-layout-kit (taffy 0.16 tree through TaffyEngine) and fresco-widget-kit (dyn painter
+      field on DrawListPainter), function_parameter_count_changed on fresco-window-kit
+      (dims_bytes 6 args). cargo-semver-checks 0.52 now installed on the workstation (0.48 could
+      not read rustdoc v61). voyager-so/vork - the 3D/VFX/motion-graphics engine for AI agents
       (Rust on Vulkan/Metal; active; source-available NOASSERTION) is adjacent to
       video-kit/three-kit; its agent-facing CLI design (refusals name the fix) and benchmark
       discipline are the transferable ideas, no absorption (license + domain). The window-kit
