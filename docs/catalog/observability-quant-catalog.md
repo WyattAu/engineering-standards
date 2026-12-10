@@ -139,3 +139,37 @@ kit SPEC may contradict this catalog.
 | **L-14** | **risk measure coherence**: risk estimators either satisfy the coherence axioms (monotonicity, subadditivity, positive homogeneity, translational invariance) or are disclosed non-coherent (VaR is disclosed non-coherent; ES is coherent) | property over the axiom set |
 | **L-15** | **arrival-regime disclosure (PASTA validity)**: SLIs computed over non-Poisson arrival regimes are weighted by arrival intensity and disclose the regime; time-average and arrival-average are never silently equated (W-9) | construction + property |
 | **L-16** | **hysteresis and recovery**: dual-threshold states must be non-absorbing (every non-terminal state reaches recovery within bounded stimulus): non-recovery is a detected, alarmed condition, never a silent default | property (state machine) |
+
+## Round 5 entries (appended 2026-12-10)
+
+Stochastic-process and control-theory capabilities. Same registry rule: entries here,
+kit SPECs project them, no ADR per capability.
+
+| ID | Capability | Method | Slot | Evidence |
+|----|------------|--------|------|----------|
+| T-21 | **Hawkes processes** | self-exciting point process: branching ratio and kernel estimation over event streams; cluster decomposition | stat-series | `recorded` |
+| T-22 | **VPIN and toxic flow** | volume-synchronized probability of informed trading over trade buckets (needs the trade tape: backtest plane) | stat-series | `recorded` |
+| T-23 | Kaplan-Meier and right censoring | (already T-13; restated here for the round-5 family completeness) | stat-test | `recorded` |
+| T-24 | **Cox proportional hazards and competing risks** | partial likelihood regression; cause-specific and subdistribution hazards; cumulative incidence functions | stat-test | `recorded` |
+| T-25 | **Weibull hazard and software aging** | hazard-shape fit (shape k, scale lambda), bathtub-curve classification; links to infant mortality P-20 (allocator cohorts) and survival T-13 | stat-test | `recorded` |
+| Q-14 | **Large deviations and effective bandwidth** | Kelly/Courcoubetis effective bandwidth of an arrival process (exponential rate function), statistical multiplexing admission bounds | obs-queue | `recorded` |
+| Q-15 | **Kelly networks and shadow pricing** | product-form queueing networks; shadow price = marginal value of capacity; feeds USL marginal cost per nine T-18 | obs-queue | `recorded` |
+| Q-16 | **Variability buffering law** | Wq = ((Va + Vp) / 2) * (rho / (1 - rho)) * Ts: Kingman generalized with the variability term; the law form states that variability buffers queue time | obs-queue | `recorded` |
+| Q-17 | **Bullwhip effect** | variance amplification across serial stages: Var(orders_stage k) / Var(demand) with the covariance decomposition | stat-series | `recorded` |
+| Q-18 | **Little's law with finite buffers and ConWIP** | L = lambda W checked under blocking and closed (ConWIP) networks with the right definitions of L, lambda, W | obs-queue | `recorded` + `law` (L-17) |
+| P-29 | **Nyquist-Shannon sampling and aliasing in telemetry** | declared sample rate vs signal bandwidth: aliasing disclosure, anti-alias filtering recommendation | rt-proc / obs-sample | `law` (L-18) |
+| T-26 | **Cramer-Rao lower bound on trace sampling** | variance floor for any unbiased trace estimator; efficiency = var / CRLB reported per estimator | stat-test | `recorded` |
+| T-27 | **Kalman filters and state-space observers** | linear state estimation, process/measurement noise tuning; observer for drift/level tracking | stat-series | `recorded` |
+| W-17 | **Ashby's law of requisite variety** | controller variety >= disturbance variety: policy review gate; every autoscaler declares its internal model and disturbance model | obs-slo | review gate + `recorded` |
+| W-18 | **Holling engineering vs ecological resilience** | two resilience modes: return time (engineering) vs domain of attraction (ecological); classified per service from recorded state | obs-slo | `recorded` + `law` (L-16) |
+| X-7 | **Buldyrev interdependent percolation** | coupled-network cascade: mutual giant components over the dependency graph; failure cascade threshold | sec-graph | `recorded` |
+| X-8 | **k-core percolation and cascading thresholds** | k-core decomposition of the trust/dependency graph; cascade onset threshold from core percolation | sec-graph | `recorded` |
+| T-28 | **Critical slowing down** | early-warning indicators: rising variance and lag-1 autocorrelation before a transition; pairs with W-11 saddle-node distance | stat-series | `recorded` |
+
+New laws added to the harness:
+
+| Law | Statement | Tier |
+|-----|-----------|------|
+| **L-17** | **Little's law consistency**: every queue decomposition satisfies L = lambda W within its stated sampling error; a violation is a decomposition bug, never a rounding footnote | property over recorded telemetry |
+| **L-18** | **sampling adequacy (Nyquist)**: telemetry declares its sampling rate against the shortest signal period it claims to observe; metrics sampled below 2x the claimed bandwidth are marked aliased, never presented as observed | construction + property |
+| **L-19** | **estimator efficiency disclosure**: every sampling-based estimator reports its variance against the Cramer-Rao lower bound (efficiency), or states why the bound does not apply | property |

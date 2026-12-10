@@ -219,3 +219,23 @@ Three new laws join the harness:
 - **L-16 hysteresis and recovery**: dual-threshold states are non-absorbing; every
   non-terminal state reaches recovery within bounded stimulus. Non-recovery is a
   detected, alarmed condition, never a silent default.
+
+## Amendment (2026-12-10): round 5, laws L-17..L-19
+
+Round-5 stochastic-process and control capabilities (Hawkes branching, VPIN/toxic flow,
+Cox competing risks, Weibull software aging, effective bandwidth (Kelly/Courcoubetis),
+Kelly networks/shadow pricing, variability buffering law, bullwhip, Little with finite
+buffers and ConWIP, Nyquist telemetry aliasing, Cramer-Rao trace efficiency, Kalman
+observers, Ashby requisite variety, Holling resilience modes, Buldyrev interdependent
+percolation, k-core cascades, critical slowing down) are registered as T-21..T-28,
+Q-14..Q-18, P-29, W-17..W-18, X-7..X-8 in `docs/catalog/observability-quant-catalog.md`.
+
+Three laws join the harness:
+
+- **L-17 Little's law consistency**: every queue decomposition satisfies L = lambda W
+  within its stated sampling error; a violation is a decomposition bug.
+- **L-18 sampling adequacy (Nyquist)**: telemetry declares its sampling rate against the
+  shortest signal period it claims to observe; sub-Nyquist metrics are marked aliased,
+  never presented as observed.
+- **L-19 estimator efficiency disclosure**: every sampling-based estimator reports its
+  variance against the Cramer-Rao lower bound, or states why the bound does not apply.
