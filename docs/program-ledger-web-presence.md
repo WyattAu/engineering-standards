@@ -141,3 +141,35 @@ sessions in tmp; this file is the durable, versioned record.
   beats purity. Watchdog: hydrated-ci-watchdog automation (every
   30 min) re-dispatches deploy.yml when a run sits waiting/failure
   > 20 min, max once per hour.
+
+## 2026-12-10 addendum: problem-finding sweep + hosting01 outage
+
+The "nothing left to do" stance was wrong. First content-level sweep
+found real problems the plumbing audits never saw:
+
+- estate-health-sweep.py (224 properties): apex wyattau.com had NO
+  x-frame-options (the *.wyattau.com/* worker route never matches the
+  apex — added wyattau.com/* route, fixed). clawdius.co.uk had NO
+  security headers at all: DNS was DNS-only to GitHub Pages, traffic
+  bypassed Cloudflare — records proxied + security-headers worker
+  deployed to the clawdius zone; all four headers verified at the CF
+  edge. 47 content-site "sitemap 404s" were sweep semantics (Astro
+  ships sitemap-index.xml; robots.txt points to it correctly).
+- crawlkit deep-crawl of apex (40 pages, 3534 findings): 80 criticals
+  were ONE line (webmcp.js render-blocking on every page — defer
+  added); twitter:site added; WebPage schema datePublished added;
+  /offline robots-disallowed (already noindex). 4 remaining editorial
+  backlog items documented in docs/findings-content-quality-2026-12-09.md.
+- pages-audit.py: 351 GitHub repos audited — Pages enabled on all 175
+  live-stamped repos (158 legacy+gh-pages, 17 workflow pipelines
+  verified fresh). https_enforced re-tested: still "certificate does
+  not exist yet" behind proxied DNS (permanent by architecture).
+- GSC monthly automation dry-run: full command path proven, idempotent
+  guard works. Ledger durable-ized from tmp into this file.
+- OUTAGE: hosting01 (PVE host) unreachable — runner01 down, estate CI
+  queued on the desktop runner alone (capacity 3). hydrated deploy of
+  the perf/seo fixes (88f7b99) queued behind the estate-wide backlog;
+  hydrated-ci-watchdog automation (every 30 min) re-dispatches runs
+  stuck waiting/failure >20 min. Self-recovers when hosting01 returns
+  (VMs onboot). LESSON: single-runner centralization was a SPOF —
+  dual-runner redundancy is the convention now.
