@@ -281,3 +281,16 @@ split), WS-F latent-oracle ladder (S-series formalization,
 distillation scale-up, quantization study, GPU decision gate),
 WS-G studies flywheel, WS-H/I infra+publication. 60+ packages,
 capacity blocks, no time gates. Pushed 949e4d0.
+
+## 2026-12-10 addendum 7: D-01 tape-kit shipped (quant workshop starts)
+
+tape-kit created (quant workshop D-01): market data tape format, L0
+estate kit pattern (cuesheet-core style) — i64 fixed-point prices
+@1e8 (N-01 policy: no floats on money-path storage), checked OHLC
+invariants, monotonic unix-ms time, weekend-aware daily gap
+detection, estate.data envelope codec (quant.tape.v1) with
+round-trip + invariant-rejection tests. 9 tests green. Registry
+entry added (lint PASS), AGENTS.md hand-authored (projection
+correctly skipped), Pages landing live (idempotency guard added to
+gen-repo-landings after the stale-audit re-run harmlessly bounced).
+Scale-1 data-spine work begins: D-02..D-05 unblocked.
