@@ -412,3 +412,18 @@ D-07 catalog.json completed: 3 datasets (85 ETF daily tapes /
 FRED rates / 37,676 points), consumers named (analytics-kit,
 factors-kit, tape-kit), manifest referenced. Data spine: only D-05
 (Lichess, latent-oracle lane) remains.
+
+## 2026-12-10 addendum 17: I-01 published + D-05 manifest
+
+Published to crates.io (WF-5): tape-kit 0.1.0, factors-kit 0.1.0,
+analytics-kit 0.1.0. Lesson: the crates.io tarball verify builds with
+DEFAULT features (no_std) where the std test prelude had masked
+missing vec! imports and float intrinsics - fixed with alloc imports
+and libm (sqrt/ln/powf via a std/native dispatch helper, analytics-kit).
+D-05 manifest piece landed in latent-oracle-data (INFRA-006 from their
+own ideas db): every shard gets <shard>.manifest.json (estate.data,
+lo.data.shard-manifest.v1) with count/size/sha256/provenance (tool,
+git rev, stockfish version for label runs); inline FIPS SHA-256,
+verified against sha256sum + FIPS vectors; updatedAt RFC3339. Commit
+d4929cc pushed. D-05's "reproducible from raw dump" half is BLOCKED:
+no raw Lichess dump exists locally.
