@@ -1,3 +1,10 @@
+> **SUPERSEDED (2026-12-10)**: the quant program of record is now
+> `docs/ROADMAP-QUANT.md` (dependency-gated, WS-0..WS-I; shipped kits:
+> `tape-kit`, `analytics-kit`). This document remains for its unique
+> contributions: the time-gate-free evidence contract, the capability
+> inventory, and the deterministic sprint anatomy. Kit-plane decisions
+> live in `docs/adr/0027-observability-runtime-security-planes.md`.
+
 # Quant Workshop roadmap 2027-2031: the deterministic research program
 
 Status: proposed 2026-12-10 · derives from `docs/ROADMAP.md` (2027-2031) and the perf/memory
