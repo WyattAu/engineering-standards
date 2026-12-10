@@ -1,0 +1,12 @@
+# engineering-standards
+
+> WyattAu Kit Ecosystem — production-grade Rust crates
+
+## Pages
+
+- [home](https://engineering-standards.wyattau.com/)
+- [crates/](https://engineering-standards.wyattau.com/crates/)
+- [standards/](https://engineering-standards.wyattau.com/standards/)
+- [verification/](https://engineering-standards.wyattau.com/verification/)
+
+Part of the WyattAu estate: https://wyattsnotes.wyattau.com
