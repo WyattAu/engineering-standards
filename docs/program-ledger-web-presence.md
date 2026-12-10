@@ -246,3 +246,16 @@ regexes miss them. Lesson baked into the durable sweep: attribute
 regexes must accept both quoted and unquoted forms. The JsonLd.astro
 shared component (48 sites) is the reason coverage is complete —
 prior sessions built this well.
+
+## 2026-12-10 addendum 6: Pages coverage 197 -> 285 repos
+
+Question: "do all my repos have Pages?" Answer was 197/351. Gap
+analysis: 154 without = 20 forks + 45 private + 89 real public repos.
+gen-repo-landings.py provisioned all 88 targets ( WyattAu meta repo
+excluded): metadata-fed landing pages (estate dark/gold style, source
++ homepage links, estate footer), orphan gh-pages branch via Git Data
+API, Pages auto-enabled on branch creation. Verified: 8-sample live
+check all 200. FINAL: 285/351 have Pages. The remaining 66: 20 forks
++ 45 private (private-repo Pages needs a paid plan) + WyattAu meta
+repo. Custom domains (*.wyattau.com CNAMEs for the new landings) are
+a separate opt-in decision (~90 DNS records + Pages cname settings).
