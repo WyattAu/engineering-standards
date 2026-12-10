@@ -325,3 +325,15 @@ landings live. Scale-1 nearly complete: D-01/D-02/D-04 + A-01/A-02
 shipped; remaining scale-1 items D-03 (HL import), D-05 (Lichess),
 D-06/07 (lifecycle/catalog — partially done), A-03+ (factor math on
 the new factors data).
+
+## 2026-12-10 addendum 10: A-03 factor regression shipped
+
+analytics-kit factor_regression module (A-03): Fama-French 3-factor
+OLS in pure Rust (no_std Gaussian elimination with partial pivoting,
+no matrix deps) — alpha, betas, standard errors, t-stats, R2.
+Golden fixtures: synthetic exact-recovery (betas recovered to 1e-10,
+R2=1.0) + real SPY x FF 60-day window vs the python reference
+(beta_mkt 0.9166, R2 0.983, match < 1e-10). 6/6 tests green (a7...).
+Note: no_std needed manual alloc imports + powi removal (multiply
+instead). Next: A-04 rolling stats, or the widget wire-up for the
+regression (W-09 needs A-03 + D-04 — both now DONE).
