@@ -133,7 +133,7 @@ sessions in tmp; this file is the durable, versioned record.
 - Known KP-lane issues: KBTR_web runs-on `general` matches no runner;
   docker02-runner01 advertises `docker-host` but lacks workstation
   binds (KP ci-v2 host-mode jobs can fail there).
-- REVISED 2026-12-10: single-runner centralization created a SPOF —
+- REVISED 2026-12-10: single-runner centralization created a SPOF -
   hosting01 went unreachable (whole PVE host) and every estate CI lane
   queued with no runner. The desktop runner re-advertises ubuntu-* as
   redundancy; the trade-off is documented (jobs that hit the desktop
@@ -149,29 +149,29 @@ found real problems the plumbing audits never saw:
 
 - estate-health-sweep.py (224 properties): apex wyattau.com had NO
   x-frame-options (the *.wyattau.com/* worker route never matches the
-  apex — added wyattau.com/* route, fixed). clawdius.co.uk had NO
+  apex - added wyattau.com/* route, fixed). clawdius.co.uk had NO
   security headers at all: DNS was DNS-only to GitHub Pages, traffic
-  bypassed Cloudflare — records proxied + security-headers worker
+  bypassed Cloudflare - records proxied + security-headers worker
   deployed to the clawdius zone; all four headers verified at the CF
   edge. 47 content-site "sitemap 404s" were sweep semantics (Astro
   ships sitemap-index.xml; robots.txt points to it correctly).
 - crawlkit deep-crawl of apex (40 pages, 3534 findings): 80 criticals
-  were ONE line (webmcp.js render-blocking on every page — defer
+  were ONE line (webmcp.js render-blocking on every page - defer
   added); twitter:site added; WebPage schema datePublished added;
   /offline robots-disallowed (already noindex). 4 remaining editorial
   backlog items documented in docs/findings-content-quality-2026-12-09.md.
-- pages-audit.py: 351 GitHub repos audited — Pages enabled on all 175
+- pages-audit.py: 351 GitHub repos audited - Pages enabled on all 175
   live-stamped repos (158 legacy+gh-pages, 17 workflow pipelines
   verified fresh). https_enforced re-tested: still "certificate does
   not exist yet" behind proxied DNS (permanent by architecture).
 - GSC monthly automation dry-run: full command path proven, idempotent
   guard works. Ledger durable-ized from tmp into this file.
-- OUTAGE: hosting01 (PVE host) unreachable — runner01 down, estate CI
+- OUTAGE: hosting01 (PVE host) unreachable - runner01 down, estate CI
   queued on the desktop runner alone (capacity 3). hydrated deploy of
   the perf/seo fixes (88f7b99) queued behind the estate-wide backlog;
   hydrated-ci-watchdog automation (every 30 min) re-dispatches runs
   stuck waiting/failure >20 min. Self-recovers when hosting01 returns
-  (VMs onboot). LESSON: single-runner centralization was a SPOF —
+  (VMs onboot). LESSON: single-runner centralization was a SPOF -
   dual-runner redundancy is the convention now.
 
 ## 2026-12-10 addendum 2: site-projections (AEO standard on custom sites)
@@ -217,7 +217,7 @@ docs/wyattau-inspect-history.json). Results:
   lever: the schema-patterns sweep + January content work are the fix.
 - DISCOVERED not indexed (1): mathematics alternate state.
 - UNKNOWN to Google (18): /network/, /hub/ (both published Dec 9) and
-  ALL Dec 6-9 crate landings + doc sites — inside the not-yet-crawled
+  ALL Dec 6-9 crate landings + doc sites - inside the not-yet-crawled
   window. Discovery path exists (indexed hub links everything; 40
   sitemaps registered). Re-inspect weekly; expect the unknown set to
   drain. If still unknown after 3 weeks, escalate: internal-link
@@ -227,24 +227,24 @@ Rank tracking baseline (crawlkit rank, DuckDuckGo): 10 projects × 2
 keywords registered; first check = ZERO DDG visibility on all estate
 queries (expected for new indexations). Weekly `crawlkit rank check`
 in ~/.local/share/crawlkit-rank tracks the trend. Note: DDG rate-limits
-(403) on full-fleet checks — split or throttle future runs. GSC side:
+(403) on full-fleet checks - split or throttle future runs. GSC side:
 trailing-28d baseline (Dec 8 block): 1 click, 19 impressions, 8 pages
 with data. Network page /network/ linked from the indexed apex nav:
 discovery imminent.
 
-## 2026-12-10 addendum 5: schema-sweep — healthy, and a measurement lesson
+## 2026-12-10 addendum 5: schema-sweep - healthy, and a measurement lesson
 
 schema-sweep.py (per RUNBOOKS/schema-patterns.md): JSON.parse every
 ld+json block across 53 homepages. TRUE result: full schema coverage
 (Article + BreadcrumbList + Organization + Person + WebPage + WebSite
 on all 47 content sites; FAQPage + SoftwareSourceCode on the 5 doc
 sites), zero parse failures, zero meta gaps. The first two runs
-reported 48 sites with "no JSON-LD" and 48 "meta gaps" — both were
+reported 48 sites with "no JSON-LD" and 48 "meta gaps" - both were
 measurement artifacts: Astro's minifier strips attribute quotes
 (type=application/ld+json, property=og:title), and quoted-only
 regexes miss them. Lesson baked into the durable sweep: attribute
 regexes must accept both quoted and unquoted forms. The JsonLd.astro
-shared component (48 sites) is the reason coverage is complete —
+shared component (48 sites) is the reason coverage is complete -
 prior sessions built this well.
 
 ## 2026-12-10 addendum 6: Pages coverage 197 -> 285 repos
