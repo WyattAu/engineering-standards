@@ -453,3 +453,15 @@ landings published Dec 6-9 are 1-4 days old; Google's crawl queue is
 weeks-scale for new subdomains. The history file now holds 2 samples
 for real drain-rate trending at the next WF-1 run. No action; the
 3-week escalation trigger (internal-link density pass) stands.
+
+## 2026-12-10 addendum 20: N-02 complete (conformance-kit)
+
+conformance-kit created: golden-fixture harness as a reusable crate
+(estate.data envelope loading, JSON path access, scalar/series
+tolerance comparison with length-mismatch-as-failure). 5 tests + doc
+test green. Dogfooded: analytics-kit tests consume it via git dep (the
+N-02 DONE criterion "crate + >=1 consumer"); momentum fixture now goes
+through envelope -> path -> compare_series. Registered (lint PASS; the
+entry was swept into a concurrent session's commit d104ebd on the
+shared checkout - content correct and pushed, message doesn't mention
+it). Landing provisioned.
