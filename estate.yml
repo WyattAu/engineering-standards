@@ -6250,6 +6250,13 @@ repos:
     crates:
       - conformance-kit
 
+  amm-core:
+    area: money
+    status: support
+    notes: "Bit-exact AMM invariant math for EVM DEXs (FullMath mulDiv 512-bit, Uniswap v2 amountOut, v3 tick math), split from trade-tester's public-safe math core (uring-kit extraction pattern) on 2026-12-10. Differential testbed against on-chain swaps (TEST_RPC_URL opt-in). Spec: docs/MATH-SPEC.md (REQ-AMM-*, public-safe); Lean theorems THM-1..9 remain in trade-tester proofs/."
+    crates:
+      - amm-core
+
   tantivy-ext:
     area: data
     status: support
