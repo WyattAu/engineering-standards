@@ -4,7 +4,7 @@ Status: living catalog, founded 2026-12-10 · governed by ADR-0028 (estimator-ca
 registry pattern: new entries land by PR against this file; ADRs only for new laws and
 new planes) · consumes the law harness from ADR-0028 (L-1..L-15) · evidence classes:
 `counter` (monotonic counter deltas), `recorded` (deterministic math over recorded
-data), `law` (property/kani/Lean requirement), `feed` (inherently time-gated input —
+data), `law` (property/kani/Lean requirement), `feed` (inherently time-gated input:
 value computed here, capture lives in the infrastructure plane).
 
 Each entry: capability, estimator or method (the math), slot (kit:crate), evidence
@@ -93,10 +93,10 @@ kit SPEC may contradict this catalog.
 | T-4 | heavy-tailedness | Hill tail index | `recorded` |
 | T-5 | **EVT: Pickands-Balkema-de Haan** | peaks-over-threshold: GPD fit (xi, sigma) on exceedances above threshold u; P99.99+ extrapolation with stated CI; the honest answer to under-sampled tails (pairs with L-4: the read discloses it is EVT-extrapolated, not empirical) | `recorded` |
 | T-6 | temporal autocorrelation | lag-k correlation | `recorded` |
-| T-7 | **heavy traffic diffusion & long-range dependence** | Halfin-Whitt regime: Q blows up as sqrt(lambda)/(1-rho); Hurst exponent H > 0.5 breaks Kingman's independence assumptions (variance grows t^2H) — Q-3's validity entry links here | `recorded` |
+| T-7 | **heavy traffic diffusion & long-range dependence** | Halfin-Whitt regime: Q blows up as sqrt(lambda)/(1-rho); Hurst exponent H > 0.5 breaks Kingman's independence assumptions (variance grows t^2H); see Q-3's validity entry | `recorded` |
 | T-8 | **Che's approximation stack-distance physics** | E[miss] from stack-distance distribution per Che 2001 (see P-26) | `recorded` |
 | T-9 | **Wasserstein-1 distance for canary regression** | W1 = mean absolute quantile difference between candidate and baseline distributions: a canary gate that sees tails, not means | `recorded` |
-| T-10 | **coherent risk measures** | coherence axiom harness (monotonicity, subadditivity, homogeneity, translational invariance): VaR is disclosed non-coherent; ES satisfies coherence — the risk plane ships laws, not just numbers | `law` (L-14) |
+| T-10 | **coherent risk measures** | coherence axiom harness (monotonicity, subadditivity, homogeneity, translational invariance): VaR is disclosed non-coherent; ES satisfies coherence: the risk plane ships laws, not just numbers | `law` (L-14) |
 | T-11 | expected shortfall / CVaR of outages | ES over recorded outage-loss distributions (stat-risk generalization) | `recorded` |
 | T-12 | error concentration | HHI/Gini over error distributions (analytics-kit reuse) | `recorded` |
 | T-13 | survival analysis, right censoring | Kaplan-Meier over window-truncated samples (censoring disclosed) | `recorded` |
@@ -138,4 +138,4 @@ kit SPEC may contradict this catalog.
 | L-13 | Goodhart resistance: adversarial search shows gaming degrades the objective, or structural impossibility recorded | adversarial property |
 | **L-14** | **risk measure coherence**: risk estimators either satisfy the coherence axioms (monotonicity, subadditivity, positive homogeneity, translational invariance) or are disclosed non-coherent (VaR is disclosed non-coherent; ES is coherent) | property over the axiom set |
 | **L-15** | **arrival-regime disclosure (PASTA validity)**: SLIs computed over non-Poisson arrival regimes are weighted by arrival intensity and disclose the regime; time-average and arrival-average are never silently equated (W-9) | construction + property |
-| **L-16** | **hysteresis and recovery**: dual-threshold states must be non-absorbing (every non-terminal state reaches recovery within bounded stimulus) — non-recovery is a detected, alarmed condition, never a silent default | property (state machine) |
+| **L-16** | **hysteresis and recovery**: dual-threshold states must be non-absorbing (every non-terminal state reaches recovery within bounded stimulus): non-recovery is a detected, alarmed condition, never a silent default | property (state machine) |
