@@ -193,3 +193,29 @@ kit's SPEC capability catalog, never by ADR:
 
 ADRs are required only for: a new LAW, a new PLANE (kit repo), or a change that
 weakens an existing gate. Everything else in this space is catalog work.
+
+## Amendment (2026-12-10): round 4, laws L-14..L-16, and the capability catalog
+
+Round-4 capabilities (EVT via Pickands-Balkema-de Haan, min-plus network calculus,
+Allan variance/PSD, Wasserstein-1 canary gates, saddle-node bifurcation distance,
+Bode waterbed in autoscalers, Halfin-Whitt heavy traffic, Hurst/LRD, Che stack-distance
+approximation, information-theoretic heap diagnostics, percolation fragmentation,
+packing efficiency, coherent risk measures, PASTA failure weighting, RSS/PSS/USS,
+PSI, slab/unaccounted, swap bandwidth-vs-occupancy, MPKI, softirq saturation, cacheline
+utilization, NUMA remote ratio, miss ratio curves, allocation cohorts, fragmentation
+as percolation, packing, elasticity, reclaimability) are registered as catalog entries
+T-1..T-20, Q-1..Q-13, W-1..W-16, P-1..P-28, X-1..X-6 in
+`docs/catalog/observability-quant-catalog.md` (the estimator-catalog source of truth;
+kit SPECs are projections of it).
+
+Three new laws join the harness:
+
+- **L-14 risk measure coherence**: risk estimators satisfy the coherence axioms
+  (monotonicity, subadditivity, positive homogeneity, translational invariance) or
+  disclose non-coherence (VaR is disclosed non-coherent; ES is coherent).
+- **L-15 arrival-regime disclosure (PASTA validity)**: SLIs over non-Poisson arrival
+  regimes are weighted by arrival intensity and disclose the regime; time-average and
+  arrival-average are never silently equated.
+- **L-16 hysteresis and recovery**: dual-threshold states are non-absorbing; every
+  non-terminal state reaches recovery within bounded stimulus. Non-recovery is a
+  detected, alarmed condition, never a silent default.
