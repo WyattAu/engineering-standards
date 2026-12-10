@@ -362,3 +362,17 @@ z + (z2-1)S/6 + (z3-3z)K/24 - (2z3-5z)S2/36; omega annualisation is
 mean x252 / (sd x sqrt252); probit tolerance 1e-7 (no-refinement).
 9/9 tests green (drawdown, hhi, envelope shape, 2 factor fixtures,
 omega surface, probit spot-check, wrong-sum rejection).
+
+## 2026-12-10 addendum 13: A-07/A-10/A-11 shipped + linalg bug fixed
+
+analytics-kit: efficient frontier (Merton closed form + tangency
+portfolio), style box (tercile placement from SMB/HML loadings),
+holdings overlap (Jaccard + weighted) — fixtures from numpy (frontier,
+real SPY/QQQ/AGG window) and real etf-db holdings (SPY vs QQQ: shared
+8, jaccard 0.667, weighted overlap 31.5%). THE HARNESS CAUGHT A THIRD
+REAL BUG: linalg::invert was missing the pivot-row normalization in
+Gauss-Jordan — inverses were scaled garbage (33x variance error in the
+frontier fixture). Fixed + linalg module extracted (solve/invert/
+matmul/dot_mat) for reuse. 12/12 tests green. Note: the fixture
+tangency Sharpe is negative (-1.33) — AGG sat below rf in that window;
+mathematically correct, economically a warning about the 5y window.
