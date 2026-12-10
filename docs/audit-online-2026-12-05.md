@@ -176,13 +176,13 @@ CONCURRENT-SESSION = a survey-followup session is committing in the repo after t
 |---|---|---|---|---|---|
 | alertkit | Clippy | clippy `-D warnings`: `assert!`-empty lint in ops-relay tests (2026-11-22) | red on pre-migration HEAD, no runs since | PRE-EXISTING | findings |
 | bot-kit | cpp + rust ×7 | cpp job: `cpp/tumbleweed/tumbleweed.cpp` gone (paths moved); rust: virtual manifest, workspace has no members | red 2026-11-20, predates migrations | PRE-EXISTING | findings |
-| cachyos_sys_dotfiles | Lint & Validate | pacman "no secret key available to sign with" — CI container lacks a signing key | dormant; 2026-12-07 push re-triggered, env gap predates | PRE-EXISTING | findings |
+| cachyos_sys_dotfiles | Lint & Validate | pacman "no secret key available to sign with" - CI container lacks a signing key | dormant; 2026-12-07 push re-triggered, env gap predates | PRE-EXISTING | findings |
 | cf-worker-utils | build; lint; test | setup-node cache: no lockfile committed (package-lock.json absent) | red 2026-11-22 | PRE-EXISTING | findings |
 | ferro | Sanitize; Secret Scan; Audit | cargo-deny RUSTSEC (wasmtime/Cranelift); `test_real_server_e2e` fails under ASan; Secret Scan: pinned `gitleaks-action@38205b7…` no longer resolves upstream (SHA gone) | red on 2026-11-30 HEAD (scheduled); dead pin since ≤08-31; advisories are upstream | PRE-EXISTING | findings |
 | font-conformance | deep | `cargo test --locked` exit 101: Cargo.lock not committed, `--locked` refuses to create it | last commit 2026-10-22, scheduled run | PRE-EXISTING | findings |
 | hydrated-personal-site | deploy; deploy-netlify | GitHub Pages not enabled on the repo (404 creating deployment); Netlify: 2 projects detected, needs project config | scheduled weekly push; config gaps predate | PRE-EXISTING | findings |
 | ironclaw | Build & Push (staging) | docker registry auth: "Username and password required" | fork, staging branch, last commit 2026-09-03 | PRE-EXISTING | findings |
-| nightjar | frontend (7 tauri builds) | TS2367 `src/hooks/useShortcutCapture.ts:40` — `"handy_keys"` vs `KeyboardImplementation` no overlap | first red 2026-12-04; survey session committed today, still red | CONCURRENT-SESSION | findings — session active in repo |
+| nightjar | frontend (7 tauri builds) | TS2367 `src/hooks/useShortcutCapture.ts:40` - `"handy_keys"` vs `KeyboardImplementation` no overlap | first red 2026-12-04; survey session committed today, still red | CONCURRENT-SESSION | findings - session active in repo |
 | oauth-toolkit | security | cargo-audit: 10 RUSTSEC vulns (quinn-proto ×2, quinn-udp, rustls ×4, rustls-webpki, url, webpki-roots) + check-run permission error | advisory drift (published 09–11/2026); red on 2026-12-05 survey commit | PRE-EXISTING | findings |
 | outrider | clean-env-integration | consent-policy test: xiaohongshu guidance row violates CONSENT.md:45 (implicit login) | red 2026-11-20 | PRE-EXISTING | findings |
 | peregrine | fmt; clippy; supply-chain | fmt fails; 13 clippy errors in peregrine-core; taiki-e/install-action failure in supply-chain | red 2026-11-23 | PRE-EXISTING | findings |
@@ -206,7 +206,7 @@ CONCURRENT-SESSION = a survey-followup session is committing in the repo after t
 | starlight-sites | green @ `2735fa00` | watchdog recovered (2026-12-07) |
 | suture | green @ `5df62f8c` | Security recovered (2026-12-06) |
 
-Net after re-check: 15 of 26 still red — 13 PRE-EXISTING, 1 CONCURRENT-SESSION (nightjar),
+Net after re-check: 15 of 26 still red - 13 PRE-EXISTING, 1 CONCURRENT-SESSION (nightjar),
 1 OURS-TO-FIX (standards-dist, fixed this session). Zero of the still-red set are caused by
 the text-kit/atomic-write-kit migrations: every red either predates the wave on a pre-migration
 HEAD or is dependency/advisory drift.
