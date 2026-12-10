@@ -2085,44 +2085,56 @@ repos:
       scope decision. Rule: every tolerance oracle needs a content-presence check or a
       large-area component. Also: charts Cargo.toml dev-dep key form noted (empty [lib] tables
       derive import names from the key). NEXT: Q-03 depth ladder, Q-04 heatmap, D-02 real-time
-      cell updates. D-01 SHIPPED (2026-12-10, fresco 562844f, CI green, 591 tests): Table
-      renders a TableModel through &mut dyn WidgetRenderer with windowed paint - only visible
-      rows drawn, only visible cells read. ORACLES (four): paint-count EQUALITY across a 50-row
-      and a 100_000-row model (cost independent of total rows), model access bounded to the
-      window (a lazily-fetching model never sees a full scan), scroll-strip BYTE identity (row 7
-      renders identically under any scroll - caught the viewport-relative zebra first cut;
-      stripes are absolute-row now), and double-render determinism on both backends. TWO
-      ORACLE-STABILITY LESSONS, estate-wide class: (1) cross-RUN pins break on feature sets that
-      swap the rasterizer (strip-renderer swaps paint-kit's fill backend for a different
-      still-valid AA) and on adapter selection under parallel load (the device ladder lands on
-      the fallback adapter, AA shifts slightly) - the robust determinism oracle is same-run
-      DOUBLE-RENDER equality per backend; (2) the cross-backend text wedge is REAL and now
-      measured: CPU realfont vs GPU outline-flattened text at dense 13px table cells wedges mean
-      49.9/worst 155, bounded 60/200 with the font-pipeline unification as the text-kit
-      follow-up. Workspace sweep green under parallel load. ROADMAP REWRITTEN (2026-12-10,
-      fresco 42438b5): docs/ROADMAP.md is now the five-year sprint plan (2027-2031). Six 2-month
-      sprints per year, themed arcs: 2027 product depth (scene-path effects, damage-aware
-      presents behind an owner-approved ADR, text depth, kestrel widget breadth, ScrollPane
-      rebuild on the clip-layer model, a11y round-trip); 2028 platform breadth (iOS spike with
-      an owner go/no-go gate, input depth, media in scenes, perf lab, virtualized lists); 2029
-      GPU-driven scale (dependency chase, GPU text atlas revisit as an owner keep-or-revert
-      gate, multi-window, effects generalization, constrained hardware); 2030 ecosystem
-      (inspector GUI, hot reload, declarative DSL, animation, plugin boundaries); 2031
-      agent-native + longevity (fresco-mcp v2, self-verifying dashboards, LTS, the decade test:
-      the 2026 corpus byte-exact on 2031 hardware). The nine permanent contracts are encoded
-      (corpus pins, oracle first, probe contracts, tests skip only on device-creation failure,
-      gates, ledger, dogfood first, one dep per cycle, VERSIONS ARE OWNER-CALLED - agents
-      propose minors only). The standard sprint workflow is an SOP table (oracle design before
-      code; evidence doctrine: headed browser or readback, never headless capture of accelerated
-      canvases). Quarterly roadmap review; reality wins over the file. QUANT-SCALE CATALOG
-      WRITTEN (2026-12-10, fresco 2084d47): docs/QUANT-SCALE-ROADMAP.md - every no-time-gate
-      work item on the road to the owner's massive quant workshop at scale. 36 items, 7
-      dependency-ordered phases: Phase 0 foundations (F-01 seeded synthetic tape generator, F-02
-      tape format versioning, F-03 replay cursor - deterministic replay over market data, F-04
-      damage-aware presents with the agent-drafted-ADR standing default, F-05 scene-path
-      effects, F-06 GPU chart recorders); Phase 1 quant chart kit (Q-01 candlesticks, Q-02
-      equity/drawdown, Q-03 depth ladder, Q-04 correlation heatmap, Q-05 trade markers on the
-      replay cursor, Q-06 chart interaction contract); Phase 2 data widgets (D-01 100k-row
+      cell updates. Q-03 + Q-04 SHIPPED (2026-12-10, fresco 1802035, CI green after one ALSA-apt
+      infra rerun, 601 tests): DepthLadder (bid/ask horizontal bars per price level around a 2px
+      mid spine, best price first, sizes scaled to max) and Heatmap::draw_diverging (ADDITIVE
+      method on the EXISTING heatmap chart - values clamped to [-1,1] mapped low/mid/high; the
+      default two-stop ramp untouched; the duplicate Heatmap struct I first wrote was caught by
+      the compiler and replaced by the method extension - estate-first applies WITHIN crates
+      too). ORACLES: the seed-77 book and seed-31 matrix renders FNV-pinned (decimal), GPU
+      parity bad 0 / worst 26 / mean 7.24 - the rect-based tight tolerance (mean 10) HOLDS for
+      rect-only charts as predicted by the rect corpus. CATALOG STATE: Phase 0 complete
+      (F-01..F-06), Phase 1 complete (Q-01..Q-04; Q-05 trade markers and Q-06 interaction
+      contract remain as follow-ons to the replay cursor work in B-01), D-01 done. NEXT: D-02
+      real-time cell updates (render_cell partial repaint, pairs with the damage layer),
+      Q-05/Q-06 with B-01 replay UI, A-01 workshop shell. D-01 SHIPPED (2026-12-10, fresco
+      562844f, CI green, 591 tests): Table renders a TableModel through &mut dyn WidgetRenderer
+      with windowed paint - only visible rows drawn, only visible cells read. ORACLES (four):
+      paint-count EQUALITY across a 50-row and a 100_000-row model (cost independent of total
+      rows), model access bounded to the window (a lazily-fetching model never sees a full
+      scan), scroll-strip BYTE identity (row 7 renders identically under any scroll - caught the
+      viewport-relative zebra first cut; stripes are absolute-row now), and double-render
+      determinism on both backends. TWO ORACLE-STABILITY LESSONS, estate-wide class: (1)
+      cross-RUN pins break on feature sets that swap the rasterizer (strip-renderer swaps
+      paint-kit's fill backend for a different still-valid AA) and on adapter selection under
+      parallel load (the device ladder lands on the fallback adapter, AA shifts slightly) - the
+      robust determinism oracle is same-run DOUBLE-RENDER equality per backend; (2) the
+      cross-backend text wedge is REAL and now measured: CPU realfont vs GPU outline-flattened
+      text at dense 13px table cells wedges mean 49.9/worst 155, bounded 60/200 with the
+      font-pipeline unification as the text-kit follow-up. Workspace sweep green under parallel
+      load. ROADMAP REWRITTEN (2026-12-10, fresco 42438b5): docs/ROADMAP.md is now the five-year
+      sprint plan (2027-2031). Six 2-month sprints per year, themed arcs: 2027 product depth
+      (scene-path effects, damage-aware presents behind an owner-approved ADR, text depth,
+      kestrel widget breadth, ScrollPane rebuild on the clip-layer model, a11y round-trip); 2028
+      platform breadth (iOS spike with an owner go/no-go gate, input depth, media in scenes,
+      perf lab, virtualized lists); 2029 GPU-driven scale (dependency chase, GPU text atlas
+      revisit as an owner keep-or-revert gate, multi-window, effects generalization, constrained
+      hardware); 2030 ecosystem (inspector GUI, hot reload, declarative DSL, animation, plugin
+      boundaries); 2031 agent-native + longevity (fresco-mcp v2, self-verifying dashboards, LTS,
+      the decade test: the 2026 corpus byte-exact on 2031 hardware). The nine permanent
+      contracts are encoded (corpus pins, oracle first, probe contracts, tests skip only on
+      device-creation failure, gates, ledger, dogfood first, one dep per cycle, VERSIONS ARE
+      OWNER-CALLED - agents propose minors only). The standard sprint workflow is an SOP table
+      (oracle design before code; evidence doctrine: headed browser or readback, never headless
+      capture of accelerated canvases). Quarterly roadmap review; reality wins over the file.
+      QUANT-SCALE CATALOG WRITTEN (2026-12-10, fresco 2084d47): docs/QUANT-SCALE-ROADMAP.md -
+      every no-time-gate work item on the road to the owner's massive quant workshop at scale.
+      36 items, 7 dependency-ordered phases: Phase 0 foundations (F-01 seeded synthetic tape
+      generator, F-02 tape format versioning, F-03 replay cursor - deterministic replay over
+      market data, F-04 damage-aware presents with the agent-drafted-ADR standing default, F-05
+      scene-path effects, F-06 GPU chart recorders); Phase 1 quant chart kit (Q-01 candlesticks,
+      Q-02 equity/drawdown, Q-03 depth ladder, Q-04 correlation heatmap, Q-05 trade markers on
+      the replay cursor, Q-06 chart interaction contract); Phase 2 data widgets (D-01 100k-row
       virtualized table, D-02 real-time cell updates, D-03 form widgets, D-04 tabs/menus/status,
       D-05 dockable panel framework); Phase 3 real-time architecture (R-01 feed framework
       generalization from the fleet-dash pattern, R-02 staleness markers, R-03 recorded-feed
