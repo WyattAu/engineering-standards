@@ -24,11 +24,11 @@ printed, never silently passed.
 
 | Metric | Value |
 |---|---|
-| Concerns listed | 59 |
-| With a standard | 51 |
-| With a machine check | 46 |
+| Concerns listed | 60 |
+| With a standard | 52 |
+| With a machine check | 47 |
 | Gated | 31 |
-| Advisory | 12 |
+| Advisory | 13 |
 | Declared only | 9 |
 | No standard | 7 |
 
@@ -72,6 +72,7 @@ assertion this index exists to prevent.
 | Reproducibility input record | REPRODUCIBILITY.md | 11b | scripts/buildinfo.sh | advisory | 3 crates hash-verified |
 | Release policy and changelog | OMNI-CORE.md | 11 | scripts/release-gate.py | gated | 82/125 have CHANGELOG |
 | Release profile keys (release lto/codegen-units/strip) | OMNI-CORE.md | release profile canon | none | declared | 0 measured (2026-12-09) |
+| Crate measurement ladder (tier, benches, budgets, percentiles, laws) | OMNI-CORE.md | MS-1..MS-12 (docs/MEASUREMENT-STANDARD.md) | ext:dotfiles/.github/workflows/rust-kit.yml | advisory | kit repos gated; census pending (2026-12-10) |
 
 ## Quality
 

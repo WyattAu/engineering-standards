@@ -1,0 +1,59 @@
+# Measurement standard (MS-1..MS-12)
+
+Status: adopted 2026-12-10 · extends OMNI-CORE's 12 invariants without adding a
+thirteenth (same mechanism as the estate data envelope and the release profile canon)
+· source of capability truth: `docs/catalog/observability-quant-catalog.md` (governed by
+ADR-0028) · gates: rust-kit inputs (`iai`, `budgets`, `bench-runner`), alloc-kit
+`*.budget` files, percentile-kit `percentile-budgets.toml`, cargo-bloom size diffs.
+
+The rule this standard encodes: **every crate in every repo is measured in every
+parameter that applies to its class, or it says out loud which parameters do not
+apply and why.** "Not measured" is an allowed state only when documented; it is never
+a silent default.
+
+## Blast-radius tiers (inherited from the standing rules)
+
+| Tier | Class | Examples |
+|------|-------|----------|
+| T1 | research / offline tooling | parsers, docs tools, kits with no runtime consumers |
+| T2 | control-plane / risk | daemons, storage engines, security crates, money-adjacent code |
+| T3 | hot-path / execution | latency-critical services, kernels, trading paths, lock-free primitives |
+
+Tier is declared per crate in REQUIREMENTS.md (MS-1) and decides which items below
+are gating (G), advisory (A), or not applicable (N/A with a reason).
+
+## The items
+
+| # | Requirement | T1 | T2 | T3 |
+|---|-------------|----|----|----|
+| MS-1 | **Tier declared**: REQUIREMENTS.md states the crate's tier and which MS items are N/A with a reason. A crate with no declaration is T2 by default. | G | G | G |
+| MS-2 | **Benches exist and actually run**: any iai/criterion target has `harness = false` where required and the pinned runner version; a bench that silently runs zero benchmarks is a failing gate, not a passing one (the 2026-12-09 estate lesson). | G | G | G |
+| MS-3 | **Evidence class per claim**: every performance claim in docs/commit/bench names its class: `counter` (instruction counts, allocation counts), `recorded` (deterministic math over recorded data), `law` (property/kani/Lean), or `feed` (wall-clock, load-dependent). A wall-clock number is always labeled `feed` and never gates deterministic work. | G | G | G |
+| MS-4 | **Allocation budget**: `*.budget` file next to the tests, enforced by alloc-kit's Budget guards via the rust-kit `budgets` input. | A | G | G |
+| MS-5 | **Instruction-count gate**: iai-callgrind counters via the rust-kit `iai` input, with baselines committed. | A | A | G |
+| MS-6 | **Percentile budget**: services and hot paths commit `percentile-budgets.toml` (P50/P99/P99.9 native fields; P99.99 only with >=10k sample windows) and gate with percentile-kit `ensure_pass()`. | N/A | A | G |
+| MS-7 | **Binary-size budget**: published or distributed binaries carry a cargo-bloom/bloat cap; size regressions gate. | A | A | G |
+| MS-8 | **Law harness**: measurement-sensitive crates (anything producing numbers others consume) carry the applicable L-1..L-19 sections in REQUIREMENTS.md with their proof tiers. Which laws apply is listed, not assumed. | A | G | G |
+| MS-9 | **Oracle forever**: every optimized kernel names its oracle (naive reference, test-only), and the differential test runs in CI on every commit. The oracle module is the only survivor of any retirement. | G | G | G |
+| MS-10 | **No hand-transcribed numbers**: bench/report output is generated (BudgetReport markdown, estimates.json post-processing) into docs; a copied number without its command is an audit finding. | G | G | G |
+| MS-11 | **Honest negative**: an optimization measured and rejected ships its evidence (the simd-tokenizer AVX2 precedent: harness, numbers, verdict in docs). Rejecting is a deliverable; deleting the evidence is not. | G | G | G |
+| MS-12 | **Sampling adequacy**: telemetry declares its rate against the shortest period it claims to observe (L-18); trace-sampling estimators disclose efficiency against the Cramér-Rao bound (L-19); distribution reads carry their sample-count tier (L-4). | A | G | G |
+
+## Adoption mechanics
+
+- rust-kit carries the inputs; a repo turns an item from A to G by enabling the input
+  in its workflow. Advisory for exactly one loop, then it graduates (OMNI-CORE rule).
+- The quarterly adoption census (ROADMAP.md 27Q4-S2 pattern) publishes per-item
+  adoption percentages on the audit page; a standard adopted by zero repos is
+  `declared`, not `gated`, in STANDARDS-INDEX.
+- New capability entries land in the catalog (ADR-0028 registry pattern) and are
+  projected into kit SPECs; this standard only names the requirement families, so it
+  does not churn when the catalog grows.
+
+## What is deliberately NOT here
+
+- Wall-clock thresholds as gates: `feed`-class evidence is excluded by design (see
+  the quant workshop roadmap's time-gate-free contract). Timing lives in the
+  infrastructure plane (benchmark-hub, VictoriaMetrics) with human-owned thresholds.
+- Per-crate bespoke checklists: the catalog is the detail source; this standard is the
+  binding floor.

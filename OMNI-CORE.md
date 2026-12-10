@@ -66,6 +66,20 @@ the consumer's profile applies. Security-posture overrides are permitted
 when stated -- `overflow-checks = true` in release (keymoat) is the
 recorded example. Deriving repos may tighten, never silently diverge.
 
+## Measurement: every crate, every applicable parameter
+
+Every crate declares its blast-radius tier and satisfies the measurement
+ladder for that tier: benches that actually run, evidence classes per
+claim (counter / recorded / law / feed), allocation budgets, instruction
+counts, percentile budgets for hot paths, size caps for shipped binaries,
+the applicable observability laws, an oracle for every optimized kernel,
+generated (never hand-copied) numbers, and evidence for rejected
+optimizations. Normative rules MS-1..MS-12 and the tier matrix:
+[docs/MEASUREMENT-STANDARD.md](docs/MEASUREMENT-STANDARD.md). The
+capability catalog is [docs/catalog/observability-quant-catalog.md](docs/catalog/observability-quant-catalog.md).
+A crate whose measurement items are neither satisfied nor declared N/A
+with a reason is a review blocker.
+
 ## Coverage tiers (informational defaults)
 
 | Language | a | b | c |
