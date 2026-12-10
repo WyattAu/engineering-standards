@@ -17,6 +17,22 @@ method: >-
   `GET /repos/{owner}/{repo}`; language is the API's `language` field.
 
 candidates:
+  - name: bnjbvr/cargo-machete
+    url: https://github.com/bnjbvr/cargo-machete
+    decision: adopt
+    license: MIT
+    license_verified: true
+    stars: 1420
+    pushed: "2026-12-07"
+    open_issues: 27
+    language: Rust
+    source: https://api.github.com/repos/bnjbvr/cargo-machete
+    rationale: >-
+      The unused-dependency gate already runs in rust-kit (opt-in `machete`
+      input) and 5+ estate repos pass machete: true; tier-A flip is the
+      remaining step. The flip is recorded here so ADOPTION.md's claim and
+      this registry agree.
+    review_by: "2027-06-07"
   - name: nushell/nushell
     url: https://github.com/nushell/nushell
     decision: follow

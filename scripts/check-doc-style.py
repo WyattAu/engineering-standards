@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check every Markdown document in a tree for the em-dash character.
 
-DOC-STYLE.md rule 1: the em-dash does not appear in any document; the count
+DOC-STYLE rule 1 (canon: spec-standards): the em-dash does not appear in any document; the count
 must be zero, and the check is the whole-tree grep this script wraps. The
 character renders inconsistently across terminals and fonts, and a colon,
 comma, semicolon, or parentheses always carries the same sense.
@@ -90,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {finding}")
         print(
             "\nFix: a colon, comma, semicolon, or parentheses carries the same"
-            "\nsense; see DOC-STYLE.md rule 1. Table cells and list lead-ins"
+            "\nsense; see DOC-STYLE rule 1 (canon: spec-standards). Table cells and list lead-ins"
             "\nnormally take a colon."
         )
         return 1
