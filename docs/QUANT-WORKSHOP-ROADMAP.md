@@ -372,7 +372,7 @@ Pullable-anytime items (no dependency): Q1-1, Q5-1, Q8-4, Q9-1, Q10-1/Q10-2/Q10-
 | Q1-1 data inventory | done (ff8ea19): 49 assets, 12 sources, 32 no-check rows triaged |
 | Q1-2 storage contract | pending (next: the design read over the inventory's schema drift) |
 | Q1-3/Q1-4/Q1-5 | pending |
-| Q2 kernels | pending |
+| Q2 kernels | Q2-1 done (num-linalg 0.2.0: qr, least_squares, eigen_symmetric - oracle + residual laws, kani guards, real iai counters); Q2-2..Q2-5 pending |
 | Q3 backtest | pending |
 | Q4 risk | pending |
 | Q5-1 boundary review | done (e73725c): one real-money signer, 4 weaknesses found |
