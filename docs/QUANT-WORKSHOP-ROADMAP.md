@@ -307,7 +307,7 @@ The rigor ladder applied to numbers: the workshop's differentiator is that its k
 **Workflow**: read the dashboard stack; add five widgets backed by files the Q-workstreams already produce.
 **Gate**: each widget's data source is a checked file, not a mock.
 
-## Q9.3: paper-trading service supervision
+## Q9-3: paper-trading service supervision
 
 **Goal**: the paper loop runs as a supervised service (systemd user unit or the estate's supervisor pattern) with health signals and restart-on-missing-health (the fleet rule: watchdogs over hope).
 **Workflow**: unit file, health endpoint, a timer that restarts on stale heartbeat.
