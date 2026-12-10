@@ -231,3 +231,18 @@ in ~/.local/share/crawlkit-rank tracks the trend. Note: DDG rate-limits
 trailing-28d baseline (Dec 8 block): 1 click, 19 impressions, 8 pages
 with data. Network page /network/ linked from the indexed apex nav:
 discovery imminent.
+
+## 2026-12-10 addendum 5: schema-sweep — healthy, and a measurement lesson
+
+schema-sweep.py (per RUNBOOKS/schema-patterns.md): JSON.parse every
+ld+json block across 53 homepages. TRUE result: full schema coverage
+(Article + BreadcrumbList + Organization + Person + WebPage + WebSite
+on all 47 content sites; FAQPage + SoftwareSourceCode on the 5 doc
+sites), zero parse failures, zero meta gaps. The first two runs
+reported 48 sites with "no JSON-LD" and 48 "meta gaps" — both were
+measurement artifacts: Astro's minifier strips attribute quotes
+(type=application/ld+json, property=og:title), and quoted-only
+regexes miss them. Lesson baked into the durable sweep: attribute
+regexes must accept both quoted and unquoted forms. The JsonLd.astro
+shared component (48 sites) is the reason coverage is complete —
+prior sessions built this well.
