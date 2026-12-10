@@ -12,10 +12,10 @@ file:line it was checked against. Key material is named by path and field only, 
 | Fact | Evidence |
 |---|---|
 | Keyfile: `~/.config/opencode/keys/hl-api.json`, mode 0600 | `trade-tester/docs/deployment-runbook.md:12-13`, `trade-tester/docs/vm-cutover-inventory.md:22-23` |
-| Fields read by code: `secret_key`, `account_address`, optional `execution_address` | `trade-tester/scripts/carry_executor.py:47-49`, `trade-tester/scripts/stage1_executor.py:44-46`, `trade-tester/scripts/reconcile_live.py:36-37` |
+| Fields read by code: `secret_key`, `account_address`, optional `execution_address` | `trade-tester/scripts/carry_executor.py:53-55`, `trade-tester/scripts/stage1_executor.py:44-46`, `trade-tester/scripts/reconcile_live.py:36-37` |
 | The API wallet is trade-only and cannot withdraw | `trade-tester/docs/deployment-runbook.md:9-11` |
 | stage1 signs with `Account.from_key(secret_key)` and binds `Exchange` to the master `account_address` | `trade-tester/scripts/stage1_executor.py:34`, `trade-tester/scripts/stage1_executor.py:192-193` |
-| carry signs with the same key but binds `Exchange` to the API wallet's own address | `trade-tester/scripts/carry_executor.py:49`, `trade-tester/scripts/carry_executor.py:53-55` |
+| carry signs with the same key but binds `Exchange` to the API wallet's own address | `trade-tester/scripts/carry_executor.py:55`, `trade-tester/scripts/carry_executor.py:60-61` |
 | The split is deliberate: the API wallet's own account is the execution account | `trade-tester/docs/architecture-review.md:47-50`, `trade-tester/docs/decision-log.md:395` |
 
 What that key can do, exhaustively, as called from code:
@@ -26,12 +26,12 @@ What that key can do, exhaustively, as called from code:
 | HL perp market order, stage1 autopilot | `trade-tester/scripts/stage1_executor.py:424` |
 | HL perp market close, stage1 24h exit | `trade-tester/scripts/stage1_executor.py:304` |
 | HL perp market round trip, stage1 micro | `trade-tester/scripts/stage1_executor.py:215`, `trade-tester/scripts/stage1_executor.py:225` |
-| HL spot<->perp internal transfer | `trade-tester/scripts/carry_executor.py:325` |
-| HL perp short + spot buy, carry fire | `trade-tester/scripts/carry_executor.py:336`, `trade-tester/scripts/carry_executor.py:348` |
-| HL perp buyback + spot sell, carry unwind | `trade-tester/scripts/carry_executor.py:224`, `trade-tester/scripts/carry_executor.py:233` |
+| HL spot<->perp internal transfer | `trade-tester/scripts/carry_executor.py:341` |
+| HL perp short + spot buy, carry fire | `trade-tester/scripts/carry_executor.py:352`, `trade-tester/scripts/carry_executor.py:364` |
+| HL perp buyback + spot sell, carry unwind | `trade-tester/scripts/carry_executor.py:230`, `trade-tester/scripts/carry_executor.py:239` |
 
 No withdrawal call exists in the tree: the only transfer call is `usd_class_transfer`
-(`trade-tester/scripts/carry_executor.py:325`), which moves the signer's own USDC between
+(`trade-tester/scripts/carry_executor.py:341`), which moves the signer's own USDC between
 its spot and perp books.
 
 The one other `Exchange` construction is a testnet latency probe with a hardcoded throwaway,
@@ -70,8 +70,8 @@ unfunded key (`trade-tester/scripts/testnet_latency_probe.py:8-13`); it cannot t
 | Venue or rail | Reachable today | Evidence |
 |---|---|---|
 | Hyperliquid mainnet, perps | Yes, real money, stage1 | `trade-tester/scripts/stage1_executor.py:192-193` |
-| Hyperliquid mainnet, spot | Yes, real money, carry | `trade-tester/scripts/carry_executor.py:54-55`, `trade-tester/scripts/carry_executor.py:348` |
-| Hyperliquid mainnet, internal transfer | Yes, own funds | `trade-tester/scripts/carry_executor.py:325` |
+| Hyperliquid mainnet, spot | Yes, real money, carry | `trade-tester/scripts/carry_executor.py:60-61`, `trade-tester/scripts/carry_executor.py:364` |
+| Hyperliquid mainnet, internal transfer | Yes, own funds | `trade-tester/scripts/carry_executor.py:341` |
 | Hyperliquid testnet | Probe only | `trade-tester/scripts/testnet_latency_probe.py:11` |
 | Uniswap v2/v3 | Simulated only, no submission | `trade-tester/crates/sim-harness/src/sim.rs:29-32`, `trade-tester/docs/SPEC.md:54` |
 | x402 payment rails | Not implemented; no signer or key consumer exists | `engineering-standards/docs/QUANT-WORKSHOP-ROADMAP.md:190` |
@@ -84,7 +84,7 @@ unfunded key (`trade-tester/scripts/testnet_latency_probe.py:8-13`); it cannot t
 ### 3.1 Paper (the fleet default)
 
 - The supervisor runs roughly twenty paper machines plus the registry-driven runner
-  (`trade-tester/scripts/fleet_supervisor.sh:38-42`, `trade-tester/scripts/fleet_supervisor.sh:99-111`,
+  (`trade-tester/scripts/fleet_supervisor.sh:40-44`, `trade-tester/scripts/fleet_supervisor.sh:101-113`,
   `trade-tester/scripts/strategy_runner.py:888-891`).
 - Lifecycle: scan, open, hold, settle, journal, with HALT and state-ownership checks
   (`trade-tester/scripts/paper_machine.py:97-127`, `trade-tester/scripts/paper_machine.py:138-190`,
@@ -107,11 +107,12 @@ unfunded key (`trade-tester/scripts/testnet_latency_probe.py:8-13`); it cannot t
   (`trade-tester/scripts/stage1_executor.py:341-359`), and holds one position at a time
   (`trade-tester/scripts/stage1_executor.py:369-374`).
 - carry modes: status, dryrun, fire (`trade-tester/scripts/carry_executor.py:18-24`);
-  `fire` without `--execute` prints the legs and exits (`trade-tester/scripts/carry_executor.py:318-320`).
+  `fire` without `--execute` prints the legs and exits (`trade-tester/scripts/carry_executor.py:334-336`).
 - The supervisor runs `carry_executor.py fire --execute` every 10 minutes
-  (`trade-tester/scripts/fleet_supervisor.sh:36`), and stage1 autopilot plus monitor
-  (`trade-tester/scripts/fleet_supervisor.sh:31-32`). Carry therefore has no separate arm file:
-  it is live whenever the supervisor runs and HALT is clear.
+  (`trade-tester/scripts/fleet_supervisor.sh:38`), and stage1 autopilot plus monitor
+  (`trade-tester/scripts/fleet_supervisor.sh:31-32`). Carry is DISARMED by default: `fire --execute`
+  places no orders unless `data/CARRY_ARMED` exists, re-read every pass (the stage1 pattern,
+  `trade-tester/scripts/carry_executor.py:287-291`).
 - The trade-tester MCP surface is read-only getters plus three guarded action tools:
   `run_audit` (read-only audits), `restart_machine` (dry-run by default, allowlisted to
   `_machine.py` scripts, so it cannot restart the live executors), `refresh_candles`
@@ -127,21 +128,22 @@ Code-enforced:
 
 | Limit | Value or behavior | Evidence |
 |---|---|---|
-| Global kill switch | `data/HALT` stops every trading loop | `trade-tester/scripts/freshness.py:11-16`, `trade-tester/scripts/carry_executor.py:273`, `trade-tester/scripts/stage1_executor.py:50`, `trade-tester/scripts/stage1_executor.py:361`, `trade-tester/scripts/paper_machine.py:103` |
+| Global kill switch | `data/HALT` stops every trading loop | `trade-tester/scripts/freshness.py:11-16`, `trade-tester/scripts/carry_executor.py:279`, `trade-tester/scripts/stage1_executor.py:50`, `trade-tester/scripts/stage1_executor.py:361`, `trade-tester/scripts/paper_machine.py:103` |
 | stage1 arm switch | `data/STAGE1_ARMED`, re-read each pass | `trade-tester/scripts/stage1_executor.py:341-359` |
+| carry arm switch | `data/CARRY_ARMED`, DISARMED by default; `fire --execute` places no orders without it, re-read each pass | `trade-tester/scripts/carry_executor.py:287-291` |
 | stage1 order size | min($75, 80% of equity), floored to 2dp | `trade-tester/scripts/stage1_executor.py:39-40`, `trade-tester/scripts/stage1_executor.py:108-111` |
 | stage1 minimum float | $25 account value | `trade-tester/scripts/stage1_executor.py:70` |
 | stage1 concurrency | one open position | `trade-tester/scripts/stage1_executor.py:369-374` |
 | stage1 fire serialization | ledger file lock, then consumed/traded markers | `trade-tester/scripts/stage1_executor.py:401-404`, `trade-tester/scripts/stage1_executor.py:436-440` |
 | stage1 slippage guard | 2% on market orders, 1.5% on micro | `trade-tester/scripts/stage1_executor.py:262`, `trade-tester/scripts/stage1_executor.py:424`, `trade-tester/scripts/stage1_executor.py:215` |
-| carry size | $12 per leg-pair, also min($12, 80% of account) | `trade-tester/scripts/carry_executor.py:39`, `trade-tester/scripts/carry_executor.py:146` |
-| carry entry bar | +0.15%/day funding | `trade-tester/scripts/carry_executor.py:37`, `trade-tester/scripts/carry_executor.py:118` |
-| carry concurrency | one leg-pair per pass | `trade-tester/scripts/carry_executor.py:306` |
-| carry exit | 24h hold, reduce-only perp buyback | `trade-tester/scripts/carry_executor.py:38`, `trade-tester/scripts/carry_executor.py:224-233` |
-| carry slippage guard | IOC limit at mid -/+ 1% | `trade-tester/scripts/carry_executor.py:336`, `trade-tester/scripts/carry_executor.py:348` |
+| carry size | $12 per leg-pair, also min($12, 80% of account) | `trade-tester/scripts/carry_executor.py:43`, `trade-tester/scripts/carry_executor.py:152` |
+| carry entry bar | +0.15%/day funding | `trade-tester/scripts/carry_executor.py:41`, `trade-tester/scripts/carry_executor.py:124` |
+| carry concurrency | one leg-pair per pass | `trade-tester/scripts/carry_executor.py:322` |
+| carry exit | 24h hold, reduce-only perp buyback | `trade-tester/scripts/carry_executor.py:42`, `trade-tester/scripts/carry_executor.py:230-239` |
+| carry slippage guard | IOC limit at mid -/+ 1% | `trade-tester/scripts/carry_executor.py:352`, `trade-tester/scripts/carry_executor.py:364` |
 | Cross-machine exposure | max 2 machines per base coin | `trade-tester/scripts/portfolio.py:29`, `trade-tester/scripts/portfolio.py:67-78` |
-| Live reconciliation | fills vs journal every 60s; positions vs journal every 5 min | `trade-tester/scripts/fleet_supervisor.sh:37`, `trade-tester/scripts/ops_watchdog.sh:55`, `trade-tester/scripts/reconcile_live.py:8` |
-| Kill-switch drill | monthly, skipped if HALT is real | `trade-tester/scripts/ops_watchdog.sh:343-349` |
+| Live reconciliation | fills vs journal every 60s; positions vs journal every 5 min | `trade-tester/scripts/fleet_supervisor.sh:39`, `trade-tester/scripts/ops_watchdog.sh:55`, `trade-tester/scripts/reconcile_live.py:8` |
+| Kill-switch drill | monthly, skipped if HALT is real; covers both live executors | `trade-tester/scripts/ops_watchdog.sh:343-352`, `trade-tester/scripts/drill_killswitch.sh` |
 | Account authority | API wallet cannot withdraw | `trade-tester/docs/deployment-runbook.md:9-11` |
 
 Policy-level, not enforced by code:
@@ -154,22 +156,31 @@ Policy-level, not enforced by code:
   told never to touch the fire path (`trade-tester/deploy/agent-standing-prompt.md:9-13`) and
   money-path files are Tier A in CODEOWNERS (`trade-tester/deploy/CODEOWNERS.md:1-6`).
 
-Boundary weaknesses found while checking:
+Boundary weaknesses found while checking (fixed entries keep the original
+finding and add the fix; the rest are open):
 
-- carry is launched with `--execute` unconditionally and has no arm file
-  (`trade-tester/scripts/fleet_supervisor.sh:36`).
-- Both executors cap per order or per pair only (`trade-tester/scripts/stage1_executor.py:39-40`,
-  `trade-tester/scripts/carry_executor.py:37-39`); neither has a daily loss limit or an
+- FIXED (trade-tester@2781c57): carry was launched with `--execute` unconditionally and had no arm
+  file (`trade-tester/scripts/fleet_supervisor.sh:38`). `fire --execute` now refuses unless
+  `data/CARRY_ARMED` exists (DISARMED by default, re-read every pass; dryrun needs no arm file),
+  the stage1 pattern.
+- OPEN: Both executors cap per order or per pair only (`trade-tester/scripts/stage1_executor.py:39-40`,
+  `trade-tester/scripts/carry_executor.py:41-43`); neither has a daily loss limit or an
   aggregate open-exposure cap in code.
-- `carry_executor.py` keeps a private `HALT = "/tmp/opencode/HALT"` constant
-  (`trade-tester/scripts/carry_executor.py:40`) that is dead for gating: the real check calls
-  `freshness.halted()` (`trade-tester/scripts/carry_executor.py:273`). A test only asserts the
-  constant's suffix (`trade-tester/tests/test_carry_executor.py:23-25`).
-- The kill-switch drill counts only `listing_watch.py` and `paper_quoter.py` as consumers
-  (`trade-tester/scripts/drill_killswitch.sh:8`), not the two live executors.
-- `adr/` holds a tracked, stale copy of the fire path (`trade-tester/adr/stage1_executor.py:36`,
-  `trade-tester/adr/stage1_executor.py:185`); the supervisor launches only `scripts/`, but the
-  duplicate signer can be run by mistake.
+- FIXED (trade-tester@328abd3): the private `HALT = "/tmp/opencode/HALT"` constant is removed. The
+  one canonical kill switch is `freshness.HALT` = `data/HALT` at the repo root
+  (`trade-tester/scripts/freshness.py:10-16`), used by both executors. The old test only asserted
+  the constant's suffix; tests now exercise the real HALT file through `freshness.halted()` on both
+  executors' fire gates.
+- FIXED (trade-tester@afb4b29): the kill-switch drill now covers both live executors: carry
+  `fire --execute` must refuse and name HALT, stage1's `gates()` must fail closed under HALT
+  (network stubbed so only HALT can fail it), the journals are baselined so any fire row landing
+  while halted fails the drill, and the drill skips when HALT is already set for real (a trap always
+  clears it). Run 2026-12-10: PASS (carry_rc=1 stage1_rc=0 alive_consumers=4 new_fires=0),
+  `verify_fleet` ALL GREEN (124/124).
+- FIXED (trade-tester@8d96434): `trade-tester/adr/stage1_executor.py` removed. Content class:
+  public code copy, no key material (gitleaks clean; it only read the runtime keyfile). History
+  exposure: introduced in one commit (`3e21e4b`) and never carried a secret, so a history rewrite
+  is not warranted (owner decision if the stale code copy should leave history too).
 
 ## 5. Gaps for Q5-2 (paper-trading loop)
 
