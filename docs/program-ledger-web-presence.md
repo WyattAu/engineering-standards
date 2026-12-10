@@ -398,3 +398,17 @@ envelopes in /fast/quant-data/tapes-hl. Rust conformance validator:
 194/194 PASS, 0 FAIL. Dedupe on re-subscribe repeats; float prices
 converted once at the boundary to i64 @1e8 (N-01). Scale-1 data spine:
 D-01/D-02/D-03/D-04 done; D-05 (Lichess pipeline) + D-06/07 remaining.
+
+## 2026-12-10 addendum 16: D-06/D-07 complete — data spine scale-1
+
+quant-data-checksum.py: sha256 manifest + verification over
+/fast/quant-data (284 files, 24.1 MB) with estate.data envelope
+(quant.data-manifest.v1); VERIFY PASS. Lifecycle policy recorded in
+the manifest note: derived data is regenerable (ingest scripts live in
+tape-kit/factors-kit), /fast is nofail so nothing there may be
+load-bearing for a running service; hand-written files are precious.
+D-07 catalog.json completed: 3 datasets (85 ETF daily tapes /
+106,590 points; 194 HL hourly tapes / 141,367 points; FF factors +
+FRED rates / 37,676 points), consumers named (analytics-kit,
+factors-kit, tape-kit), manifest referenced. Data spine: only D-05
+(Lichess, latent-oracle lane) remains.
