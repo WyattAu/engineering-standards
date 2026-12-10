@@ -389,3 +389,12 @@ WS-C COMPLETE: all 12 analytics packages (A-01..A-12) golden-fixture
 validated. Unblocked widgets: W-01..W-20 all have their math.
 Remaining quant roadmap: D-03/D-05 data spine completion, E-01
 trade-tester M3, F-02 distillation scale-up, W-xx wire-ups.
+
+## 2026-12-10 addendum 15: D-03 complete — HL tapes imported
+
+tape-kit scripts/import_hl_tapes.py: trade-tester's captured HL candle
+JSONL (194 coins x 193 1h bars = 141,367 candles) -> quant.tape.v1
+envelopes in /fast/quant-data/tapes-hl. Rust conformance validator:
+194/194 PASS, 0 FAIL. Dedupe on re-subscribe repeats; float prices
+converted once at the boundary to i64 @1e8 (N-01). Scale-1 data spine:
+D-01/D-02/D-03/D-04 done; D-05 (Lichess pipeline) + D-06/07 remaining.
