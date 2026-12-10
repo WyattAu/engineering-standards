@@ -465,3 +465,16 @@ through envelope -> path -> compare_series. Registered (lint PASS; the
 entry was swept into a concurrent session's commit d104ebd on the
 shared checkout - content correct and pushed, message doesn't mention
 it). Landing provisioned.
+
+## 2026-12-10 addendum 21: G-01/G-03 computed (reproducible)
+
+analytics-kit examples/estate_studies.rs runs the shipped analytics on
+real data. G-03 factor exposure (FF 3-factor, 60d): SPY b=0.917
+R2=0.983; QQQ b=1.218 HML=-0.514 (growth); IWM SMB=0.995 (textbook
+small); VTI R2=0.989; TLT b=0.267 R2=0.214; GLD R2=0.343 (not
+equity-explained); AGG b=0.149. G-01 sector HHI over the ETF db (89):
+median 1682 (pct^2), 29 funds above the DOJ 2500 threshold (single-
+asset funds like TLT/SLV/IAU at the 10000 cap), most diversified
+RSP/EFG/NOBL/EEM/EFA (~1100-1200). Unit-bug caught in the example
+during the run (bp^2 vs pct^2 threshold comparison) - fixed. Study
+publication (the flywheel) remains owner-gated per the roadmap.
