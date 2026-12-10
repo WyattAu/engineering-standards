@@ -294,3 +294,18 @@ entry added (lint PASS), AGENTS.md hand-authored (projection
 correctly skipped), Pages landing live (idempotency guard added to
 gen-repo-landings after the stale-audit re-run harmlessly bounced).
 Scale-1 data-spine work begins: D-02..D-05 unblocked.
+
+## 2026-12-10 addendum 8: D-02 complete — 85 ETF tapes validated
+
+D-02 executed: 5y daily OHLCV ingested for the ETF universe into
+quant.tape.v1 envelopes (110k+ candles written, 85 unique tapes on
+/fast/quant-data/tapes). Cross-implementation conformance (N-02 first
+live use): the Rust tape-kit reader validated all 85 Python-written
+tapes, 0 failures. Findings: (1) the etf-database carries 3 duplicate
+ticker entries (EWT/EIS/EWO x2, same name+ticker) — the quant catalog
+dedupes on ingest (85 unique); the SITE's copy still says 89 and its
+published studies computed from 89 entries — deduping is an editorial
+change that invalidates published baselines, flagged for the site
+lane. (2) EWNZ is delisted/renamed (Yahoo 404) — catalog note.
+Ingestion script + conformance validator pushed to tape-kit (d8eb7c5).
+Unblocked next: D-04 factors, N-02 harness crate, A-01/A-02.
