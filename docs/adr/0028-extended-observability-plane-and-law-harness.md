@@ -135,3 +135,61 @@ deltas are monotonic-counter evidence, not wall-clock claims.
   `obs-queue` follows obs-journey; stat additions follow the stat-kit founding.
 - Sequencing lives in `docs/ROADMAP-QUANT.md` (WS-blocks) and `docs/ROADMAP.md`;
   this ADR adds crates, not calendar.
+
+## Amendment (2026-12-10): round-3 capability families and the estimator catalog
+
+A third capability round named 55 further requirements (Kingman VUT decomposition,
+bufferbloat, flow-control stall duration, batching linger latency, clock uncertainty
+bound, commit wait time, trace variance attribution, right censoring, stationarity vs
+drift vs periodicity, effective clock frequency ratio, MPKI, softirq and interrupt
+saturation, futex contention, Amdahl serial fraction, speculative and aborted work
+ratio, disk await vs hardware service time, metastability/hysteresis/non-recovery,
+work-conserving vs head-of-line, kernel reclaim efficiency, slab and unaccounted
+memory, swap bandwidth vs occupancy, GC safe-point and barrier tax, cacheline
+utilization, NUMA remote ratio, miss ratio curve, memory elasticity, Wilson score CI,
+error concentration, expected shortfall and CVaR of outages, burn-rate acceleration,
+telemetry drop, sampling completeness, marginal cost per nine, common-cause failure
+correlation, Goodhart resistance, Simpson's paradox guard, survivorship bias, observer
+effect, denominator coupling). Verdict: zero exist; every one maps to an existing
+extension slot below. No new repos, no new ADRs per capability.
+
+### Family mapping (round 3)
+
+| Slot | Absorbs | Evidence class |
+|------|---------|----------------|
+| `obs-queue` | Kingman VUT decomposition (validity-bounded: rho < 1, moderate variability; the approximation states its own applicability), bufferbloat ratio (queue occupancy vs bandwidth-delay product), batching linger latency (linger-vs-fill timestamps), commit wait (event counts; durations gated), trace variance attribution (per-span variance decomposition), TTFB/TTLB (already covered) | recorded-data math |
+| `rt-proc` / `rt-perf` | runqueue scheduling latency (schedstat), softirq/interrupt saturation (`/proc/{softirqs,interrupts}`), disk await vs hardware service time (iostat counters), effective clock frequency ratio (cpufreq/tsc), MPKI (misses per kilo-instruction: generalizes the LLC/TLB rates), kernel reclaim efficiency + swap bandwidth vs occupancy (`vmstat`), slab and unaccounted memory (`slabinfo` + RSS minus sum-PSS arithmetic), NUMA remote access ratio (node counters), futex contention (tracepoint counters), clock uncertainty bound (timex/chrony sources) | monotonic counter reads |
+| `rt-alloc` | allocation churn, cohorts, fragmentation (already covered, round 2) | counters |
+| `stat-kit` (`stat-shape`, `stat-usl`, `stat-test`) | stationarity vs drift vs periodicity classifier, right censoring (Kaplan-Meier over window-truncated samples: the W7 RSS harness data is right-censored), Amdahl serial fraction (USL special case, beta = 0), Wilson score CI on SLIs (pairs with bad-minute minimum-volume gates), error concentration (reuses analytics-kit HHI), expected shortfall / CVaR of outage losses (stat-risk generalization: ES over recorded outage-loss distributions), burn-rate acceleration (d(burn)/dt over recorded burn series), marginal cost per nine (marginal analysis over a recorded cost(nines) curve) | recorded-data math |
+| `obs-slo` | metastability (state oscillation detection), hysteresis (dual-threshold enter/exit transitions), non-recovery (absorbing-state detection), work-conserving vs head-of-line policy verification | property laws over the scheduler state machine |
+| `sec-graph` | common-cause failure correlation (shared-dependency reverse reachability IS the correlated failure domain), amplification factors (structural fan-out) | graph math |
+| `speculative & aborted work ratio` | domain counters at the consumer (trade-tester aborted-tx ratio; eventbus task aborts) | counter reads |
+| GC safe-point time / barrier tax | **N/A today**: the estate has no GC surfaces in production code (Rust + non-GC WASM); the counter design is documented here and reserved for a GC'd runtime adoption | reserved |
+
+### Meta-laws L-10..L-13: measurement-validity laws (round 3 addition)
+
+These govern the *validity of the measurement itself*, not just the value. They join
+L-1..L-9 as requirements on every observability-plane crate.
+
+| Law | Statement (shape) | Tier |
+|-----|-------------------|------|
+| L-10 observer effect bound | every instrumentation path carries a recorded instruction-count overhead bound (iai of instrumented vs uninstrumented); a measurement states its overhead bound alongside its value | construction + iai |
+| L-11 Simpson guard | aggregated effects are reported next to segmented effects; a sign reversal between the aggregate and any segment is surfaced, never averaged away | property detector over recorded telemetry |
+| L-12 survivorship and denominator reconciliation | every failure/latency denominator reconciles against the population registry; dead and exited units are counted, so survivorship-biased metrics fail the gate (denominator coupling is this law's failure mode) | inventory gate + property |
+| L-13 Goodhart resistance | a metric ships only with a deterministic adversarial search showing that gaming the metric degrades the true objective, or a recorded argument why gaming is structurally impossible | adversarial property search |
+
+### The estimator-catalog registry pattern
+
+New capabilities are instances of five registered families, added by PR to the owning
+kit's SPEC capability catalog, never by ADR:
+
+| Family | Kit home | Form |
+|--------|----------|------|
+| counter-reader | `rt-perf` / `rt-proc` | monotonic counter source + delta |
+| windowed-aggregator | `obs-window` | bucketing/marking over recorded samples |
+| estimator | `stat-kit` | deterministic function over recorded data, oracle + property + tier |
+| policy-evaluator | `obs-slo` | threshold/state-machine evaluation over recorded windows |
+| law | this ADR's harness | property/kani/Lean requirement binding all of the above |
+
+ADRs are required only for: a new LAW, a new PLANE (kit repo), or a change that
+weakens an existing gate. Everything else in this space is catalog work.
