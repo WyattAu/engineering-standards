@@ -443,3 +443,13 @@ Indexation re-capture: slow under tonight's flaky network; script now
 retries the OAuth token fetch 5x (durable fix pushed to seo-playbook
 pattern). Rank check skipped: DDG 403 rate-limit risk on a full run;
 split halves queued.
+
+## 2026-12-10 addendum 19: indexation re-capture (sample 2)
+
+Re-ran gsc-inspect-wyatt.mjs: 30 URLs, 6 indexed / 20 unknown / 3
+crawled-not-indexed / 1 discovered. Effectively unchanged from the
+Dec 10 baseline (was 7/18/4/1) - within crawl noise, expected: crate
+landings published Dec 6-9 are 1-4 days old; Google's crawl queue is
+weeks-scale for new subdomains. The history file now holds 2 samples
+for real drain-rate trending at the next WF-1 run. No action; the
+3-week escalation trigger (internal-link density pass) stands.
