@@ -376,3 +376,16 @@ frontier fixture). Fixed + linalg module extracted (solve/invert/
 matmul/dot_mat) for reuse. 12/12 tests green. Note: the fixture
 tangency Sharpe is negative (-1.33) — AGG sat below rf in that window;
 mathematically correct, economically a warning about the 5y window.
+
+## 2026-12-10 addendum 14: WS-C COMPLETE — analytics core 12/12
+
+analytics-kit final WS-C packages: A-08 stress replay (real 2022
+shock window from the tapes: SPY -22.9% / QQQ -32.4% / AGG -16.6%,
+equal-weight portfolio -24.0%), A-09 Brinson attribution (textbook
+two-sector decomposition: allocation 0.8% + selection 1.4% +
+interaction 0.2% = 2.4% active, sum-verified), A-12 momentum
+(ratio-form RS, 1224 points SPY-vs-QQQ). 15/15 tests green.
+WS-C COMPLETE: all 12 analytics packages (A-01..A-12) golden-fixture
+validated. Unblocked widgets: W-01..W-20 all have their math.
+Remaining quant roadmap: D-03/D-05 data spine completion, E-01
+trade-tester M3, F-02 distillation scale-up, W-xx wire-ups.
