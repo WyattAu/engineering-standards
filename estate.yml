@@ -2015,10 +2015,25 @@ repos:
       overrides as the desktop shell); verified in a headed browser - the discovery feed renders
       live, empty feeds show (no data), present Ok at frame 113+. web-sys fetch features +
       pollster in the web feature (native web-only builds compile the device setup). Follow-ups:
-      dashboard sizing nit (right band), on-device items still device-held. voyager-so/vork -
-      the 3D/VFX/motion-graphics engine for AI agents (Rust on Vulkan/Metal; active;
-      source-available NOASSERTION) is adjacent to video-kit/three-kit; its agent-facing CLI
-      design (refusals name the fix) and benchmark discipline are the transferable ideas, no
+      dashboard sizing nit (right band), on-device items still device-held. ROADMAP REWRITTEN
+      (2026-12-10, fresco 42438b5): docs/ROADMAP.md is now the five-year sprint plan
+      (2027-2031). Six 2-month sprints per year, themed arcs: 2027 product depth (scene-path
+      effects, damage-aware presents behind an owner-approved ADR, text depth, kestrel widget
+      breadth, ScrollPane rebuild on the clip-layer model, a11y round-trip); 2028 platform
+      breadth (iOS spike with an owner go/no-go gate, input depth, media in scenes, perf lab,
+      virtualized lists); 2029 GPU-driven scale (dependency chase, GPU text atlas revisit as an
+      owner keep-or-revert gate, multi-window, effects generalization, constrained hardware);
+      2030 ecosystem (inspector GUI, hot reload, declarative DSL, animation, plugin boundaries);
+      2031 agent-native + longevity (fresco-mcp v2, self-verifying dashboards, LTS, the decade
+      test: the 2026 corpus byte-exact on 2031 hardware). The nine permanent contracts are
+      encoded (corpus pins, oracle first, probe contracts, tests skip only on device-creation
+      failure, gates, ledger, dogfood first, one dep per cycle, VERSIONS ARE OWNER-CALLED -
+      agents propose minors only). The standard sprint workflow is an SOP table (oracle design
+      before code; evidence doctrine: headed browser or readback, never headless capture of
+      accelerated canvases). Quarterly roadmap review; reality wins over the file.
+      voyager-so/vork - the 3D/VFX/motion-graphics engine for AI agents (Rust on Vulkan/Metal;
+      active; source-available NOASSERTION) is adjacent to video-kit/three-kit; its agent-facing
+      CLI design (refusals name the fix) and benchmark discipline are the transferable ideas, no
       absorption (license + domain). The window-kit gpu-present tests stay green (12 across the
       suites). The debug instrumentation stays in the game crate (zero cost when the path is
       off). THE GPU PATH VERIFIED END TO END ON MALI (2026-12-08, fresco 3b67700, CI green, 560
