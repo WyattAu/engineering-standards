@@ -337,3 +337,15 @@ R2=1.0) + real SPY x FF 60-day window vs the python reference
 Note: no_std needed manual alloc imports + powi removal (multiply
 instead). Next: A-04 rolling stats, or the widget wire-up for the
 regression (W-09 needs A-03 + D-04 — both now DONE).
+
+## 2026-12-10 addendum 11: A-04 rolling stats shipped
+
+analytics-kit rolling module (A-04): rolling beta, annualised
+tracking error, annualised information ratio over real SPY/QQQ tapes
+(1253 return pairs, 60d windows, 1194 observations). Golden fixture
+caught TWO errors on adoption day: the Rust TE used the asset-window
+mean instead of the active-returns mean (fixed in code), and the
+python fixture annualised IR by 252 instead of sqrt(252) (fixed in
+the fixture — the Rust convention is the standard). 7/7 tests green.
+A-04 feeds W-13 (rolling beta heatmap), W-14 (tracking error), W-19
+(IR time series).
