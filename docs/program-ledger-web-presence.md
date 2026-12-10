@@ -267,3 +267,17 @@ Q1 2027 sprint-detailed, later quarters themed + re-planned at each
 quarterly review). Sprint 0 gate: owner decides goals ranking before
 2027-Q1-S3 triage. Standing workflows WF-1..WF-9 defined. Five-year
 targets measurable against the ledger's instruments.
+
+## 2026-12-10: quant workshop roadmap adopted
+
+docs/ROADMAP-QUANT.md — the dependency-gated twin of ROADMAP-2027-2031:
+WS-0 data spine (tape format, ETF/HL/Lichess ingestion, factor
+registry), WS-B numeric correctness (golden fixtures + property
+tests, trade-tester differential pattern generalized), WS-C analytics
+core (12 math packages from the ETF plan), WS-D widget factory (20
+ranked widgets), WS-E trade-tester ladder (M3 byte-match replay
+acceptance, M4 shadow, M5 60-day gate, M6 execution, amm-core public
+split), WS-F latent-oracle ladder (S-series formalization,
+distillation scale-up, quantization study, GPU decision gate),
+WS-G studies flywheel, WS-H/I infra+publication. 60+ packages,
+capacity blocks, no time gates. Pushed 949e4d0.
