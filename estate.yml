@@ -1994,89 +1994,110 @@ repos:
       fresco-layout-kit (taffy 0.16 tree through TaffyEngine) and fresco-widget-kit (dyn painter
       field on DrawListPainter), function_parameter_count_changed on fresco-window-kit
       (dims_bytes 6 args). cargo-semver-checks 0.52 now installed on the workstation (0.48 could
-      not read rustdoc v61). voyager-so/vork - the 3D/VFX/motion-graphics engine for AI agents
-      (Rust on Vulkan/Metal; active; source-available NOASSERTION) is adjacent to
-      video-kit/three-kit; its agent-facing CLI design (refusals name the fix) and benchmark
-      discipline are the transferable ideas, no absorption (license + domain). The window-kit
-      gpu-present tests stay green (12 across the suites). The debug instrumentation stays in
-      the game crate (zero cost when the path is off). THE GPU PATH VERIFIED END TO END ON MALI
-      (2026-12-08, fresco 3b67700, CI green, 560 tests): after THREE real bugs found by device
-      evidence in sequence - (1) the session latch set before it was read (gpu_wanted always
-      false; the pacing profile was pure softbuffer), (2) the resize handler's drop-and-recreate
-      racing the old Surface's release (IN_USE panic; Resized fires repeatedly on Android), (3)
-      the init block re-entering while a live GpuPresent existed (a second surface on the same
-      window -> IN_USE) - the final run shows the COMPLETE DESIGNED CYCLE: gpu init once ->
-      frames 0-3 presented fast (0.9-15ms) -> the staleness burst (3 consecutive ~1s acquires)
-      -> the stale-drop to permanent softbuffer -> NO PANIC -> 1472 continuous softbuffer frames
-      at 34.8fps median. The screen was alive throughout. LESSON: env-gated platform paths have
-      no unit-test oracle; the on-device pacing profile IS the oracle, and reading it against
-      the expected signature caught three bugs that compile and pass CI silently. The Android
-      GPU ergonomics are now fully characterized: works unlocked, starves when composition is
-      withheld (lock screen, periodic bursts), self-heals permanently, never black. DEPENDABOT
-      TRIAGE STATE: pollster 1.0.3 deferred (API migration + its branch CI predated the cycle
-      fix), taffy 0.7->0.16 deferred (major layout-engine jump, needs migration testing),
-      vello_cpu/common 0.2->0.4 deferred (coupled to the vello version), criterion 0.7->0.8 and
-      actions bumps pending evaluation, the stale fresco-rename PR #5 closed as superseded by
-      the 1.0.0 publish. 1.0 PUBLISH PIPELINE AS ONE COMMAND (2026-12-02, fresco 91778c9, CI
-      green): scripts/publish-drip.sh - the 19 crates in dependency order computed from cargo
-      metadata (anim, audio, ecs, layout, path, phys, scene, text, paint, three, video, window,
-      charts, fluid, fx, image-fx, mesh, wave, widget), guards refusing non-1.0.0 workspace
-      versions and dirty trees, per-crate live verification via the crates.io max_version API
-      check, configurable gap (GAP=120s default, ~38 minutes total), --plan mode printing the
-      order without publishing (plan mode rehearsed; the version guard exercised against the
-      rc.2 workspace and refused correctly). One bug caught by rehearsing the plan: the ORDER
-      entries carry the fresco-prefix, so bare $c interpolation everywhere - the plan output was
-      the test that caught it. 1.0 day is now: bump version to 1.0.0, commit,
-      ./scripts/publish-drip.sh, tag v1.0.0, push, release body from docs/RELEASE-NOTES-1.0.md.
-      CARGO-DENY CONFIG MAINTAINED FOR THE GROWN TREE (2026-12-02 late session, fresco d018f4f,
-      CI green): the deny gate (green by construction at zero deps) was maintained for the
-      dependency trees the 1.0 cycle added - [graph] all-features, the estate license allow list
-      (BSD-2/3, ISC, Zlib, Unicode-3.0, CDLA-Permissive-2.0, BSL-1.0, MPL-2.0, CC0-1.0;
-      confidence 0.93), [sources.allow-org] github WyattAu (the alloc-kit git source), and the
-      advisory set refreshed for iai-callgrind 0.16: the serde_json RUSTSEC-2026-0649/-0650
-      vulnerabilities cleared by the targeted serde_json 1.0.157 update (the fleet pattern's
-      FIRST choice - no ignore needed), ttf-parser RUSTSEC-2026-0192 documented (unmaintained
-      upstream, consumed via the parley/skriva text stack), and the zbus family
-      RUSTSEC-2026-0370/0371/0372 documented (the ATSPI delivery path, feature-gated [atspi],
-      never in the published libraries; upstream accesskit/atspi owns the migration). bans: all
-      internal path deps now carry versions (wildcards = deny satisfied; the render-conformance
-      dev-deps and the alloc-kit git dep which is rev-pinned with a version req). Config-syntax
-      lessons: [sources.allow-org] as a separate table with github as an ARRAY of orgs. The gate
-      is green by construction again. ANDROID GPU SESSION 4 EXECUTED - MECHANISM PROVEN
-      PER-FRAME ON MALI, FALLBACK VERIFIED LIVE (2026-12-06/07 overnight pipeline, both evidence
-      sets): the per-frame instrumentation captured the EXACT cycle on the A53's Mali-G57 -
-      frame 0 presented (23ms), the resize handler fired and re-created the surface, frames 1-4
-      presented fast (1-15ms), then a staleness burst (~1s acquires: Presented then Timeout),
-      the starvation detector fired at 3 consecutive slow presents, surface re-init #1 HEALED it
-      (frames 8-10 fast again), the staleness recurred ~every 3s outpacing the re-init budget,
-      re-inits #2/#3 engaged, and the permanent softbuffer fallback took over holding 35.5 fps
-      median with the screen NEVER black - the screenshot evidence collected. GP-4 acceptance on
-      Mali: present_us median 7550us (GPU-debug build) vs the 7839us softbuffer baseline -
-      parity, because both paths pay the full 1.3MB frame upload per present; the collapse
-      requires GPU-side scene painting (1.1+, now pulled by two independent on-device
-      measurements). THE FIX DESIGN IS VALIDATED LIVE: the staleness is PERIODIC on Mali/
-      Android-16 (~every 3s), each surface re-creation heals it immediately, and the shipped
-      permanent-fallback behavior is exactly right for 1.0; the recurrence-aware upgrade
-      (cooldown-spaced ongoing re-inits keeping the GPU path alive through episodes) is
-      engineering-defined and deferred to 1.1 per policy. The A53 retains the GPU-debug build
-      running under the self-heal (screen alive); the shipping APK reinstalls on the next sweep.
-      ANDROID GPU SESSION 3 RAN ON THE A53 - THE STARVATION MECHANISM FULLY CHARACTERIZED
-      (2026-12-07, the /tmp tmpfs pipeline survived the restart storm and delivered the complete
-      per-frame evidence): frame 0 presented (22ms), the resize handler FIRED and re-created the
-      surface, frames 1-4 presented FAST (0.9-13ms) - the re-creation healed the post-resize
-      state. Then the staleness RECURS in bursts: ~1s acquire timeouts return, each surface
-      re-init healed it (frames 8-10 fast after re-init #1), but the 3-init budget exhausted ->
-      re-init #2 -> #3 -> the permanent softbuffer fallback engaged -> 757 softbuffer rows after
-      the fallback: THE SCREEN NEVER WENT BLACK (the self-heal guarantee held end to end). THE
-      TRACKED FEATURE TASK UPGRADES FROM RESEARCH-GRADE TO ENGINEERING-DEFINED: the staleness is
-      PERIODIC (compositor consumption stops for seconds at a time on Mali/Android-16) and each
-      surface re-creation heals it - the fix is a RECURRENCE-AWARE RE-INIT POLICY
-      (cooldown-spaced recurring re-inits instead of the finite 3-init budget; optionally
-      DetectStaleness -> immediate recreate) which would keep the GPU path alive through
-      staleness episodes indefinitely. The GP-4 on-device acceptance number also landed:
-      GPU-present frames ran at 0.9-13ms present cost in the healed windows vs the 7.4ms
-      softbuffer baseline - parity, with the collapse deferred to GPU-side scene painting.
-      FORCE_GPU_DEBUG restored to shipping (false) post-run.
+      not read rustdoc v61). THE GATE THEN CAUGHT A REAL DEAD-PATH REGRESSION (2026-12-10,
+      fresco 71e7c75 + 07569a4 + 128e5a9, CI green, v1.2.0 retagged at 128e5a9): the flip_y port
+      grew the dims uniform 20 -> 24 bytes but LEFT the dims buffer and the bind-layout
+      minBindingSize at 20 - every queue.submit was INVALID and the GPU present path drew
+      NOTHING on every platform since 777b92a (the 1.2.0 release commit shipped it). Web:
+      continuous Dawn validation errors. Android: the oversized write is CLIPPED there, so
+      flip_y never reached the shader - the missing post-fix screencap was this bug, not device
+      contention. ROOT ENABLER: the window-kit parity tests' present/ readback error paths were
+      'skip and return', indistinguishable from the legitimate no-device probe skip - a vacuous
+      skip certified the break green. FIX: buffer + minBindingSize 24, and both tests now
+      HARD-FAIL on present/readback errors after a successful device creation (assert! with the
+      error detail - panic! is lint-denied; the assert-with-debug-detail pattern keeps the
+      message). The byte-exact oracle runs for real again: present_scene 0/0/0.00. LESSON
+      (estate-wide class): tests that skip on backend errors must skip ONLY on device-creation
+      failure - every later failure is a break. FLEET-DASH WEB LIVE (07569a4): the browser
+      dashboard fetches the REAL estate feeds (pacing CSV + syscheck + discovery + budget)
+      same-origin at 1 Hz and renders pacing panels + the feeds overlay through the GPU upload
+      path; scripts/serve-web.sh mirrors the real feed files into dist/feeds/ (same env
+      overrides as the desktop shell); verified in a headed browser - the discovery feed renders
+      live, empty feeds show (no data), present Ok at frame 113+. web-sys fetch features +
+      pollster in the web feature (native web-only builds compile the device setup). Follow-ups:
+      dashboard sizing nit (right band), on-device items still device-held. voyager-so/vork -
+      the 3D/VFX/motion-graphics engine for AI agents (Rust on Vulkan/Metal; active;
+      source-available NOASSERTION) is adjacent to video-kit/three-kit; its agent-facing CLI
+      design (refusals name the fix) and benchmark discipline are the transferable ideas, no
+      absorption (license + domain). The window-kit gpu-present tests stay green (12 across the
+      suites). The debug instrumentation stays in the game crate (zero cost when the path is
+      off). THE GPU PATH VERIFIED END TO END ON MALI (2026-12-08, fresco 3b67700, CI green, 560
+      tests): after THREE real bugs found by device evidence in sequence - (1) the session latch
+      set before it was read (gpu_wanted always false; the pacing profile was pure softbuffer),
+      (2) the resize handler's drop-and-recreate racing the old Surface's release (IN_USE panic;
+      Resized fires repeatedly on Android), (3) the init block re-entering while a live
+      GpuPresent existed (a second surface on the same window -> IN_USE) - the final run shows
+      the COMPLETE DESIGNED CYCLE: gpu init once -> frames 0-3 presented fast (0.9-15ms) -> the
+      staleness burst (3 consecutive ~1s acquires) -> the stale-drop to permanent softbuffer ->
+      NO PANIC -> 1472 continuous softbuffer frames at 34.8fps median. The screen was alive
+      throughout. LESSON: env-gated platform paths have no unit-test oracle; the on-device
+      pacing profile IS the oracle, and reading it against the expected signature caught three
+      bugs that compile and pass CI silently. The Android GPU ergonomics are now fully
+      characterized: works unlocked, starves when composition is withheld (lock screen, periodic
+      bursts), self-heals permanently, never black. DEPENDABOT TRIAGE STATE: pollster 1.0.3
+      deferred (API migration + its branch CI predated the cycle fix), taffy 0.7->0.16 deferred
+      (major layout-engine jump, needs migration testing), vello_cpu/common 0.2->0.4 deferred
+      (coupled to the vello version), criterion 0.7->0.8 and actions bumps pending evaluation,
+      the stale fresco-rename PR #5 closed as superseded by the 1.0.0 publish. 1.0 PUBLISH
+      PIPELINE AS ONE COMMAND (2026-12-02, fresco 91778c9, CI green): scripts/publish-drip.sh -
+      the 19 crates in dependency order computed from cargo metadata (anim, audio, ecs, layout,
+      path, phys, scene, text, paint, three, video, window, charts, fluid, fx, image-fx, mesh,
+      wave, widget), guards refusing non-1.0.0 workspace versions and dirty trees, per-crate
+      live verification via the crates.io max_version API check, configurable gap (GAP=120s
+      default, ~38 minutes total), --plan mode printing the order without publishing (plan mode
+      rehearsed; the version guard exercised against the rc.2 workspace and refused correctly).
+      One bug caught by rehearsing the plan: the ORDER entries carry the fresco-prefix, so bare
+      $c interpolation everywhere - the plan output was the test that caught it. 1.0 day is now:
+      bump version to 1.0.0, commit, ./scripts/publish-drip.sh, tag v1.0.0, push, release body
+      from docs/RELEASE-NOTES-1.0.md. CARGO-DENY CONFIG MAINTAINED FOR THE GROWN TREE
+      (2026-12-02 late session, fresco d018f4f, CI green): the deny gate (green by construction
+      at zero deps) was maintained for the dependency trees the 1.0 cycle added - [graph]
+      all-features, the estate license allow list (BSD-2/3, ISC, Zlib, Unicode-3.0,
+      CDLA-Permissive-2.0, BSL-1.0, MPL-2.0, CC0-1.0; confidence 0.93), [sources.allow-org]
+      github WyattAu (the alloc-kit git source), and the advisory set refreshed for
+      iai-callgrind 0.16: the serde_json RUSTSEC-2026-0649/-0650 vulnerabilities cleared by the
+      targeted serde_json 1.0.157 update (the fleet pattern's FIRST choice - no ignore needed),
+      ttf-parser RUSTSEC-2026-0192 documented (unmaintained upstream, consumed via the
+      parley/skriva text stack), and the zbus family RUSTSEC-2026-0370/0371/0372 documented (the
+      ATSPI delivery path, feature-gated [atspi], never in the published libraries; upstream
+      accesskit/atspi owns the migration). bans: all internal path deps now carry versions
+      (wildcards = deny satisfied; the render-conformance dev-deps and the alloc-kit git dep
+      which is rev-pinned with a version req). Config-syntax lessons: [sources.allow-org] as a
+      separate table with github as an ARRAY of orgs. The gate is green by construction again.
+      ANDROID GPU SESSION 4 EXECUTED - MECHANISM PROVEN PER-FRAME ON MALI, FALLBACK VERIFIED
+      LIVE (2026-12-06/07 overnight pipeline, both evidence sets): the per-frame instrumentation
+      captured the EXACT cycle on the A53's Mali-G57 - frame 0 presented (23ms), the resize
+      handler fired and re-created the surface, frames 1-4 presented fast (1-15ms), then a
+      staleness burst (~1s acquires: Presented then Timeout), the starvation detector fired at 3
+      consecutive slow presents, surface re-init #1 HEALED it (frames 8-10 fast again), the
+      staleness recurred ~every 3s outpacing the re-init budget, re-inits #2/#3 engaged, and the
+      permanent softbuffer fallback took over holding 35.5 fps median with the screen NEVER
+      black - the screenshot evidence collected. GP-4 acceptance on Mali: present_us median
+      7550us (GPU-debug build) vs the 7839us softbuffer baseline - parity, because both paths
+      pay the full 1.3MB frame upload per present; the collapse requires GPU-side scene painting
+      (1.1+, now pulled by two independent on-device measurements). THE FIX DESIGN IS VALIDATED
+      LIVE: the staleness is PERIODIC on Mali/ Android-16 (~every 3s), each surface re-creation
+      heals it immediately, and the shipped permanent-fallback behavior is exactly right for
+      1.0; the recurrence-aware upgrade (cooldown-spaced ongoing re-inits keeping the GPU path
+      alive through episodes) is engineering-defined and deferred to 1.1 per policy. The A53
+      retains the GPU-debug build running under the self-heal (screen alive); the shipping APK
+      reinstalls on the next sweep. ANDROID GPU SESSION 3 RAN ON THE A53 - THE STARVATION
+      MECHANISM FULLY CHARACTERIZED (2026-12-07, the /tmp tmpfs pipeline survived the restart
+      storm and delivered the complete per-frame evidence): frame 0 presented (22ms), the resize
+      handler FIRED and re-created the surface, frames 1-4 presented FAST (0.9-13ms) - the
+      re-creation healed the post-resize state. Then the staleness RECURS in bursts: ~1s acquire
+      timeouts return, each surface re-init healed it (frames 8-10 fast after re-init #1), but
+      the 3-init budget exhausted -> re-init #2 -> #3 -> the permanent softbuffer fallback
+      engaged -> 757 softbuffer rows after the fallback: THE SCREEN NEVER WENT BLACK (the
+      self-heal guarantee held end to end). THE TRACKED FEATURE TASK UPGRADES FROM
+      RESEARCH-GRADE TO ENGINEERING-DEFINED: the staleness is PERIODIC (compositor consumption
+      stops for seconds at a time on Mali/Android-16) and each surface re-creation heals it -
+      the fix is a RECURRENCE-AWARE RE-INIT POLICY (cooldown-spaced recurring re-inits instead
+      of the finite 3-init budget; optionally DetectStaleness -> immediate recreate) which would
+      keep the GPU path alive through staleness episodes indefinitely. The GP-4 on-device
+      acceptance number also landed: GPU-present frames ran at 0.9-13ms present cost in the
+      healed windows vs the 7.4ms softbuffer baseline - parity, with the collapse deferred to
+      GPU-side scene painting. FORCE_GPU_DEBUG restored to shipping (false) post-run.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
