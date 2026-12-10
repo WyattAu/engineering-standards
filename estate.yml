@@ -3771,6 +3771,22 @@ repos:
       - exec-driver
     docs:
       tier: k
+  http-kit:
+    area: conc
+    status: draft
+    notes: "Estate HTTP/1.1 protocol core: incremental parsing, canonical responses, runtime-agnostic router."
+    crates:
+      - http-kit
+    docs:
+      tier: k
+  sql-kit:
+    area: conc
+    status: draft
+    notes: "Estate SQL protocol core: dependency-free PostgreSQL v3 wire codec."
+    crates:
+      - sql-kit
+    docs:
+      tier: k
   aether-core:
     area: app
     status: dormant
