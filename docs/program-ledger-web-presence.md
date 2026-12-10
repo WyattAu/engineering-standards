@@ -478,3 +478,14 @@ asset funds like TLT/SLV/IAU at the 10000 cap), most diversified
 RSP/EFG/NOBL/EEM/EFA (~1100-1200). Unit-bug caught in the example
 during the run (bp^2 vs pct^2 threshold comparison) - fixed. Study
 publication (the flywheel) remains owner-gated per the roadmap.
+
+## 2026-12-10 addendum 22: G-02/G-04 computed
+
+G-02 drawdown anatomy (84 funds, 5y): deepest RPD -95.9% (Russia ETF,
+2022), ARKK -70.1%, SLV -65.1%, EPOL -53.6%, TLT -49.0%; shallowest
+VGSH -6.2%, VCSH -10.0%, HDV/XLP/VYM ~-17%; 4 funds never recovered
+(still underwater). G-04 tracking error vs SPY (annualised): tightest
+IVV 1.20%, VOO 1.26%, IWB 1.55%, VTI 1.88%; widest RPD 56.3%, SLV
+37.4%, ARKK 35.6%, TUR 34.0%, EWY 29.5%. Example runner committed
+(16dcf72); a label-swap bug (deepest/shallowest) caught and fixed in
+the same run.
