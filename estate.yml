@@ -4552,8 +4552,8 @@ repos:
       last_push: "2026-12-07"
   ferro-fresco-spike:
     area: ui
-    status: support
-    notes: "R9 spike: Ferro screens on fresco + native client probe (created 2026-11-04)."
+    status: dormant
+    notes: "R9 spike: Ferro screens on fresco + native client probe (created 2026-11-04). Status corrected to dormant 2026-12-10 (audit sweep A follow-up): a research spike whose deliverable is the measured gap list; path deps on ../fresco make a standalone gate impossible, so no CI is owed."
 
     docs:
       tier: a
