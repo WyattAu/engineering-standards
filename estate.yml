@@ -6151,6 +6151,13 @@ repos:
     crates:
       - tape-kit
 
+  analytics-kit:
+    area: money
+    status: core
+    notes: "Portfolio analytics math core (quant workshop A-01/A-02): drawdown (max-DD, underwater series, recovery index) + HHI concentration on bp weights. Golden-fixture validated (N-02 pattern: independent python reference; the fixture caught a hand-computation error on adoption day). Modules land per the ETF_QUANT_PLAN ranks (A-03..A-12 queued). Added 2026-12-10."
+    crates:
+      - analytics-kit
+
   tantivy-ext:
     area: data
     status: support

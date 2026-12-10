@@ -309,3 +309,19 @@ change that invalidates published baselines, flagged for the site
 lane. (2) EWNZ is delisted/renamed (Yahoo 404) — catalog note.
 Ingestion script + conformance validator pushed to tape-kit (d8eb7c5).
 Unblocked next: D-04 factors, N-02 harness crate, A-01/A-02.
+
+## 2026-12-10 addendum 9: D-04 + A-01/A-02 shipped (quant workshop scale-1 filling)
+
+factors-kit created (D-04): Fama-French daily factors (26,360 days,
+1926-2026) + FRED DGS3MO (11,316 points, fresh through Dec 8) as
+estate.data envelopes in bp storage; alignment carries last-rate
+forward; Rust conformance 2/2 PASS on the python-written envelopes.
+analytics-kit created (A-01/A-02): drawdown (max-DD/underwater/
+recovery) + HHI concentration on bp weights, golden-fixture validated.
+The N-02 pattern caught a real error on adoption day: the python
+reference fixture had recovery at index 7 where the true recovery is
+index 9 — the harness gates both sides. Registry entries lint-PASS;
+landings live. Scale-1 nearly complete: D-01/D-02/D-04 + A-01/A-02
+shipped; remaining scale-1 items D-03 (HL import), D-05 (Lichess),
+D-06/07 (lifecycle/catalog — partially done), A-03+ (factor math on
+the new factors data).
