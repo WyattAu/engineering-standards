@@ -133,3 +133,11 @@ sessions in tmp; this file is the durable, versioned record.
 - Known KP-lane issues: KBTR_web runs-on `general` matches no runner;
   docker02-runner01 advertises `docker-host` but lacks workstation
   binds (KP ci-v2 host-mode jobs can fail there).
+- REVISED 2026-12-10: single-runner centralization created a SPOF —
+  hosting01 went unreachable (whole PVE host) and every estate CI lane
+  queued with no runner. The desktop runner re-advertises ubuntu-* as
+  redundancy; the trade-off is documented (jobs that hit the desktop
+  during a workstation reboot die and need re-dispatch). Redundancy
+  beats purity. Watchdog: hydrated-ci-watchdog automation (every
+  30 min) re-dispatches deploy.yml when a run sits waiting/failure
+  > 20 min, max once per hour.
