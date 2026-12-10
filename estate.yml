@@ -3762,6 +3762,15 @@ repos:
     _seen:
       last_push: "2026-12-07"
       actor-kit: 0.2.7
+  executor-kit:
+    area: conc
+    status: draft
+    notes: "Estate async runtime lane: completion-first executor core + io_uring driver over uring-kit (ADR-0001)."
+    crates:
+      - exec-core
+      - exec-driver
+    docs:
+      tier: k
   aether-core:
     area: app
     status: dormant
