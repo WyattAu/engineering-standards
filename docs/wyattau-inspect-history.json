@@ -1,0 +1,285 @@
+{
+ "fmt": "estate.data",
+ "ver": 1,
+ "kind": "kp.seo.gsc-inspect",
+ "data": {
+  "samples": [
+   {
+    "capturedAt": "2026-12-10T02:42:07.907Z",
+    "results": [
+     {
+      "url": "https://wyattau.com/",
+      "verdict": "PASS",
+      "coverage": "Submitted and indexed",
+      "indexing": "INDEXING_ALLOWED",
+      "googleCanonical": "https://wyattau.com/",
+      "userCanonical": "https://wyattau.com/",
+      "sitemapRef": null
+     },
+     {
+      "url": "https://wyattau.com/network/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://wyattsnotes.wyattau.com/",
+      "verdict": "PASS",
+      "coverage": "Submitted and indexed",
+      "indexing": "INDEXING_ALLOWED",
+      "googleCanonical": "https://wyattsnotes.wyattau.com/",
+      "userCanonical": "https://wyattsnotes.wyattau.com/",
+      "sitemapRef": null
+     },
+     {
+      "url": "https://wyattsnotes.wyattau.com/hub/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://graceful.wyattau.com/docs/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://validkit.wyattau.com/docs/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://test-kit.wyattau.com/docs/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://fresco.wyattau.com/docs/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://vane.wyattau.com/docs/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://a11y-kit.wyattau.com/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://test-kit.wyattau.com/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://validkit.wyattau.com/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://shutdown-kit.wyattau.com/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://path-kit.wyattau.com/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://anim-kit.wyattau.com/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://throttle-kit.wyattau.com/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://breaker.wyattau.com/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://color-kit.wyattau.com/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://webauthn-kit.wyattau.com/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://keymoat.wyattau.com/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://physics.wyattau.com/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://ap.wyattau.com/physics/1-kinematics/",
+      "verdict": "PASS",
+      "coverage": "Submitted and indexed",
+      "indexing": "INDEXING_ALLOWED",
+      "googleCanonical": "https://ap.wyattau.com/physics/1-kinematics/",
+      "userCanonical": "https://ap.wyattau.com/physics/1-kinematics/",
+      "sitemapRef": null
+     },
+     {
+      "url": "https://ap.wyattau.com/computer-science/3-algorithms-and-programming/",
+      "verdict": "PASS",
+      "coverage": "Submitted and indexed",
+      "indexing": "INDEXING_ALLOWED",
+      "googleCanonical": "https://ap.wyattau.com/computer-science/3-algorithms-and-programming/",
+      "userCanonical": "https://ap.wyattau.com/computer-science/3-algorithms-and-programming/",
+      "sitemapRef": null
+     },
+     {
+      "url": "https://mathematics.wyattau.com/",
+      "verdict": "NEUTRAL",
+      "coverage": "Discovered - currently not indexed",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://dse.wyattau.com/",
+      "verdict": "NEUTRAL",
+      "coverage": "Crawled - currently not indexed",
+      "indexing": "INDEXING_ALLOWED",
+      "googleCanonical": "https://dse.wyattau.com/",
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://gcse.wyattau.com/",
+      "verdict": "NEUTRAL",
+      "coverage": "URL is unknown to Google",
+      "indexing": "INDEXING_STATE_UNSPECIFIED",
+      "googleCanonical": null,
+      "userCanonical": null,
+      "sitemapRef": null
+     },
+     {
+      "url": "https://ib.wyattau.com/",
+      "verdict": "NEUTRAL",
+      "coverage": "Crawled - currently not indexed",
+      "indexing": "INDEXING_ALLOWED",
+      "googleCanonical": "https://ib.wyattau.com/",
+      "userCanonical": "https://ib.wyattau.com/",
+      "sitemapRef": null
+     },
+     {
+      "url": "https://tools.wyattau.com/",
+      "verdict": "NEUTRAL",
+      "coverage": "Crawled - currently not indexed",
+      "indexing": "INDEXING_ALLOWED",
+      "googleCanonical": "https://tools.wyattau.com/",
+      "userCanonical": "https://tools.wyattau.com/",
+      "sitemapRef": null
+     },
+     {
+      "url": "https://rust.wyattau.com/",
+      "verdict": "PASS",
+      "coverage": "Submitted and indexed",
+      "indexing": "INDEXING_ALLOWED",
+      "googleCanonical": "https://rust.wyattau.com/",
+      "userCanonical": "https://rust.wyattau.com/",
+      "sitemapRef": null
+     },
+     {
+      "url": "https://computer-science.wyattau.com/about/",
+      "verdict": "PASS",
+      "coverage": "Submitted and indexed",
+      "indexing": "INDEXING_ALLOWED",
+      "googleCanonical": "https://computer-science.wyattau.com/about/",
+      "userCanonical": "https://computer-science.wyattau.com/about/",
+      "sitemapRef": null
+     }
+    ]
+   }
+  ]
+ },
+ "updatedAt": "2026-12-10T02:42:07.907Z"
+}

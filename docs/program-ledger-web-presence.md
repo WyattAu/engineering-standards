@@ -202,3 +202,32 @@ self-resolves). hydrated deploy 88f7b99 (webmcp defer etc.) still
 queued while hosting01 is down; watchdog armed. NOTE: two repos
 renamed on GitHub (civitforge->CivitForge casing, evergreenimageregistry
 similar) - GitHub redirects pushes, update remotes at leisure.
+
+## 2026-12-10 addendum 4: indexation baseline (URL Inspection API)
+
+First indexation capture across 30 estate URLs (gsc-inspect-wyatt.mjs,
+adapted from the KP pattern into seo-playbook; estate.data envelope in
+docs/wyattau-inspect-history.json). Results:
+
+- INDEXED (7): apex /, wyattsnotes hub root, rust.wyattau.com,
+  computer-science.wyattau.com/about, ap physics/kinematics, ap
+  comp-sci/algorithms (the older content).
+- CRAWLED but not indexed (4): dse, ib, tools, mathematics homepages
+  - Google crawled and deferred on quality. This is the content-depth
+  lever: the schema-patterns sweep + January content work are the fix.
+- DISCOVERED not indexed (1): mathematics alternate state.
+- UNKNOWN to Google (18): /network/, /hub/ (both published Dec 9) and
+  ALL Dec 6-9 crate landings + doc sites — inside the not-yet-crawled
+  window. Discovery path exists (indexed hub links everything; 40
+  sitemaps registered). Re-inspect weekly; expect the unknown set to
+  drain. If still unknown after 3 weeks, escalate: internal-link
+  density from indexed pages, or GSC UI indexing requests.
+
+Rank tracking baseline (crawlkit rank, DuckDuckGo): 10 projects × 2
+keywords registered; first check = ZERO DDG visibility on all estate
+queries (expected for new indexations). Weekly `crawlkit rank check`
+in ~/.local/share/crawlkit-rank tracks the trend. Note: DDG rate-limits
+(403) on full-fleet checks — split or throttle future runs. GSC side:
+trailing-28d baseline (Dec 8 block): 1 click, 19 impressions, 8 pages
+with data. Network page /network/ linked from the indexed apex nav:
+discovery imminent.
