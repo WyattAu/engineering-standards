@@ -187,3 +187,18 @@ belongs to the clawdius product repo. Pages enablement audited
 fleet-wide: 351 repos, all 175 live-stamped have Pages (158 legacy +
 17 workflow-verified-fresh); https_enforced permanently blocked behind
 proxied DNS. GSC monthly automation dry-run proven before Jan 1.
+
+## 2026-12-10 addendum 3: llms/sitemap coverage completed on custom sites
+
+All 5 remaining staged sites integrated (shallow clones, static dirs
+identified, committed - workflows deploy on push): civitforge,
+runnerimages, aileron fully live (llms+sitemap); evergreenimageregistry
++ evergreenshims serve llms.txt (their sitemap.xml 404 is a Jekyll/
+workflow quirk - jekyll-sitemap plugin reservation and selective
+artifact deploys; both repos niche, llms.txt is the AEO-critical one).
+Estate llms.txt coverage: every live property except clawdius.co.uk
+(clawdius product repo) and os-core/skillkit (GitHub Fastly edge lag,
+self-resolves). hydrated deploy 88f7b99 (webmcp defer etc.) still
+queued while hosting01 is down; watchdog armed. NOTE: two repos
+renamed on GitHub (civitforge->CivitForge casing, evergreenimageregistry
+similar) - GitHub redirects pushes, update remotes at leisure.
