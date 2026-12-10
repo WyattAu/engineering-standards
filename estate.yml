@@ -6912,8 +6912,8 @@ repos:
       fork: true
   advent-of-code:
     area: research
-    status: support
-    notes: "Advent of Code solutions in Rust (2026 12-day format); workspace member runner is in-tree and unpublished. Public. Registered 2026-12-04 (council D5 bulk registration)."
+    status: personal
+    notes: "Advent of Code solutions in Rust (2026 12-day format); workspace member runner is in-tree and unpublished. Public. Registered 2026-12-04 (council D5 bulk registration). Status corrected to personal 2026-12-10 (audit sweep A follow-up): a personal challenge repo, not estate support; runner scaffold has no tests, so no gate is owed."
     crates: []
 
     _seen:
