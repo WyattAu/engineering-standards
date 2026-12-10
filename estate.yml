@@ -2028,38 +2028,49 @@ repos:
       invariants, round-trip byte equality, replay purity + manual-fold equality + volume
       monotonicity, loud version rejection, realistic gaps, and THE BORN CORPUS PIN: spec(1)
       tape FNV 0x8084_E017_4138_C58A. NEXT in the default order: F-06 GPU chart recorders, then
-      Q-01 candlesticks. ROADMAP REWRITTEN (2026-12-10, fresco 42438b5): docs/ROADMAP.md is now
-      the five-year sprint plan (2027-2031). Six 2-month sprints per year, themed arcs: 2027
-      product depth (scene-path effects, damage-aware presents behind an owner-approved ADR,
-      text depth, kestrel widget breadth, ScrollPane rebuild on the clip-layer model, a11y
-      round-trip); 2028 platform breadth (iOS spike with an owner go/no-go gate, input depth,
-      media in scenes, perf lab, virtualized lists); 2029 GPU-driven scale (dependency chase,
-      GPU text atlas revisit as an owner keep-or-revert gate, multi-window, effects
-      generalization, constrained hardware); 2030 ecosystem (inspector GUI, hot reload,
-      declarative DSL, animation, plugin boundaries); 2031 agent-native + longevity (fresco-mcp
-      v2, self-verifying dashboards, LTS, the decade test: the 2026 corpus byte-exact on 2031
-      hardware). The nine permanent contracts are encoded (corpus pins, oracle first, probe
-      contracts, tests skip only on device-creation failure, gates, ledger, dogfood first, one
-      dep per cycle, VERSIONS ARE OWNER-CALLED - agents propose minors only). The standard
-      sprint workflow is an SOP table (oracle design before code; evidence doctrine: headed
-      browser or readback, never headless capture of accelerated canvases). Quarterly roadmap
-      review; reality wins over the file. QUANT-SCALE CATALOG WRITTEN (2026-12-10, fresco
-      2084d47): docs/QUANT-SCALE-ROADMAP.md - every no-time-gate work item on the road to the
-      owner's massive quant workshop at scale. 36 items, 7 dependency-ordered phases: Phase 0
-      foundations (F-01 seeded synthetic tape generator, F-02 tape format versioning, F-03
-      replay cursor - deterministic replay over market data, F-04 damage-aware presents with the
-      agent-drafted-ADR standing default, F-05 scene-path effects, F-06 GPU chart recorders);
-      Phase 1 quant chart kit (Q-01 candlesticks, Q-02 equity/drawdown, Q-03 depth ladder, Q-04
-      correlation heatmap, Q-05 trade markers on the replay cursor, Q-06 chart interaction
-      contract); Phase 2 data widgets (D-01 100k-row virtualized table, D-02 real-time cell
-      updates, D-03 form widgets, D-04 tabs/menus/status, D-05 dockable panel framework); Phase
-      3 real-time architecture (R-01 feed framework generalization from the fleet-dash pattern,
-      R-02 staleness markers, R-03 recorded-feed playback); Phase 4 workshop shell (A-01
-      multi-panel workspace = the QuestHive migration destination, A-02 multi-window, A-03
-      command palette, A-04 strategy monitor); Phase 5 backtest replay (B-01 frame-exact
-      scrubbing UI, B-02 strategy comparison, B-03 trade blotter); Phase 6 scale lab (S-01
-      100-instrument bench, S-02 blotter <16ms gate, S-03 memory budgets, S-04 startup budget);
-      Phase 7 agent-native (M-01 workshop MCP tools, M-02 scenario tests, M-03 live ops
+      Q-01 candlesticks. F-06 SHIPPED (2026-12-10, fresco 70bcfa7, CI green, 585 tests):
+      ChartFx.painter is &mut dyn PaintBackend - every chart in the catalog (sparkline, bars,
+      +19 more) draws through the same contract on the CPU raster or the recorded GPU scene;
+      call sites coerce transparently. ORACLE: sparkline+bar chart via CPU raster vs GpuPainter
+      scene rendered offscreen - mean 6.21 (thin-line AA wedge; the test documents why per-block
+      caps punish 1-2px strokes, gate is mean <= 10 + worst <= 120 which catches missing or
+      misplaced charts). Charts dev-deps on paint-gpu-kit + vello (dev-only, no consumer-facing
+      change); dep-key lesson: the empty [lib] table in paint-gpu-kit makes cargo derive the
+      import name from the DEP KEY - use the fresco-paint-gpu-kit key (window-kit form).
+      Gate-gap lesson repeated: local clippy scoped to the touched crate missed the charts-lib
+      unused import - FULL workspace clippy is the only local gate that matches CI. Q-01
+      candlesticks is next in the default order. ROADMAP REWRITTEN (2026-12-10, fresco 42438b5):
+      docs/ROADMAP.md is now the five-year sprint plan (2027-2031). Six 2-month sprints per
+      year, themed arcs: 2027 product depth (scene-path effects, damage-aware presents behind an
+      owner-approved ADR, text depth, kestrel widget breadth, ScrollPane rebuild on the
+      clip-layer model, a11y round-trip); 2028 platform breadth (iOS spike with an owner
+      go/no-go gate, input depth, media in scenes, perf lab, virtualized lists); 2029 GPU-driven
+      scale (dependency chase, GPU text atlas revisit as an owner keep-or-revert gate,
+      multi-window, effects generalization, constrained hardware); 2030 ecosystem (inspector
+      GUI, hot reload, declarative DSL, animation, plugin boundaries); 2031 agent-native +
+      longevity (fresco-mcp v2, self-verifying dashboards, LTS, the decade test: the 2026 corpus
+      byte-exact on 2031 hardware). The nine permanent contracts are encoded (corpus pins,
+      oracle first, probe contracts, tests skip only on device-creation failure, gates, ledger,
+      dogfood first, one dep per cycle, VERSIONS ARE OWNER-CALLED - agents propose minors only).
+      The standard sprint workflow is an SOP table (oracle design before code; evidence
+      doctrine: headed browser or readback, never headless capture of accelerated canvases).
+      Quarterly roadmap review; reality wins over the file. QUANT-SCALE CATALOG WRITTEN
+      (2026-12-10, fresco 2084d47): docs/QUANT-SCALE-ROADMAP.md - every no-time-gate work item
+      on the road to the owner's massive quant workshop at scale. 36 items, 7 dependency-ordered
+      phases: Phase 0 foundations (F-01 seeded synthetic tape generator, F-02 tape format
+      versioning, F-03 replay cursor - deterministic replay over market data, F-04 damage-aware
+      presents with the agent-drafted-ADR standing default, F-05 scene-path effects, F-06 GPU
+      chart recorders); Phase 1 quant chart kit (Q-01 candlesticks, Q-02 equity/drawdown, Q-03
+      depth ladder, Q-04 correlation heatmap, Q-05 trade markers on the replay cursor, Q-06
+      chart interaction contract); Phase 2 data widgets (D-01 100k-row virtualized table, D-02
+      real-time cell updates, D-03 form widgets, D-04 tabs/menus/status, D-05 dockable panel
+      framework); Phase 3 real-time architecture (R-01 feed framework generalization from the
+      fleet-dash pattern, R-02 staleness markers, R-03 recorded-feed playback); Phase 4 workshop
+      shell (A-01 multi-panel workspace = the QuestHive migration destination, A-02
+      multi-window, A-03 command palette, A-04 strategy monitor); Phase 5 backtest replay (B-01
+      frame-exact scrubbing UI, B-02 strategy comparison, B-03 trade blotter); Phase 6 scale lab
+      (S-01 100-instrument bench, S-02 blotter <16ms gate, S-03 memory budgets, S-04 startup
+      budget); Phase 7 agent-native (M-01 workshop MCP tools, M-02 scenario tests, M-03 live ops
       console). Front-loaded decisions D1-D5 with standing defaults (damage ADR agent-drafted
       and proceeding; fresco desktop+web is the QuestHive migration destination; synthetic tapes
       are the corpus; publishing out of scope; taffy stays). Scale targets quantified: 100+
