@@ -489,3 +489,17 @@ IVV 1.20%, VOO 1.26%, IWB 1.55%, VTI 1.88%; widest RPD 56.3%, SLV
 37.4%, ARKK 35.6%, TUR 34.0%, EWY 29.5%. Example runner committed
 (16dcf72); a label-swap bug (deepest/shallowest) caught and fixed in
 the same run.
+
+## 2026-12-10 addendum 23: E-06 complete + conformance-kit published
+
+E-06 amm-core public split done: amm-core repo created (public,
+8725aac) from trade-tester's public-safe math core (MATH-SPEC +
+FullMath/v2/v3 + 25 tests passing standalone, 2 RPC-opt-in
+differentials ignored as designed). Leakage scan clean (no secrets,
+no strategy material; only provenance prose mentions trade-tester).
+Workspace-inherited Cargo fields inlined; registered (lint PASS);
+landing provisioned. Lean theorems THM-1..9 remain in trade-tester
+proofs/ by design (referenced by number). conformance-kit 0.1.0
+published to crates.io - now FOUR quant crates live: tape-kit,
+factors-kit, analytics-kit, conformance-kit. G-05 (the AMM math
+study) is now unblocked as a write-up; publication stays owner-gated.
