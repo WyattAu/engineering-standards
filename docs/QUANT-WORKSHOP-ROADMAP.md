@@ -365,6 +365,29 @@ Q5-2 (paper loop) --> Q9-3 (supervision)
 
 Pullable-anytime items (no dependency): Q1-1, Q5-1, Q8-4, Q9-1, Q10-1/Q10-2/Q10-3, and every Q2 kernel that has no plychart design-read pending.
 
+## Execution state (2026-12-10)
+
+| Sprint | State |
+|---|---|
+| Q1-1 data inventory | done (ff8ea19): 49 assets, 12 sources, 32 no-check rows triaged |
+| Q1-2 storage contract | pending (next: the design read over the inventory's schema drift) |
+| Q1-3/Q1-4/Q1-5 | pending |
+| Q2 kernels | pending |
+| Q3 backtest | pending |
+| Q4 risk | pending |
+| Q5-1 boundary review | done (e73725c): one real-money signer, 4 weaknesses found |
+| Q5-1 boundary fixes | in flight: carry arm-gate, canonical HALT, drill, stale adr signer |
+| Q5-2..Q5-4 | pending (gaps listed in the boundary doc) |
+| Q6/Q7/Q8 | pending |
+| Q9-1 research VM split | done (5096387): scripts + self-tests; the remote gate waits on the hosting01 outage |
+| Q10 docs | ongoing with each sprint |
+
+Data-freshness follow-up (from Q1-1): the tape watchdog's unsafe writer
+mappings fixed with a regression test, the Polymarket 46G tape now
+age-checked, 15 asset rows wired (no-check 32 -> 17), 5 retirement
+candidates archived reversibly (trade-tester bd31b49, ae63aa2, 73711b9;
+aff7b75).
+
 ## The workshop's own scorecard (re-measured each quarter)
 
 | Metric | Target direction |
