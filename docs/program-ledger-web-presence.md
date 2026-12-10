@@ -427,3 +427,19 @@ git rev, stockfish version for label runs); inline FIPS SHA-256,
 verified against sha256sum + FIPS vectors; updatedAt RFC3339. Commit
 d4929cc pushed. D-05's "reproducible from raw dump" half is BLOCKED:
 no raw Lichess dump exists locally.
+
+## 2026-12-10 addendum 18: weekly loop (WF-1) run
+
+estate-health-sweep: 224 properties, 6 FAIL on 5 hosts (was 13/11 at the
+last baseline; clawdius.co.uk now resolves through CF correctly from
+the sweep's resolver, its remaining items are the product repo's).
+Fixed this pass: ldir pages workflow now ships docs/sitemap.xml (it
+copied only *.html/css/js; committed file was never deployed) - pushed;
+OmniLaTeX-template got llms.txt + sitemap.xml in docs/ - pushed (rule
+bypass noted by the remote). Remaining FAILs: evergreenimageregistry +
+evergreenshims sitemap (Jekyll quirk, documented), clawdius.co.uk
+llms/sitemap (product repo), ldir/omnilatex rebuild-pending.
+Indexation re-capture: slow under tonight's flaky network; script now
+retries the OAuth token fetch 5x (durable fix pushed to seo-playbook
+pattern). Rank check skipped: DDG 403 rate-limit risk on a full run;
+split halves queued.
