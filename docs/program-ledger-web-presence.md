@@ -349,3 +349,16 @@ python fixture annualised IR by 252 instead of sqrt(252) (fixed in
 the fixture — the Rust convention is the standard). 7/7 tests green.
 A-04 feeds W-13 (rolling beta heatmap), W-14 (tracking error), W-19
 (IR time series).
+
+## 2026-12-10 addendum 12: A-05/A-06 shipped
+
+analytics-kit tail+omega modules (A-05/A-06): Acklam probit (~1e-8
+abs, documented; no refinement pass in no_std), sample g1/g2
+moments, Cornish-Fisher adjusted VaR, omega ratio + threshold
+surface. Golden fixtures on real SPY daily returns: 95%/99% CF VaR,
+40-point interior omega curve (endpoints excluded: omega(min)=inf is
+non-JSON). Conventions recorded: CF expansion
+z + (z2-1)S/6 + (z3-3z)K/24 - (2z3-5z)S2/36; omega annualisation is
+mean x252 / (sd x sqrt252); probit tolerance 1e-7 (no-refinement).
+9/9 tests green (drawdown, hhi, envelope shape, 2 factor fixtures,
+omega surface, probit spot-check, wrong-sum rejection).
