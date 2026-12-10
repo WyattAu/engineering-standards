@@ -99,6 +99,8 @@ a.plain {{ color:#9fb0c8; }}
 
 
 def adopt(name):
+    if gh_get(f"repos/{ORG}/{name}/pages") is not None:
+        return f"SKIP {name} (Pages already enabled)"
     r = gh_get(f"repos/{ORG}/{name}") or {}
     topics = (gh_get(f"repos/{ORG}/{name}/topics") or {}).get("names", [])
     homepage = r.get("homepage") or ""
@@ -126,10 +128,13 @@ def adopt(name):
 
 
 def main():
-    audit = json.load(open(AUDIT))
-    targets = [r["name"] for r in audit
-               if not r["pages"] and not r["fork"] and not r["private"]
-               and r["name"] not in ("WyattAu", ".github")]
+    if len(sys.argv) > 1:
+        targets = [sys.argv[1]]
+    else:
+        audit = json.load(open(AUDIT))
+        targets = [r["name"] for r in audit
+                   if not r["pages"] and not r["fork"] and not r["private"]
+                   and r["name"] not in ("WyattAu", ".github")]
     print(f"{len(targets)} repos to provision")
     log = open(LOG, "w")
     done = 0

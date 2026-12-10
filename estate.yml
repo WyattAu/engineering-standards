@@ -6144,6 +6144,13 @@ repos:
       suture-tui: 5.1.1
       suture-vfs: 5.1.1
       suture-wasm-plugin: 0.1.1
+  tape-kit:
+    area: data
+    status: core
+    notes: "Market data tape format (quant workshop D-01): OHLCV i64 fixed-point @1e8 (no floats on the money-path storage layer), strictly monotonic unix-ms time, checked OHLC invariants, cadence-aware gap detection (weekend-aware daily), estate.data envelope codec (kind quant.tape.v1). no_std + alloc core, json feature std-only. Added 2026-12-10."
+    crates:
+      - tape-kit
+
   tantivy-ext:
     area: data
     status: support
