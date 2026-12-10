@@ -31,11 +31,15 @@
 #
 # Flagged by audit sweep C; owner follow-up pending. Do not batch-fix blind.
 #
-# 1. 12 core/support repos with no CI at all: advent-of-code, ai-memory,
-#    beat-list, competition-scout, context-standards, crypto-primitives,
-#    cryptopals, ferro-fresco-spike, homebrew-suture-merge-driver,
-#    santa-2026, sat-kit, uring-http-kit. (ai-memory was re-statused to
-#    fork in this pass; it was support at sweep time.)
+# 1. RESOLVED 2026-12-10 (sweep A follow-up): the 12 no-CI repos were
+#    triaged one by one. Gates added: beat-list (registry + script),
+#    crypto-primitives (rust-kit tier a), santa-2026 (tier b), sat-kit
+#    (tier b), uring-http-kit (tier b; feed-server has a pre-existing WIP
+#    compile break, documented in its ci.yml). Already had CI:
+#    context-standards (voice-lint), ai-memory (fork; upstream workflows).
+#    Re-classed with no gate owed: advent-of-code -> personal,
+#    competition-scout -> personal, cryptopals -> personal,
+#    ferro-fresco-spike -> dormant, homebrew-suture-merge-driver -> infra.
 # 2. 18 invisible-public repos still carry support status, which
 #    contradicts their invisibility; needs an enumeration pass before
 #    any re-statusing.
