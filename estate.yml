@@ -6920,8 +6920,8 @@ repos:
       last_push: "2026-11-24"
   competition-scout:
     area: dx
-    status: support
-    notes: "Automated competition and leaderboard venue scout: SQLite-backed, runs daily. Shell, not a Rust crate. Not cloned locally at registration. Registered 2026-12-04 (council D5 bulk registration)."
+    status: personal
+    notes: "Automated competition and leaderboard venue scout: SQLite-backed, runs daily. Shell, not a Rust crate. Not cloned locally at registration. Registered 2026-12-04 (council D5 bulk registration). Status corrected to personal 2026-12-10 (audit sweep A follow-up): a 200-line local automation script with a hardcoded home-dir DB path, no tests; no gate owed."
     crates: []
 
     _seen:
