@@ -4779,8 +4779,8 @@ repos:
       last_push: "2026-05-27"
   homebrew-suture-merge-driver:
     area: infra
-    status: support
-    notes: "Homebrew tap for the suture git merge driver."
+    status: infra
+    notes: "Homebrew tap for the suture git merge driver. Status corrected to infra 2026-12-10 (audit sweep A follow-up): one Formula .rb packaging the driver from WyattAu/suture; no code of its own, so no gate is owed."
 
     _seen:
       last_push: "2026-11-20"
