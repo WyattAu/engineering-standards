@@ -173,3 +173,17 @@ found real problems the plumbing audits never saw:
   stuck waiting/failure >20 min. Self-recovers when hosting01 returns
   (VMs onboot). LESSON: single-runner centralization was a SPOF —
   dual-runner redundancy is the convention now.
+
+## 2026-12-10 addendum 2: site-projections (AEO standard on custom sites)
+
+site-projections.py: uniform llms.txt + sitemap.xml generation from
+live link discovery for the 10 bespoke custom sites (staged under
+site-projections/). Integrated and LIVE: poolkit (gh-pages tree edit),
+shroom-theme + ldir (docs/ static), engineering-standards (site/public,
+Astro), morph (site/ static). Staged awaiting integration (no local
+clone or product-lane pipeline): civitforge, evergreenimageregistry,
+evergreenshims, runnerimages, aileron. clawdius.co.uk llms/sitemap
+belongs to the clawdius product repo. Pages enablement audited
+fleet-wide: 351 repos, all 175 live-stamped have Pages (158 legacy +
+17 workflow-verified-fresh); https_enforced permanently blocked behind
+proxied DNS. GSC monthly automation dry-run proven before Jan 1.

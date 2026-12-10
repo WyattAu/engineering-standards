@@ -1,0 +1,9 @@
+# shroom-theme
+
+> Shroom Space Theme - VS Code Color Theme
+
+## Pages
+
+- [home](https://shroom-theme.wyattau.com/)
+
+Part of the WyattAu estate: https://wyattsnotes.wyattau.com
