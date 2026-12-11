@@ -395,6 +395,15 @@ repos:
     _seen:
       last_push: "2026-11-20"
       private: true
+  reggap:
+    area: data
+    status: support
+    notes: "Registry-gap analysis: scrapes international company registries (UK Companies House bulk/API and Brazil CNPJ open data implemented; NL/NZ/US/JP/FR/AU/CA/ES planned; DE/IN/SG compliance-gated), finds NACE-division buckets underrepresented in the UK vs abroad (per-million penetration, multi-registry corroboration), mines business models from gap exemplars, and ranks UK feasibility on 7 weighted rubric metrics (legality .25 requires citations; combined = weighted sum, weights-hash stamped). Rust pipeline + Python scrapers; estate.data manifests on all raw pulls. Lives on the private Forgejo (forgejo.wyattau.com/WyattAu/reggap), not GitHub. Registered on sight 2026-12-11."
+    crates: []
+
+    _seen:
+      last_push: "2026-12-11"
+      private: true
   osint-kit:
     area: dx
     status: infra
