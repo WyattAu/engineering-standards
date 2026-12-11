@@ -46,7 +46,7 @@ def render(name: str, entry: dict) -> str:
     tier = docs.get("tier", "")
     crate_line = ", ".join(f"`{c}`" for c in crates) if crates else "none published"
     lines = [
-        f"# AGENTS.md — {name}",
+        f"# AGENTS.md: {name}",
         "",
         GEN_BEGIN,
         f"Generated {dt.date.today().isoformat()} from engineering-standards/estate.yml.",
