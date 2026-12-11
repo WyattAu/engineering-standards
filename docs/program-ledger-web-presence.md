@@ -590,3 +590,13 @@ semantic bug: recovery_index recorded the first new-high anywhere,
 which can precede the max-DD trough in multi-peak series; fixed to
 two-pass recovery of the max-DD episode. 22 tests green across the
 crate. I-02 (MATH-SPEC ladder runbook) drafted next.
+
+## 2026-12-10 addendum 32: roadmap additions per discussion
+
+ROADMAP-PRODUCTS.md drafted (owner-gated skeleton: RankHub/clawdius/
+QuestHive/Hosting surface inventories with staleness classes, prune
+queue, adoption protocol). Weekly cron (aut_266e5fe48001) now also
+runs quant-data-checksum --verify (D-06 joins the Monday heartbeat).
+docs/workflow-strategy-math.md: the MATH-SPEC ladder as canon
+(spec->proof->execution, differential testbed rules, N-01 summary,
+the std-prelude and ICMP-probe traps).
