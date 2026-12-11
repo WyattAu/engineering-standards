@@ -2351,7 +2351,22 @@ repos:
       silently relied on; all jobs pinned ubuntu-22.04). Local-gate lesson repeated:
       full-workspace clippy AFTER the last edit, not before. NOTE: an unrelated
       docs/ROADMAP-2027-2031.md edit sits unstaged in this repo from the same session - it
-      belongs to the roadmap rewrite commit flow.
+      belongs to the roadmap rewrite commit flow. A-01 SLICE 2 SHIPPED (2026-12-11, fresco
+      7bd2230, CI green on a clean runner): the correlation heatmap panel - panel_rects is a
+      4-panel split (replay top-right, ladder top-left, blotter bottom-left, correlation heatmap
+      bottom-right) and the workshop render adds Heatmap::draw_diverging over the B-02 compare
+      correlation matrix - the compare module wired into the composed surface for the first
+      time. Oracle: the layout test pins the 4-panel geometry (columns aligned, replay above
+      heatmap, ladder above blotter); render-once-per-input-change and double-render identity
+      hold with the heatmap included. Layout change = reviewed pin move (the 3-panel oracles
+      were the pre-heatmap layout). INFRA NOTE: the restart storm + shared-cache janitor wiped
+      ~/.cache/cargo-target mid-sweep twice; local sweeps died but per-crate reruns + CI on a
+      clean runner are the authoritative gates (CI passed 7bd2230). CATALOG STATE: Phase 0
+      complete, Phase 1 core complete (Q-01..Q-04), Phase 2 D-01/D-02 + blotter wiring complete,
+      Phase 4 A-01 two slices complete, Phase 5 B-01..B-03 complete. REMAINING: D-03/D-04/D-05
+      widget breadth, R-01..R-03 real-time architecture generalization, S-01 batched strips for
+      continuous cadence, the scale lab re-runs as regression gates. NEXT SESSION: D-03
+      order-ticket forms or A-01 slice 3 (panel titles + streaming heatmap updates).
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
