@@ -1,5 +1,8 @@
 # Quant workshop roadmap (untimed work)
 
+Status: companion detail. Strategic counterpart: `ROADMAP-2027-2031.md`
+(ACTIVE) and `ROADMAP-QUANT.md`; sprint detail: `ROADMAP-2026-2031.md`.
+
 The companion to `ROADMAP-2026-2031.md`. That document schedules the
 estate's maintenance and decisions around real dates. This one catalogs
 every piece of work that depends on NO date and NO external party: work
