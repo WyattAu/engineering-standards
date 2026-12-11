@@ -539,3 +539,13 @@ plan implied (quant_stress_test also exists). Verified live: /etf 200
 with both Holdings Overlap and Factor Exposure sections. The factory is
 now repetition: 7 widgets' worth of bindings already exist, so the
 remaining widget work is components + page sections, not WASM.
+
+## 2026-12-11 addendum 27: W-14 risk ratios live (third factory repetition)
+
+W-14 built and deployed (46c8c5c): EtfRiskRatios.tsx - Sharpe, Sortino,
+Calmar, Treynor, ann return/vol, max/current drawdown from
+quant_risk_ratios (shared WASM). Verified live: /etf 200 carrying
+Factor Exposure + Holdings Overlap + Risk Ratios sections. The factory
+loop is now mechanical: find an existing binding (33 quant exports),
+write the component, section, tsc/biome, detached build+wrangler,
+verify prod.
