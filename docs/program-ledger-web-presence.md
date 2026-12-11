@@ -549,3 +549,11 @@ Factor Exposure + Holdings Overlap + Risk Ratios sections. The factory
 loop is now mechanical: find an existing binding (33 quant exports),
 write the component, section, tsc/biome, detached build+wrangler,
 verify prod.
+
+## 2026-12-11 addendum 28: W-13 rolling factor heatmap live
+
+W-13 built and deployed (1983f37): EtfRollingFactor.tsx - rolling
+mkt/smb/hml betas as color strips (60d window, 5d step, gold=positive
+/ red=negative, scaled to the displayed slice). Verified live: /etf
+carries Factor Exposure + Holdings Overlap + Risk Ratios + Rolling
+Factor. Four widgets wired today; the factory checklist holds.
