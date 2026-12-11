@@ -2129,7 +2129,21 @@ repos:
       cadence). The quant workshop's live surface now exists end to end: synthetic tape in,
       streaming cells, windowed paint, skip-gated present. NEXT: B-01 the backtest replay UI
       (replay cursor + tape-kit + chart kit are all in place), A-01 the workshop shell around
-      it. D-01 SHIPPED (2026-12-10, fresco 562844f, CI green, 591 tests): Table renders a
+      it. B-01 SHIPPED (2026-12-11, fresco 5f42f71, CI green, 617 tests): the replay module - an
+      SMA-crossover strategy over a tape-kit tape with state at bar N as a PURE FUNCTION of the
+      prefix: ReplayFrame (prefix closes, per-bar equity, position, trade log, realized).
+      Oracles: purity (same n, same frame), scrub determinism (50 -> 100 -> 50 identical),
+      tape-length clamping, SMA baseline, and the equity curve verified against an INDEPENDENT
+      FOLD. THE FOLD ORACLE CAUGHT A REAL STRATEGY BUG: replay recorded realized PnL but never
+      credited it into cash - the equity curve ignored closed-trade results (replay's equity
+      said 10000 flat while replay's own trade log showed -11.57 realized). Cash credited on
+      exit. THE REPLAY BIN: auto-scrubs the cursor over the tape rendering the equity chart +
+      state line (bars/position/trades/realized/return) with the cursor bar at the scrub
+      position; ADR-0007 L0 skip applies (sig = cursor + dims - idle frames cost zero). The
+      determinism identity productized for quant research: scrub a backtest frame-by-frame and
+      the state at N is provably the same every time. NEXT: A-01 the workshop shell
+      (multi-panel: replay, ladder, blotter, charts) or Q-05/Q-06 trade markers, then the scale
+      lab. D-01 SHIPPED (2026-12-10, fresco 562844f, CI green, 591 tests): Table renders a
       TableModel through &mut dyn WidgetRenderer with windowed paint - only visible rows drawn,
       only visible cells read. ORACLES (four): paint-count EQUALITY across a 50-row and a
       100_000-row model (cost independent of total rows), model access bounded to the window (a
