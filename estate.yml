@@ -2334,7 +2334,24 @@ repos:
       keep the GPU path alive through staleness episodes indefinitely. The GP-4 on-device
       acceptance number also landed: GPU-present frames ran at 0.9-13ms present cost in the
       healed windows vs the 7.4ms softbuffer baseline - parity, with the collapse deferred to
-      GPU-side scene painting. FORCE_GPU_DEBUG restored to shipping (false) post-run.
+      GPU-side scene painting. FORCE_GPU_DEBUG restored to shipping (false) post-run. BATCHED
+      DRAWDOWN + CI FIX SHIPPED (2026-12-10/11, fresco 56dab87 + CI fix, CI green incl.
+      experimental, 629 tests): the equity drawdown shading batched from 200 per-point strips
+      into ONE band polygon (HWM top edge left->right, curve bottom edge right->left, closed;
+      HWM >= curve always so the band is the exact drawdown region). SEAMS GONE: GPU parity
+      worst 147 -> 27 - the strip renderer's translucent boundary seams were double-composited
+      artifacts. THE PROBE LESSON: the drawdown-presence probe's r > 100 threshold only passed
+      off seam-stacking artifacts - recalibrated to red-dominance (r > 60, r > g+20, r > b+20),
+      the blend signature over the dark frame. Corpus pin moved (reviewed: batching is the
+      improvement). Visual evidence: falling curve with clean band between HWM and curve via the
+      opt-in EQUITY_DD_DUMP env. ORACLE-FIRST PAID TWICE IN ONE COMMIT: the first batched draft
+      zigzagged (top/bottom interleaved per point - a degenerate self-overlapping polygon
+      rendering nothing) and the probe caught it before ship. CI: the experimental job gains the
+      ALSA install step (the ubuntu-latest image roll removed the preinstalled headers it
+      silently relied on; all jobs pinned ubuntu-22.04). Local-gate lesson repeated:
+      full-workspace clippy AFTER the last edit, not before. NOTE: an unrelated
+      docs/ROADMAP-2027-2031.md edit sits unstaged in this repo from the same session - it
+      belongs to the roadmap rewrite commit flow.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
