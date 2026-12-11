@@ -516,3 +516,14 @@ deploy output must be read to the Deployment-complete line (a cut
 output means no deploy happened). Rank check half also ran without
 403s when spaced (3 projects: still zero DDG visibility everywhere -
 unchanged baseline, expected).
+
+## 2026-12-11 addendum 25: W-09 factor exposure widget (first factory wire-up)
+
+W-09 built: EtfFactorExposure.tsx (Solid) + etf.astro section +
+/data/ff-factors.json (3y FF daily factors published as a site asset -
+the first web consumer of the quant data spine). The regression runs in
+the shared WASM (quant_factor_regression already existed). tsc clean,
+biome clean (1 complexity warning). Commit af9e9c9; build+deploy
+detached. This proves the factory pattern: math (analytics-kit) ->
+wasm binding (widgets) -> component -> page, each layer independently
+tested.
