@@ -567,3 +567,14 @@ itself (runs 90907/90908 success), fresh dispatch 204. Lesson: probe
 with a port (SSH/PVE), never ICMP alone - the ping failure was the
 measurement, not the host. local wrangler deploys remain the documented
 fallback for workstation-side builds.
+
+## 2026-12-11 addendum 30: W-09/W-10/W-11/W-13/W-14/W-15 live — seven sections on /etf
+
+Final state verified in production: /etf carries Factor Exposure,
+Holdings Overlap, Risk Ratios, Rolling Factor, Market Regime, Pairs
+Signal, Kelly Position (all 200, ff-factors asset 200). The earlier
+"CI success but stale prod" mystery solved: Forgejo SKIPS the
+deploy-pages job when the runner queue is saturated (reported as
+success, description "Has been skipped") - the local wrangler deploy
+was the actual carrier. Page factory: seven sections, all
+fixture-backed math, each independently deployed and verified.
