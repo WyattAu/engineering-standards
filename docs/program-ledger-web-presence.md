@@ -527,3 +527,4 @@ biome clean (1 complexity warning). Commit af9e9c9; build+deploy
 detached. This proves the factory pattern: math (analytics-kit) ->
 wasm binding (widgets) -> component -> page, each layer independently
 tested.
+- W-09 verified LIVE 2026-12-11: /etf serves the Factor Exposure section, /data/ff-factors.json 200, deploy via detached build+wrangler (W09_DEPLOY_OK).
