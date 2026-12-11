@@ -578,3 +578,15 @@ deploy-pages job when the runner queue is saturated (reported as
 success, description "Has been skipped") - the local wrangler deploy
 was the actual carrier. Page factory: seven sections, all
 fixture-backed math, each independently deployed and verified.
+
+## 2026-12-10 addendum 31: products roadmap skeleton + N-03 property tests
+
+docs/ROADMAP-PRODUCTS.md drafted (owner-gated): surface inventory for
+RankHub / clawdius / QuestHive / Hosting with staleness classes and
+prune queue (12 relics + EWNZ-style dead tickers flagged); adoption is
+the owner's. N-03: proptest suites for analytics-kit (drawdown
+invariants, HHI bounds/rejection) — and the suite caught a real
+semantic bug: recovery_index recorded the first new-high anywhere,
+which can precede the max-DD trough in multi-peak series; fixed to
+two-pass recovery of the max-DD episode. 22 tests green across the
+crate. I-02 (MATH-SPEC ladder runbook) drafted next.
