@@ -2125,14 +2125,28 @@ repos:
       exactly the prefix of the trade log. Also: test-module indexing allow per AGENTS.md rule 4
       (tests may index; src may not). NEXT: A-01 the workshop shell (multi-panel: replay,
       ladder, blotter, heatmap, equity - all components exist), then the scale lab S-01..S-04.
-      D-02 SHIPPED (2026-12-11, fresco 27ae087, CI green, 605 tests): VecModel::set_cell
-      (change-detecting mutator: false on identical writes or out-of-range - callers skip the
-      repaint on false) and Table::render_cell (single-cell repaint over an existing surface: bg
-      cover then text via &mut dyn WidgetRenderer, zebra by absolute row, no-op out of view;
-      CellId struct keeps the arg count under the clippy limit). ORACLES (four): set_cell change
-      detection; partial-repaint surface BYTE-IDENTICAL to a fresh full render of the mutated
-      model everywhere (damage never visible); mid-scroll variant; out-of-view change invisible.
-      THE LESSON THE ORACLE TAUGHT: label_text draws glyphs over whatever is on the surface -
+      A-01 FIRST SLICE SHIPPED (2026-12-11, fresco 37fc626, CI green, 625 tests): the workshop
+      shell - fleet_dash::workshop composes the replay chart, the depth ladder, and the live
+      blotter into one multi-panel surface through a deterministic split layout (panel_rects:
+      replay right, ladder top-left, blotter bottom-left; sane-bounds oracle). ADR-0007 L0: a
+      signature over cursor + tick count + dims skips paint AND present whenever neither
+      changed. ORACLES (three): layout deterministic + sane bounds, renders once per input
+      change (identical inputs skip twice), double-render byte-identity for same-input
+      workshops, frame covers the full canvas. THE WORKSHOP BIN: winit shell, 1 Hz blotter
+      ticks, slow auto-scrub over the replay tape, frames-vs-renders logged. Multi-window and
+      docking remain future (D-05 panel framework). THE QUANT WORKSHOP NOW EXISTS END TO END:
+      synthetic tape -> streaming blotter -> depth ladder -> replay chart -> composed
+      multi-panel surface -> skip-gated present, every step oracled. NEXT: S-01.. S-04 scale lab
+      benches (the 100-instrument bench, blotter <16ms gate, memory budgets, startup budget),
+      D-03/D-04/D-05 widget breadth, B-02 overlay wiring into the workshop render. D-02 SHIPPED
+      (2026-12-11, fresco 27ae087, CI green, 605 tests): VecModel::set_cell (change-detecting
+      mutator: false on identical writes or out-of-range - callers skip the repaint on false)
+      and Table::render_cell (single-cell repaint over an existing surface: bg cover then text
+      via &mut dyn WidgetRenderer, zebra by absolute row, no-op out of view; CellId struct keeps
+      the arg count under the clippy limit). ORACLES (four): set_cell change detection;
+      partial-repaint surface BYTE-IDENTICAL to a fresh full render of the mutated model
+      everywhere (damage never visible); mid-scroll variant; out-of-view change invisible. THE
+      LESSON THE ORACLE TAUGHT: label_text draws glyphs over whatever is on the surface -
       render_cell without a bg cover let old glyphs bleed through the repainted cell (the
       byte-diff oracle caught it on the first run; the fix is an unconditional bg cover: surface
       color for even rows, zebra for odd). Also: em-dashes swept from the new files (AGENTS.md
