@@ -72,7 +72,7 @@ assertion this index exists to prevent.
 | Reproducibility input record | REPRODUCIBILITY.md | 11b | scripts/buildinfo.sh | advisory | 3 crates hash-verified |
 | Release policy and changelog | OMNI-CORE.md | 11 | scripts/release-gate.py | gated | 82/125 have CHANGELOG |
 | Release profile keys (release lto/codegen-units/strip) | OMNI-CORE.md | release profile canon | none | declared | 0 measured (2026-12-09) |
-| Crate measurement ladder (tier, benches, budgets, percentiles, laws) | OMNI-CORE.md | MS-1..MS-12 (docs/MEASUREMENT-STANDARD.md) | ext:dotfiles/.github/workflows/rust-kit.yml | advisory | 223 Rust repos (2026-12-10): benches 76, iai 26, percentile 7, alloc budgets 0, tier declared 0 |
+| Crate measurement ladder (tier, benches, budgets, percentiles, laws) | OMNI-CORE.md | MS-1..MS-12 (docs/MEASUREMENT-STANDARD.md) | ext:dotfiles/.github/workflows/rust-kit.yml | advisory | 225 Rust repos (2026-12-11): benches 77, iai 26, percentile 7, alloc budgets 12 repos, tier declared 24 repos |
 
 ## Quality
 
