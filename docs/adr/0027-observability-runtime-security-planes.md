@@ -1,5 +1,7 @@
 # ADR-0027: new kit planes: observability analytics, runtime introspection, security posture
 
+- **Date**: 2026-12-10
+
 Status: proposed 2026-12-10 (owner-directed) · Demarcates against: the quant program
 of record (`docs/ROADMAP-QUANT.md`, WS-0..WS-I) and its shipped kits (`tape-kit`,
 `analytics-kit`) · Freeze disposition: lifted for exactly the three planes named here;

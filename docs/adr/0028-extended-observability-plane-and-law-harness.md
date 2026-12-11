@@ -1,5 +1,7 @@
 # ADR-0028: extended observability plane: queueing decomposition, microarchitecture counters, memory forensics, SLO formalism, and the observability law harness
 
+- **Date**: 2026-12-10
+
 Status: proposed 2026-12-10 · Extends: ADR-0027 (adds crates to `rt-kit`, `obs-kit`,
 `stat-kit`; founds no new repos) · Origin: capability audit round 2, 2026-12-10 (45
 named capabilities; zero existing kit coverage; verified by source sweep).

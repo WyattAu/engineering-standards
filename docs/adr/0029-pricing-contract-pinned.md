@@ -1,5 +1,7 @@
 # ADR-0029: pricing contract pinned: Annual charges full list, Monthly truncates
 
+- **Date**: 2026-12-11
+
 Status: accepted 2026-12-11 · Origin: D1 discovery (money audit, 2026-12-04) · Owner: deferred a
 pricing change 2026-12-09; this ADR records the pin so the next agent does not "fix" it by accident.
 
