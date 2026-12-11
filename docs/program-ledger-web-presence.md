@@ -557,3 +557,13 @@ mkt/smb/hml betas as color strips (60d window, 5d step, gold=positive
 / red=negative, scaled to the displayed slice). Verified live: /etf
 carries Factor Exposure + Holdings Overlap + Risk Ratios + Rolling
 Factor. Four widgets wired today; the factory checklist holds.
+
+## 2026-12-11 addendum 29: hosting01 back (correction)
+
+hosting01 is UP (rebooted 2026-12-11 ~18:30 UTC; my ICMP-only probes had
+misreported it as down between checks). PVE UI 200, SSH OK, runner01 VM
+running and the hosting01-ci runner ONLINE - the Forgejo queue drained
+itself (runs 90907/90908 success), fresh dispatch 204. Lesson: probe
+with a port (SSH/PVE), never ICMP alone - the ping failure was the
+measurement, not the host. local wrangler deploys remain the documented
+fallback for workstation-side builds.
