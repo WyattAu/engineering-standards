@@ -528,3 +528,14 @@ detached. This proves the factory pattern: math (analytics-kit) ->
 wasm binding (widgets) -> component -> page, each layer independently
 tested.
 - W-09 verified LIVE 2026-12-11: /etf serves the Factor Exposure section, /data/ff-factors.json 200, deploy via detached build+wrangler (W09_DEPLOY_OK).
+
+## 2026-12-11 addendum 26: W-10 holdings overlap widget live
+
+W-10 built and deployed (2a00616): EtfOverlapMatrix.tsx ranks all funds
+by weighted overlap + Jaccard vs the active fund, math in shared WASM.
+Discovery: the WASM binding already existed (the rebuild flagged my
+duplicate definition) - the estate had more factory pieces than the
+plan implied (quant_stress_test also exists). Verified live: /etf 200
+with both Holdings Overlap and Factor Exposure sections. The factory is
+now repetition: 7 widgets' worth of bindings already exist, so the
+remaining widget work is components + page sections, not WASM.
