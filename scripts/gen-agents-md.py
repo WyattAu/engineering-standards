@@ -60,7 +60,7 @@ def render(name: str, entry: dict) -> str:
         f"| crates.io | {crate_line} |",
     ]
     if site:
-        lines.append(f"| site | {site} |")
+        lines.append(f"| site | <{site}> |")
     if tier:
         lines.append(f"| docs tier | {tier} |")
     lines += [
