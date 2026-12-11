@@ -1,3 +1,4 @@
+Status: ACTIVE (quant)
 # Quant Workshop Roadmap — the complete work inventory
 
 Companion to `ROADMAP-2027-2031.md` (which is calendar-gated). This

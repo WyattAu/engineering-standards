@@ -1,3 +1,4 @@
+Status: ARCHIVED
 # ROADMAP: loop 2
 
 Recreated 2026-10-05, after the research step in [LOOP.md](LOOP.md). Loop 1

@@ -1,3 +1,4 @@
+Status: ARCHIVED
 # Estate roadmap: measurement plane + canonical algorithms
 
 Status: proposed 2026-11-29 · Review by: 2027-02-27 (90d) · Origin: estate-wide

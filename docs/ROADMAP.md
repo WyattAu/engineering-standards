@@ -1,3 +1,4 @@
+Status: LEDGER
 # Estate roadmap 2027–2031: adoption, breadth, and the proof-carrying estate
 
 Status: proposed 2026-12-10 · supersedes the 2026-11-29 roadmap (preserved verbatim in

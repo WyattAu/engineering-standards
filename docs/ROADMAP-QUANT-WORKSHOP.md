@@ -1,3 +1,4 @@
+Status: SUPERSEDED by docs/ROADMAP-QUANT.md
 > **SUPERSEDED (2026-12-10)**: the quant program of record is now
 > `docs/ROADMAP-QUANT.md` (dependency-gated, WS-0..WS-I; shipped kits:
 > `tape-kit`, `analytics-kit`). This document remains for its unique
