@@ -503,3 +503,16 @@ proofs/ by design (referenced by number). conformance-kit 0.1.0
 published to crates.io - now FOUR quant crates live: tape-kit,
 factors-kit, analytics-kit, conformance-kit. G-05 (the AMM math
 study) is now unblocked as a write-up; publication stays owner-gated.
+
+## 2026-12-11 addendum 24: pending deploy completed locally
+
+The 88f7b99 perf/seo fixes (webmcp defer, datePublished, /offline
+robots disallow) were queued in Forgejo CI for two days while
+hosting01 stayed down. Built locally (detached, ~45 min under load
+~20) and deployed via wrangler: verified LIVE (all three markers in
+prod HTML/robots). Lessons: local astro builds are 20-40x slower under
+load than in a clean window - detach and wait, never block; wrangler
+deploy output must be read to the Deployment-complete line (a cut
+output means no deploy happened). Rank check half also ran without
+403s when spaced (3 projects: still zero DDG visibility everywhere -
+unchanged baseline, expected).
