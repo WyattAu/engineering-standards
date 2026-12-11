@@ -2101,18 +2101,33 @@ repos:
       (F-01..F-06), Phase 1 complete (Q-01..Q-04; Q-05 trade markers and Q-06 interaction
       contract remain as follow-ons to the replay cursor work in B-01), D-01 done. NEXT: D-02
       real-time cell updates (render_cell partial repaint, pairs with the damage layer),
-      Q-05/Q-06 with B-01 replay UI, A-01 workshop shell. D-01 SHIPPED (2026-12-10, fresco
-      562844f, CI green, 591 tests): Table renders a TableModel through &mut dyn WidgetRenderer
-      with windowed paint - only visible rows drawn, only visible cells read. ORACLES (four):
-      paint-count EQUALITY across a 50-row and a 100_000-row model (cost independent of total
-      rows), model access bounded to the window (a lazily-fetching model never sees a full
-      scan), scroll-strip BYTE identity (row 7 renders identically under any scroll - caught the
-      viewport-relative zebra first cut; stripes are absolute-row now), and double-render
-      determinism on both backends. TWO ORACLE-STABILITY LESSONS, estate-wide class: (1)
-      cross-RUN pins break on feature sets that swap the rasterizer (strip-renderer swaps
-      paint-kit's fill backend for a different still-valid AA) and on adapter selection under
-      parallel load (the device ladder lands on the fallback adapter, AA shifts slightly) - the
-      robust determinism oracle is same-run DOUBLE-RENDER equality per backend; (2) the
+      Q-05/Q-06 with B-01 replay UI, A-01 workshop shell. D-02 SHIPPED (2026-12-11, fresco
+      27ae087, CI green, 605 tests): VecModel::set_cell (change-detecting mutator: false on
+      identical writes or out-of-range - callers skip the repaint on false) and
+      Table::render_cell (single-cell repaint over an existing surface: bg cover then text via
+      &mut dyn WidgetRenderer, zebra by absolute row, no-op out of view; CellId struct keeps the
+      arg count under the clippy limit). ORACLES (four): set_cell change detection;
+      partial-repaint surface BYTE-IDENTICAL to a fresh full render of the mutated model
+      everywhere (damage never visible); mid-scroll variant; out-of-view change invisible. THE
+      LESSON THE ORACLE TAUGHT: label_text draws glyphs over whatever is on the surface -
+      render_cell without a bg cover let old glyphs bleed through the repainted cell (the
+      byte-diff oracle caught it on the first run; the fix is an unconditional bg cover: surface
+      color for even rows, zebra for odd). Also: em-dashes swept from the new files (AGENTS.md
+      DOC-STYLE rule 7 - ROADMAP 45, quant catalog 22). CATALOG STATE: Phase 0 complete, Phase 1
+      complete (Q-05/Q-06 fold into B-01), Phase 2: D-01 + D-02 complete, D-03 forms / D-04 tabs
+      / D-05 panel framework remain. NEXT: D-02 wiring into a streaming shell (the quant
+      workshop's live blotter), then B-01 replay UI, A-01 workshop shell. D-01 SHIPPED
+      (2026-12-10, fresco 562844f, CI green, 591 tests): Table renders a TableModel through &mut
+      dyn WidgetRenderer with windowed paint - only visible rows drawn, only visible cells read.
+      ORACLES (four): paint-count EQUALITY across a 50-row and a 100_000-row model (cost
+      independent of total rows), model access bounded to the window (a lazily-fetching model
+      never sees a full scan), scroll-strip BYTE identity (row 7 renders identically under any
+      scroll - caught the viewport-relative zebra first cut; stripes are absolute-row now), and
+      double-render determinism on both backends. TWO ORACLE-STABILITY LESSONS, estate-wide
+      class: (1) cross-RUN pins break on feature sets that swap the rasterizer (strip-renderer
+      swaps paint-kit's fill backend for a different still-valid AA) and on adapter selection
+      under parallel load (the device ladder lands on the fallback adapter, AA shifts slightly)
+      - the robust determinism oracle is same-run DOUBLE-RENDER equality per backend; (2) the
       cross-backend text wedge is REAL and now measured: CPU realfont vs GPU outline-flattened
       text at dense 13px table cells wedges mean 49.9/worst 155, bounded 60/200 with the
       font-pipeline unification as the text-kit follow-up. Workspace sweep green under parallel
