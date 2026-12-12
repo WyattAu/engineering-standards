@@ -2440,6 +2440,28 @@ repos:
       local coverage AA) - replaced with same-run double-render equality per state BEFORE
       merging, per the recorded doctrine. The forms render through dyn on either backend. D-03
       wiring into the workshop (order-ticket panel) is the follow-up slice.
+      D-03 WORKSHOP TICKET PANEL SHIPPED + SCRUB ORACLE DOCTRINE (2026-12-12, fresco
+      1f3cd29 + 88eb34b + 7f6e027): the composed workshop wires the D-03 order ticket as
+      the fifth panel (chart + heatmap + blotter + ticket + status bar); the compositor
+      signature now covers TICKET STATE (sym/qty/price bytes, side flag, error_code,
+      orders.len) so a ticket edit that misses the sig goes stale - the oracle caught
+      exactly that; form.rs grew error_code()/is_sell() accessors. ORACLE RESTRUCTURED to
+      the scrub-determinism pattern: cursor 50 -> 100 -> 50 byte-equal over the PANEL
+      REGION (y < h-22) - the status bar displays process counters (renders/skip ratio),
+      which are deliberately NOT scene state: a counter in the sig would defeat skipping,
+      and counter pixels are outside the determinism contract; counter behavior asserted
+      separately (exactly one compositor skip, renders == 6). PROD FIX riding the cycle:
+      the skip ratio was constant 0% (renders/renders) with no skip counter - Workshop
+      now counts skipped frames (skips() accessor) and the status bar shows the real
+      ratio; the ADR-0007 skip-ratio evidence was dead before this. THE LESSONS (three
+      red CI runs on the same oracle family, 617b762 f3/f4-None, 1f3cd29 pixels-assert,
+      88eb34b slicing lint): (1) full-frame byte-equality across a scrub can never hold
+      while any on-screen counter advances per render - scope determinism oracles to the
+      scene, assert counters separately; (2) `cargo test | grep | head` returns the LAST
+      command's exit status - a red commit reached main; gate pushes on the cargo exit
+      itself or pipefail; (3) clippy -D indexing_slicing applies to tests/ crates too -
+      use get(..) in region compares. Storm doctrine held: per-crate runs on the private
+      CARGO_TARGET_DIR + CI on a clean runner are the evidence.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
