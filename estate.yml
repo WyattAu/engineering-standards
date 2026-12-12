@@ -2376,33 +2376,48 @@ repos:
       widget breadth, R-01..R-03 real-time architecture generalization, S-01 batched strips for
       continuous cadence, the scale lab re-runs as regression gates. NEXT SESSION: D-03
       order-ticket forms or A-01 slice 3 (panel titles + streaming heatmap updates). BOTH
-      SHIPPED + SCALE GATE HARDENED (2026-12-11/12, fresco e22898b, CI green, 629 tests): A-01
-      slice 3 - panel title strips (REPLAY/ BOOK/BLOTTER/CORRELATION, content inset below each
-      strip) and STREAMING heatmap strategies (LiveStrategy: one session per workshop tick,
-      per-strategy seeds, correlation recomputed per render - the heatmap now streams with the
-      ticks; oracles: sessions grow per tick, correlation recomputes deterministically per tick
-      count, seeds diverge, titles + skip hold after streaming). S-03 SCALE GATE HARDENED: the
-      relative growth multiplier (3x) tripped on sweep-parallel load variance (measured 4.4x
-      loaded vs 0.7x alone - same code); the gate is now an ABSOLUTE late-window cap (1.5s
-      debug) which tolerates load but catches real superlinear growth (10x+). Relative timing
-      multipliers in sweeps are a recurring trap - absolute caps or alone-mode measurement only,
-      from now on. MEASURED (debug, loaded sweep): compose p50 ~200ms, blotter 100k windowed
-      ~130ms, late-window stable. Release numbers (idle run): compose p50 25ms, blotter p50
-      5.43ms, startup 37ms. NEXT: D-03 order-ticket forms, D-04 tabs/menus/status, D-05 panel
-      framework. Q-05 SHIPPED (2026-12-12, fresco af9c0ad, CI green, 641 tests):
-      draw_price_with_trades in the replay module - the close-price polyline, entry markers
-      (green up-triangles) and exit markers (red down-triangles) at the trade bars, and the
-      replay cursor as a vertical line - deterministic geometry, pixel-probe oracles: green
-      present in the entry column, red in the exit column, NO marker at a non-trade bar inside
-      the span, double-render equality, cursor line moves with the scrub. The marker y-position
-      is y_of(close[bar]) - the first probe searched the chart's vertical mid-band and missed;
-      column-scanning probes are the pattern. Q-06 interaction contract already proven (cursor
-      scrub determinism + cursor-moves-change-frame). Q-05/Q-06 COMPLETE. Wiring into the replay
-      bin (price+markers panel) is the follow-up slice. NEXT: D-03 forms follow-ups or A-01
-      slice 3, scale lab re-runs as regression gates. Q-05 WIRED INTO THE REPLAY BIN
-      (2026-12-12, fresco 30ae5d9, CI green): the replay shell renders the price series with
-      trade markers (draw_price_with_trades) + the state line, driven by the replay frame at the
-      cursor; FRESCO_REPLAY_DUMP env dumps the presented frame for visual verification. VERIFIED
+      SHIPPED (2026-12-12, fresco 3c2de33, CI green, 39 fleet-dash tests in the private-target
+      run): A-01 SLICE 3 - panel title strips (REPLAY/BOOK/BLOTTER/CORRELATION with content
+      inset below each), the correlation heatmap RECOMPUTED FROM THE STREAMING STRATEGIES
+      (LiveStrategy: one equity session per workshop tick, per-strategy seeds - the heatmap
+      streams with the ticks), and a STATUS BAR (cursor/ticks/renders/skip-ratio segments via
+      draw_status_bar through dyn WidgetRenderer). grid_rects (N-cell row-major grid) is the
+      D-05 SEAM toward the 12-panel scale target - the 4-panel split is grid(2,2) reordered.
+      Oracles: 4-panel geometry pins (columns aligned, replay above heatmap, ladder above
+      blotter), render-once-per-input-change with titles+heatmap+status bar included,
+      double-render identity for same-input workshops. INFRA: the restart storm wiped the shared
+      cargo cache mid-sweep twice; the private-target-dir workaround
+      (CARGO_TARGET_DIR=$HOME/.cache/cargo-target-fleetweb) verified fleet-dash standalone (39
+      tests, clippy 0) - documented pattern for cache-contention windows. NEXT: D-03
+      order-ticket forms (widget-kit), D-04 tabs/ menus/status as widget breadth, S-01 batched
+      strips if continuous cadence lands, the two device-held Android items. BOTH SHIPPED +
+      SCALE GATE HARDENED (2026-12-11/12, fresco e22898b, CI green, 629 tests): A-01 slice 3 -
+      panel title strips (REPLAY/ BOOK/BLOTTER/CORRELATION, content inset below each strip) and
+      STREAMING heatmap strategies (LiveStrategy: one session per workshop tick, per-strategy
+      seeds, correlation recomputed per render - the heatmap now streams with the ticks;
+      oracles: sessions grow per tick, correlation recomputes deterministically per tick count,
+      seeds diverge, titles + skip hold after streaming). S-03 SCALE GATE HARDENED: the relative
+      growth multiplier (3x) tripped on sweep-parallel load variance (measured 4.4x loaded vs
+      0.7x alone - same code); the gate is now an ABSOLUTE late-window cap (1.5s debug) which
+      tolerates load but catches real superlinear growth (10x+). Relative timing multipliers in
+      sweeps are a recurring trap - absolute caps or alone-mode measurement only, from now on.
+      MEASURED (debug, loaded sweep): compose p50 ~200ms, blotter 100k windowed ~130ms,
+      late-window stable. Release numbers (idle run): compose p50 25ms, blotter p50 5.43ms,
+      startup 37ms. NEXT: D-03 order-ticket forms, D-04 tabs/menus/status, D-05 panel framework.
+      Q-05 SHIPPED (2026-12-12, fresco af9c0ad, CI green, 641 tests): draw_price_with_trades in
+      the replay module - the close-price polyline, entry markers (green up-triangles) and exit
+      markers (red down-triangles) at the trade bars, and the replay cursor as a vertical line -
+      deterministic geometry, pixel-probe oracles: green present in the entry column, red in the
+      exit column, NO marker at a non-trade bar inside the span, double-render equality, cursor
+      line moves with the scrub. The marker y-position is y_of(close[bar]) - the first probe
+      searched the chart's vertical mid-band and missed; column-scanning probes are the pattern.
+      Q-06 interaction contract already proven (cursor scrub determinism +
+      cursor-moves-change-frame). Q-05/Q-06 COMPLETE. Wiring into the replay bin (price+markers
+      panel) is the follow-up slice. NEXT: D-03 forms follow-ups or A-01 slice 3, scale lab
+      re-runs as regression gates. Q-05 WIRED INTO THE REPLAY BIN (2026-12-12, fresco 30ae5d9,
+      CI green): the replay shell renders the price series with trade markers
+      (draw_price_with_trades) + the state line, driven by the replay frame at the cursor;
+      FRESCO_REPLAY_DUMP env dumps the presented frame for visual verification. VERIFIED
       VISUALLY: bars 7/200, flat position, no trades (pre-SMA history - matches replay(7)
       exactly), price polyline + cursor rendered. Two follow-ups recorded: (1) a cosmetic
       right-edge artifact in the composed frame (investigate), (2) the redraw-chain stall at
