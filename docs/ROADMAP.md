@@ -219,6 +219,9 @@ published artifacts, and the next roadmap is written from a fresh full audit.
 
 1. Pricing contract D1 (clawdius proration truncation): pinned, owner deferred 2026-12-09.
 2. chrono→jiff (O-11): scheduled 27Q3-S5; declined-with-ADR is an acceptable outcome.
+   Measured scope (2026-12-12): 54 repos with a DIRECT chrono dependency, 70 in lockfiles.
+   That makes it a multi-repo program, not a swap; the no-deadline stance stands until
+   the owner funds the program.
 3. Machete tier-A flip: needs candidates.yml entry (M-8 residual).
 4. E-3 wire-kit zero-dep mandate: scheduled 27Q3-S4.
 5. EvergreenShims foreign slice: unblocks EvergreenShims percentile migration + W-shims items.
