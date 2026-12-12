@@ -680,3 +680,12 @@ asset 200. The ETF_QUANT_PLAN front window is complete. Note: the
 Forgejo deploy-pages skip persists (success + "Has been skipped" on
 runner-saturated pushes) — the local wrangler path carried this deploy.
 Deployment truth rule: verify prod markers, never trust CI green alone.
+
+## 2026-12-12 addendum 37: kiln entry corrected; estate-studies example committed
+
+kiln registry entry rewritten against the README (commerce engine
+behind KP/Homebite, 22 crates: ecom-*/keel-*/ops-*). Discipline note:
+the original "Kiln Platform infra repo" note was written sight-unseen
+and was wrong (real: commerce engine). audit ERROR 0 maintained.
+estate_studies.rs example (G-01/G-03 runner) committed to
+analytics-kit (8e46b02 earlier; example committed separately).
