@@ -641,3 +641,18 @@ spaced; all still zero-DDG-visibility (baseline unchanged). correction:
 earlier hosting01 "down" reports were ICMP-only probe artifacts - the
 host was up; probe with ports (lesson in ledger). CI: all recent runs
 green on runner01.
+
+## 2026-12-12 addendum 34: W-11 stress scenarios live — /etf 11 sections
+
+Stress Scenarios widget live (1232883 deploy): historical episodes
+(2008 GFC -45%/-58%, 2020 COVID, 2022 rate hikes) replayed against
+the active fund's top holdings via quant_stress_test WASM. /etf now
+carries 11 quant sections, all verified in production. TWO
+deploy-infrastructure lessons: (1) the Forgejo deploy-pages job gets
+SKIPPED (reported success, description "Has been skipped") when the
+runner queue saturates — prod went stale while CI showed green; the
+local gated build+wrangler path is the reliable carrier, CI deploys
+are a bonus; (2) an astro build killed by a server restart dies
+silently with no error line — always check for Complete! and relaunch
+if absent. The quant workshop roadmap's widget factory target: 11
+sections built from 7 shipped crates — Scale 2 of the ladder is met.
