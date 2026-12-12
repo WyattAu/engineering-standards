@@ -616,3 +616,15 @@ tape-kit honestly demoted core->support pending real consumers
 (W-09's data asset is a format consumer, not a crate composition).
 Remaining DRIFT 3 = estate-integration pin bumps (in-flight lane).
 estate-audit ERROR 0.
+
+## 2026-12-12: /etf quant workshop page COMPLETE — 10 sections live
+
+Factor Exposure (W-09), Holdings Overlap (W-10), Risk Ratios (W-14),
+Rolling Factor Betas (W-13), Market Regime, Pairs Signal, Kelly
+Position Sizing, Style Box (W-15), Tail Risk CF VaR (W-17), Omega
+Surface (W-18) — all verified in production. The /data/ff-factors.json
+asset feeds the regression/style widgets. The ETF_QUANT_PLAN top-20
+unwired set is now: performance attribution (A-09 math done), sector
+rotation momentum (A-12), tail-dependence, forward rates, Black-
+Litterman, HRP, Kelly sizing, liquidity — each one component away.
+The quant workshop front window is live at scale.
