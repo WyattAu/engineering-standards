@@ -669,3 +669,14 @@ existing binding. Deploy-infrastructure note: Forgejo CI deploys are
 BONUS-only under runner contention (skipped-as-success under queue
 saturation); the gated local build+wrangler path is the carrier and
 has been 100% reliable across 6 deploys.
+
+## 2026-12-12 addendum 36: stress scenarios live — 12 quant sections complete
+
+Stress Scenarios widget deployed and verified: /etf carries all 12
+quant sections (Factor Exposure, Holdings Overlap, Risk Ratios,
+Rolling Factor, Market Regime, Pairs Signal, Kelly, Style Box, Tail
+Risk, Omega Surface, Stress Scenarios, Momentum vs SPY), ff-factors
+asset 200. The ETF_QUANT_PLAN front window is complete. Note: the
+Forgejo deploy-pages skip persists (success + "Has been skipped" on
+runner-saturated pushes) — the local wrangler path carried this deploy.
+Deployment truth rule: verify prod markers, never trust CI green alone.
