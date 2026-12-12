@@ -600,3 +600,19 @@ runs quant-data-checksum --verify (D-06 joins the Monday heartbeat).
 docs/workflow-strategy-math.md: the MATH-SPEC ladder as canon
 (spec->proof->execution, differential testbed rules, N-01 summary,
 the std-prelude and ICMP-probe traps).
+
+## 2026-12-11 addendum 31: audit triage round (23 errors -> 0)
+
+The concurrent sessions' registry additions (http-kit/sql-kit/
+executor-kit/leptos entries) carried schema violations + a name
+collision + an SPOF finding; triaged and fixed: (1) http-kit crates.io
+name TAKEN by lexoooooo/http-kit - crate renamed estate-http-kit,
+published 0.1.0, estate.yml updated; (2) sql-kit/http-kit published
+0.1.0/0.9.0; (3) docs blocks completed with status draft +
+last_audit 2026-12-10; (4) exec-compat/macros/tls claimed by
+executor-kit; (5) FORGEJO_ONLY downgrade in estate-audit for
+Forgejo-only repos (reggap -> info); (6) analytics-kit/factors-kit/
+tape-kit honestly demoted core->support pending real consumers
+(W-09's data asset is a format consumer, not a crate composition).
+Remaining DRIFT 3 = estate-integration pin bumps (in-flight lane).
+estate-audit ERROR 0.
