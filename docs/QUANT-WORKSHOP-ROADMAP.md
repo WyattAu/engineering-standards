@@ -376,7 +376,7 @@ Pullable-anytime items (no dependency): Q1-1, Q5-1, Q8-4, Q9-1, Q10-1/Q10-2/Q10-
 | Q1-2 storage contract | pending (next: the design read over the inventory's schema drift) |
 | Q1-3 quality gate | done: bar-store-kit 0.2.0 (`bar-quality` CLI + `quality` module, 4bef66a); first report `data-quality-report-2026-12-12.md` (a4d1258): 3 asset families quarantined, candles and BTCUSDT-1d healthy |
 | Q1-4/Q1-5 | pending |
-| Q2 kernels | Q2-1 done (num-linalg 0.2.0: qr, least_squares, eigen_symmetric - oracle + residual laws, kani guards, real iai counters); Q2-2..Q2-5 pending |
+| Q2 kernels | Q2-1 done (num-linalg 0.2.0: qr, least_squares, eigen_symmetric - oracle + residual laws, kani guards, real iai counters); Q2-3 done (num-stats 0.1.0: normal/t/chi2/F distributions, quantiles, p-values, bootstrap - table-value oracles, kani guards, iai counters; plychart's hand normal quantile/erf absorbed); Q2-2/Q2-4/Q2-5 pending |
 | Q3 backtest | pending |
 | Q4 risk | pending |
 | Q5-1 boundary review | done (e73725c): one real-money signer, 4 weaknesses found |

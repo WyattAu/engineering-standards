@@ -124,13 +124,15 @@ repos:
     site:
       url: https://num-kit.wyattau.com/
       status: live
-    notes: "Numerical computing kit: num-linalg (Gaussian elimination with partial pivoting, Cholesky for SPD; residual bounds are property-tested; plychart's 4x Gaussian elimination is the A2 absorb target). Added 2026-11-30."
+    notes: "Numerical computing kit: num-linalg (Gaussian elimination with partial pivoting, Cholesky for SPD; residual bounds are property-tested; plychart's 4x Gaussian elimination is the A2 absorb target), num-stats (normal/t/chi2/F distributions, quantiles, p-values, bootstrap; table-value oracles). Added 2026-11-30."
     crates:
       - num-linalg
+      - num-stats
 
     _seen:
-      last_push: "2026-12-11"
+      last_push: "2026-12-12"
       num-linalg: 0.2.0
+      num-stats: 0.1.0
   text-kit:
     area: infra
     status: support
