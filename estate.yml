@@ -4083,6 +4083,15 @@ repos:
       last_audit: "2026-12-10"
     _seen:
       last_push: "2026-12-11"
+  redis-kit:
+    area: conc
+    status: draft
+    notes: "Estate Redis client core: dependency-free RESP2 codec + connection layer (pool next)."
+    crates:
+      - redis-kit
+    docs:
+      tier: k
+
   sql-kit:
     area: conc
     status: support
