@@ -2375,7 +2375,21 @@ repos:
       Phase 4 A-01 two slices complete, Phase 5 B-01..B-03 complete. REMAINING: D-03/D-04/D-05
       widget breadth, R-01..R-03 real-time architecture generalization, S-01 batched strips for
       continuous cadence, the scale lab re-runs as regression gates. NEXT SESSION: D-03
-      order-ticket forms or A-01 slice 3 (panel titles + streaming heatmap updates).
+      order-ticket forms or A-01 slice 3 (panel titles + streaming heatmap updates). BOTH
+      SHIPPED + SCALE GATE HARDENED (2026-12-11/12, fresco e22898b, CI green, 629 tests): A-01
+      slice 3 - panel title strips (REPLAY/ BOOK/BLOTTER/CORRELATION, content inset below each
+      strip) and STREAMING heatmap strategies (LiveStrategy: one session per workshop tick,
+      per-strategy seeds, correlation recomputed per render - the heatmap now streams with the
+      ticks; oracles: sessions grow per tick, correlation recomputes deterministically per tick
+      count, seeds diverge, titles + skip hold after streaming). S-03 SCALE GATE HARDENED: the
+      relative growth multiplier (3x) tripped on sweep-parallel load variance (measured 4.4x
+      loaded vs 0.7x alone - same code); the gate is now an ABSOLUTE late-window cap (1.5s
+      debug) which tolerates load but catches real superlinear growth (10x+). Relative timing
+      multipliers in sweeps are a recurring trap - absolute caps or alone-mode measurement only,
+      from now on. MEASURED (debug, loaded sweep): compose p50 ~200ms, blotter 100k windowed
+      ~130ms, late-window stable. Release numbers (idle run): compose p50 25ms, blotter p50
+      5.43ms, startup 37ms. NEXT: D-03 order-ticket forms, D-04 tabs/menus/status, D-05 panel
+      framework.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
@@ -4173,6 +4187,16 @@ repos:
     _seen:
       last_push: "2026-12-09"
       barbican: 0.2.4
+  bar-store:
+    area: data
+    status: support
+    notes: "Versioned time-series storage (OHLCV bars and trade ticks) inside the estate.data envelope: append-only JSONL, strict row validation, strictly increasing timestamps, loud newer-version refusal, legacy tape aliases. Created 2026-12-12 for quant workshop sprint Q1-2; adopted by trade-tester's trading-kit candles loader. Added 2026-12-12."
+    crates:
+      - bar-store
+
+    _seen:
+      last_push: "2026-12-12"
+      bar-store: 0.1.0
   billing-kit:
     area: money
     status: support
