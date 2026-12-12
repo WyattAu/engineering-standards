@@ -383,7 +383,7 @@ Pullable-anytime items (no dependency): Q1-1, Q5-1, Q8-4, Q9-1, Q10-1/Q10-2/Q10-
 | Q5-1 boundary fixes | in flight: carry arm-gate, canonical HALT, drill, stale adr signer |
 | Q5-2..Q5-4 | pending (gaps listed in the boundary doc) |
 | Q6/Q7/Q8 | pending |
-| Q9-1 research VM split | done (5096387): scripts + self-tests; the remote gate waits on the hosting01 outage |
+| Q9-1 research VM split | done (5096387): scripts + self-tests; remote gate VERIFIED 2026-12-12 (verify-remote ran 52s on hosting01, fetched back, output confirmed) |
 | Q10 docs | ongoing with each sprint |
 
 Data-freshness follow-up (from Q1-1): the tape watchdog's unsafe writer
