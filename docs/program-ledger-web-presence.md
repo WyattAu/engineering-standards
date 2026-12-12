@@ -628,3 +628,16 @@ unwired set is now: performance attribution (A-09 math done), sector
 rotation momentum (A-12), tail-dependence, forward rates, Black-
 Litterman, HRP, Kelly sizing, liquidity — each one component away.
 The quant workshop front window is live at scale.
+
+## 2026-12-12 addendum 33: D-05 data acquisition running; rank checks split
+
+Lichess Nov-2026 rated-standard dump downloading to /fast/quant-data/
+lichess (30.9 GB, ~6.5 MB/s, ETA ~30-40 min from 12:00Z). Chained
+watcher (latent-oracle-data/scripts/shard-after-dl.sh, committed)
+auto-runs lo-data shard with estate defaults when the download lands,
+then the INFRA-006 manifest is written automatically. Rank checks:
+wyattau.com + a11y-kit + physics halves run clean without 403s when
+spaced; all still zero-DDG-visibility (baseline unchanged). correction:
+earlier hosting01 "down" reports were ICMP-only probe artifacts - the
+host was up; probe with ports (lesson in ledger). CI: all recent runs
+green on runner01.
