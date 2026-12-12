@@ -9,6 +9,7 @@ kits and checks its own drift against `estate.yml`, the registry of record.
 
 - [README](https://github.com/WyattAu/engineering-standards/blob/main/README.md): what this repo is for
 - [OMNI-CORE](https://github.com/WyattAu/engineering-standards/blob/main/OMNI-CORE.md): the family-wide contract templates implement
+- [CI-CORE](https://github.com/WyattAu/engineering-standards/blob/main/CI-CORE.md): the CI/CD contract (C1..C7) and its gate, `scripts/ci-audit.py`
 - [LOOP](https://github.com/WyattAu/engineering-standards/blob/main/LOOP.md): iteration log, doctrine, and the current contract
 - [PITFALLS](https://github.com/WyattAu/engineering-standards/blob/main/PITFALLS.md): lessons that must not be relearned
 - [COMPETITIVE-ANALYSIS](https://github.com/WyattAu/engineering-standards/blob/main/COMPETITIVE-ANALYSIS.md): market matrix vs leading templates

@@ -6,6 +6,21 @@ Material change means version bump + ADR + entry here
 (`STANDARDS-MODEL.md` SM-7, SPEC-CORE §5, AGENTS.md rule 6). A version bump
 lands in the header of every document that changed.
 
+## 0.10.0 - 2026-12-12
+
+- `CI-CORE.md` (C1..C7, PROPOSED): estate CI/CD contract per the
+  2026-12-12 audit (345 repos, 1,437 workflow files, 339 dirty:
+  590 HIGH / 1,819 MED): kit consumption, kit pin tags, permissions
+  floor, time hygiene, sprawl rules, CI-of-CI.
+- `scripts/ci-audit.py` (+ self-test, PASS; PyYAML): offline CI-CORE
+  machine check, full estate in 8.3 s; `--repo/--strict/--json`.
+- `.github/workflows/rust-kit.yml`: `ci-audit` advisory job scanning the
+  caller's workflow files (LOOP.md graduation after one loop).
+- ADR-0030 `docs/adr/0030-ci-core-contract.md` (Proposed); kit release
+  channel via `kit-v<major>` tags.
+- `STANDARDS-INDEX.md`: CI/CD contract row added (`advisory`); totals
+  61 concerns, 48 machine-checked, 14 advisory.
+
 ## 0.9.0 - 2026-11-10
 
 - tier-route.py: OMNI CI-tier router (traits + language -> tier, coverage floor, tooling; estate-tiers.json layer lookup), per context-standards routing-contract.

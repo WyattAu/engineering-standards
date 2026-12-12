@@ -709,3 +709,24 @@ jobs:
         run: cargo hack check --each-feature --no-dev-deps $PKG_FLAG
       - name: minimal versions resolve
         run: cargo +nightly hack check --no-dev-deps -Zminimal-versions $PKG_FLAG
+
+  ci-audit:
+    # CI-CORE contract conformance (CI-CORE.md C7, ADR-0030): permissions,
+    # timeouts, cache, kit pin policy on the CALLER's workflow files.
+    # Advisory for exactly one loop (LOOP.md graduation), then gating.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: fetch the canonical gate script (public repo, shallow)
+        run: |
+          git clone --depth 1 "https://github.com/WyattAu/engineering-standards" \
+            "$GITHUB_WORKSPACE/../engineering-standards"
+      - name: ci-audit (CI-CORE C1-C5)
+        shell: bash
+        run: |
+          python3 "$GITHUB_WORKSPACE/../engineering-standards/scripts/ci-audit.py" \
+            --repo "$GITHUB_WORKSPACE" --strict

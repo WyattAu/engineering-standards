@@ -24,11 +24,11 @@ printed, never silently passed.
 
 | Metric | Value |
 |---|---|
-| Concerns listed | 60 |
-| With a standard | 52 |
-| With a machine check | 47 |
+| Concerns listed | 61 |
+| With a standard | 53 |
+| With a machine check | 48 |
 | Gated | 31 |
-| Advisory | 13 |
+| Advisory | 14 |
 | Declared only | 9 |
 | No standard | 7 |
 
@@ -60,6 +60,7 @@ assertion this index exists to prevent.
 | Concern | Standard | Requirements | Gate | Enforcement | Adoption |
 |---|---|---|---|---|---|
 | Workflow security (pins, least privilege, injection) | OMNI-CORE.md | 10 | tool:zizmor | gated | 6/6 shared workflows clean |
+| CI/CD contract conformance (kit consumption, kit pins, permissions, timeouts, cache, sprawl) | CI-CORE.md | C1..C7 (ADR-0030) | scripts/ci-audit.py | advisory | 339/345 repos carry ≥1 finding; 590 HIGH, 1,819 MED (2026-12-12) |
 | Dependency adoption cooldown | DEPENDENCY-COOLDOWN.md | CD-1..CD-3 (OMNI-CORE 11d) | scripts/check-dependabot-cooldown.py | gated | 53/125 checkouts (estate sample) |
 | Update operations (grouping, auto-merge, stale closure) | none | none | none | none | 620 open PRs |
 | Runner hardening (egress policy) | OMNI-CORE.md | 11j | none | declared | 0/125 checkouts |
