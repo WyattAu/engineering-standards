@@ -2464,6 +2464,47 @@ repos:
       itself or pipefail; (3) clippy -D indexing_slicing applies to tests/ crates too -
       use get(..) in region compares. Storm doctrine held: per-crate runs on the private
       CARGO_TARGET_DIR + CI on a clean runner are the evidence.
+      CARGO_TARGET_DIR + CI on a clean runner are the evidence. CATALOG SWEEP SHIPPED
+      (2026-12-12, fresco 1963eaf..d7ccad1, CI green on a clean runner, main green end to end):
+      B-02 SHIPPED - OverlayChart (candles + overlay series on ONE shared scale: a curve above
+      every candle high stays in the rect, per-series normalization would clip; the shared-scale
+      oracle pins it), the chart catalog grows to 22 with rebaselined goldens, replay_set gives
+      the deterministic three-lookback strategy set (10/20/50, pairwise distinct on the seed
+      tape, prefix-monotone equity), and the replay bin renders the overlay panel plus
+      per-strategy returns. D-04 SHIPPED - the StatusBar widget kind (the workshop's evenly
+      spread segment strip promoted to the reusable renderer), the full a11y path
+      (A11yRole::StatusBar live region, accesskit Role::Status, joined-segment label), gallery
+      grows the tab strip + status bar, and chrome_oracle pins PER WIDGET (tab strip, select
+      closed, status bar) gated on the shaping feature per the gallery doctrine; the bar
+      measured width zero until text_of grew the joined-segments arm - the oracle caught the
+      empty render. R-01/R-02/R-03 SHIPPED - feed-kit (ADR-0008, app-support, std-only,
+      publish = false): named text/row feeds under the empty-is-not-error contract, bounded
+      round-robin composition FNV-pinned from feed sequence in, staleness as STATE (a stale
+      feed is named in Composition::stale and EXCLUDED - a panel renders the marker, never
+      stale data; ages are pure functions of the caller's ticks; an empty poll never refreshes
+      recency), the per-feed backpressure ledger charging each feed its own uncomposed
+      remainder, Recorder + HistoryFeed closing the determinism identity (live and replayed
+      sequences compose row-for-row identically); badge PIXELS defer to the first consuming
+      panel per the ADR boundary. D-05 CORE SHIPPED - the dock tree (Leaf/HSplit/VSplit,
+      ratios clamped 0.1..0.9, whole-pixel layouts that partition the viewport exactly) with
+      the ticket oracle: layout save/load ROUND-TRIP BYTE-EXACT plus canonical-save stability,
+      clamp-survives-round-trip, area-coverage + pairwise-disjoint proofs, malformed serials
+      rejected never guessed; splitter pointer routing lands with the workshop adoption.
+      ANDROID A53 EVIDENCE (post-fix, user-held then returned): fresh fresco-game APK built
+      from main (3.75MB, android_main verified by strings before install - the dropped-feature
+      root-cause check), installed + launched, the menu RENDERS (546 distinct colors, title +
+      text + button fills), and the PACING ROW is captured: 39 samples over ~3.5 minutes,
+      fps p50 35.4 p95 35.5 (steady, no decay), paint p50 2508us p95 2617us, present p50
+      7647us p95 7885us. The Pixel left USB mid-evidence (recurring); A53 input injection
+      never reaches the NativeActivity (window focus correct, touch and keys both dead) - the
+      Play-screen on-device transition stays pending the Pixel. THE LESSONS: (1) xbuild 0.2.0
+      needs --platform android --arch arm64 --format apk explicitly - a bare build also makes
+      a host appimage and dies on the cache-resolved bin path; (2) unpadded {:#x} baseline
+      prints eat leading nibbles and a misread constant ships a wrong pin - the hex
+      transcription burned a THIRD time, the touched pins now carry decimal literals and the
+      gallery bootstrap prints {:#018x}; (3) clippy -D applies to tests/ crates (get(..) not
+      [n], first() not get(0)); (4) feature-gate pins: the shaping feature changes glyph
+      bytes, exact pins assert only on the default feature set.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
