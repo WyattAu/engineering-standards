@@ -136,6 +136,13 @@ STATUSES = {
 # Published crates orphaned by deleted repositories: the publishing repo is
 # gone upstream, so no manifest entry can claim them. Candidates for yank or
 # ownership transfer; recorded so the audit reports intent, not an error.
+# Repos that intentionally live on the private Forgejo, not GitHub. The
+# missing-repo check downgrades these to info (the manifest entry is the
+# source of truth; see the entry's notes for the reason).
+FORGEJO_ONLY = {
+    "reggap": "lives on the private Forgejo, not GitHub (see estate.yml notes)",
+}
+
 UNCLAIMED_EXEMPT = {
     "omni-md": "publishing repo deleted; omni markdown tools pending yank-or-transfer decision",
     "omni-md-server": "publishing repo deleted; omni markdown tools pending yank-or-transfer decision",
@@ -149,6 +156,7 @@ COVERAGE_EXEMPT = {
     "vane-*": "separate product monorepo with its own test suite",
     "polyfont-*": "editor plugin family, dormant since 2026-05",
     "suture-*": "separate product monorepo, under evaluation (see estate.yml notes)",
+    "reggap": "lives on the private Forgejo, not GitHub (see estate.yml notes)",
     "crawlkit-*": "separate product monorepo with its own test suite",
     "ply*": "charting library, wasm-first",
     "resilient-fetch": "superseded by fetch-kit; kept pinned for the migration round",
@@ -662,7 +670,10 @@ def audit(man: Manifest, repos: list[dict], crates: dict, pins_by_repo: dict,
     missing_kind = "error" if sees_private else "info"
     for name in man.repos:
         if name not in gh:
-            if missing_kind == "error":
+            if name in FORGEJO_ONLY:
+                add("info", name, "Forgejo-only repo (see estate.yml notes)",
+                    "no GitHub surface by design")
+            elif missing_kind == "error":
                 add("error", name, "manifest lists a repo GitHub does not return",
                     "archive it, or fix the name")
             else:

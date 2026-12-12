@@ -3966,38 +3966,49 @@ repos:
       actor-kit: 0.2.7
   executor-kit:
     area: conc
-    status: draft
+    status: support
     notes: "Estate async runtime lane: completion-first executor core + io_uring driver over uring-kit (ADR-0001)."
     crates:
       - exec-core
       - exec-driver
+      - exec-compat
+      - exec-macros
+      - exec-tls
     docs:
       tier: k
+      status: draft
+      last_audit: "2026-12-10"
     _seen:
       last_push: "2026-12-11"
       exec-core: 0.1.0
       exec-driver: 0.1.0
+      exec-compat: 0.1.0
+      exec-macros: 0.1.0
+      exec-tls: 0.1.0
   http-kit:
     area: conc
-    status: draft
-    notes: "Estate HTTP/1.1 protocol core: incremental parsing, canonical responses, runtime-agnostic router."
+    status: support
+    notes: "Estate HTTP/1.1 protocol core: incremental parsing, canonical responses, runtime-agnostic router. Crate renamed estate-http-kit 2026-12-11 (crates.io http-kit name taken by a third party)."
     crates:
-      - http-kit
+      - estate-http-kit
     docs:
       tier: k
+      status: draft
+      last_audit: "2026-12-10"
     _seen:
       last_push: "2026-12-11"
   sql-kit:
     area: conc
-    status: draft
+    status: support
     notes: "Estate SQL protocol core: dependency-free PostgreSQL v3 wire codec."
     crates:
       - sql-kit
     docs:
       tier: k
+      status: draft
+      last_audit: "2026-12-10"
     _seen:
       last_push: "2026-12-11"
-      sql-kit: 0.1.0
   aether-core:
     area: app
     status: dormant
@@ -6394,9 +6405,31 @@ repos:
       suture-tui: 5.1.1
       suture-vfs: 5.1.1
       suture-wasm-plugin: 0.1.1
+  factors-kit:
+    area: money
+    status: support
+    notes: "Factor and macro rate series (quant workshop D-04): Fama-French daily factors + FRED DGS3MO as estate.data envelopes in bp storage, window alignment carries last-rate forward. Consumed by analytics-kit A-03. Added 2026-12-10."
+    crates:
+      - factors-kit
+
+    _seen:
+      last_push: "2026-12-10"
+      factors-kit: 0.1.0
+  lru-policy:
+    area: data
+    status: support
+    notes: "Synchronous LRU eviction policy: intrusive, no_std. Added 2026-12-11 (landing auto-provisioned 2026-12-10)."
+    crates:
+      - lru-policy
+
+  kiln:
+    area: obsv
+    status: support
+    notes: "Kiln Platform infra repo (distinct from kiln-metrics). Added 2026-12-11 to clear the audit's missing-repo finding."
+
   tape-kit:
     area: data
-    status: core
+    status: support
     notes: "Market data tape format (quant workshop D-01): OHLCV i64 fixed-point @1e8 (no floats on the money-path storage layer), strictly monotonic unix-ms time, checked OHLC invariants, cadence-aware gap detection (weekend-aware daily), estate.data envelope codec (kind quant.tape.v1). no_std + alloc core, json feature std-only. Added 2026-12-10."
     crates:
       - tape-kit
@@ -6406,7 +6439,7 @@ repos:
       tape-kit: 0.1.0
   analytics-kit:
     area: money
-    status: core
+    status: support
     notes: "Portfolio analytics math core (quant workshop A-01/A-02): drawdown (max-DD, underwater series, recovery index) + HHI concentration on bp weights. Golden-fixture validated (N-02 pattern: independent python reference; the fixture caught a hand-computation error on adoption day). Modules land per the ETF_QUANT_PLAN ranks (A-03..A-12 queued). Added 2026-12-10."
     crates:
       - analytics-kit
@@ -6433,7 +6466,6 @@ repos:
 
     _seen:
       last_push: "2026-12-10"
-      amm-core: 0.1.0
   tantivy-ext:
     area: data
     status: support
