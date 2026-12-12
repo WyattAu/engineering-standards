@@ -2389,22 +2389,33 @@ repos:
       from now on. MEASURED (debug, loaded sweep): compose p50 ~200ms, blotter 100k windowed
       ~130ms, late-window stable. Release numbers (idle run): compose p50 25ms, blotter p50
       5.43ms, startup 37ms. NEXT: D-03 order-ticket forms, D-04 tabs/menus/status, D-05 panel
-      framework. D-03 SHIPPED (2026-12-11/12, fresco 538b222, CI green on a clean runner, 605+
-      tests locally): the order-ticket form in widget-kit (form.rs) - a DETERMINISTIC INPUT
-      STATE MACHINE: TicketKey sequence in (Char/Backspace/NextField/ToggleSide/Submit - the
-      shell maps platform events, tests drive keys directly), validated TicketOrder out (sym
-      nonempty, qty positive integer, price positive finite). Validation reports rules in sym ->
-      qty -> price order (a later rule never masks an earlier one - the oracle pinned the
-      ordering). Draw through &mut dyn WidgetRenderer: title, three labeled field rows with
-      focus-highlighted boxes, BUY/SELL toggle buttons (active filled), SUBMIT (labeled invalid
-      when validation fails), error line after an invalid submit. ORACLES: typed sequence ->
-      validated order, per-rule rejection, side toggle, focus cycle, same-run DOUBLE-RENDER
-      equality for valid and invalid states, distinct pins between states,
-      error-line-appears-on-invalid-submit. THE LESSON APPLIED FROM THE TABLE ORACLE: the render
-      pins were cross-run FNV pins and failed on the runner (--all-features strip-renderer vs
-      local coverage AA) - replaced with same-run double-render equality per state BEFORE
-      merging, per the recorded doctrine. The forms render through dyn on either backend. D-03
-      wiring into the workshop (order-ticket panel) is the follow-up slice.
+      framework. Q-05 SHIPPED (2026-12-12, fresco af9c0ad, CI green, 641 tests):
+      draw_price_with_trades in the replay module - the close-price polyline, entry markers
+      (green up-triangles) and exit markers (red down-triangles) at the trade bars, and the
+      replay cursor as a vertical line - deterministic geometry, pixel-probe oracles: green
+      present in the entry column, red in the exit column, NO marker at a non-trade bar inside
+      the span, double-render equality, cursor line moves with the scrub. The marker y-position
+      is y_of(close[bar]) - the first probe searched the chart's vertical mid-band and missed;
+      column-scanning probes are the pattern. Q-06 interaction contract already proven (cursor
+      scrub determinism + cursor-moves-change-frame). Q-05/Q-06 COMPLETE. Wiring into the replay
+      bin (price+markers panel) is the follow-up slice. NEXT: D-03 forms follow-ups or A-01
+      slice 3, scale lab re-runs as regression gates. D-03 SHIPPED (2026-12-11/12, fresco
+      538b222, CI green on a clean runner, 605+ tests locally): the order-ticket form in
+      widget-kit (form.rs) - a DETERMINISTIC INPUT STATE MACHINE: TicketKey sequence in
+      (Char/Backspace/NextField/ToggleSide/Submit - the shell maps platform events, tests drive
+      keys directly), validated TicketOrder out (sym nonempty, qty positive integer, price
+      positive finite). Validation reports rules in sym -> qty -> price order (a later rule
+      never masks an earlier one - the oracle pinned the ordering). Draw through &mut dyn
+      WidgetRenderer: title, three labeled field rows with focus-highlighted boxes, BUY/SELL
+      toggle buttons (active filled), SUBMIT (labeled invalid when validation fails), error line
+      after an invalid submit. ORACLES: typed sequence -> validated order, per-rule rejection,
+      side toggle, focus cycle, same-run DOUBLE-RENDER equality for valid and invalid states,
+      distinct pins between states, error-line-appears-on-invalid-submit. THE LESSON APPLIED
+      FROM THE TABLE ORACLE: the render pins were cross-run FNV pins and failed on the runner
+      (--all-features strip-renderer vs local coverage AA) - replaced with same-run
+      double-render equality per state BEFORE merging, per the recorded doctrine. The forms
+      render through dyn on either backend. D-03 wiring into the workshop (order-ticket panel)
+      is the follow-up slice.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
