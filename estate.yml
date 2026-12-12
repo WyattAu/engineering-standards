@@ -6497,9 +6497,9 @@ repos:
       - lru-policy
 
   kiln:
-    area: obsv
-    status: support
-    notes: "Kiln Platform infra repo (distinct from kiln-metrics). Added 2026-12-11 to clear the audit's missing-repo finding."
+    area: app
+    status: core
+    notes: "The Rust commerce engine behind KP and Homebite (real-time, food-ops, multi-brand): ecom-* crates (auth/core/db/email/fulfilment/http/identity/import/mcp/notify/realtime/wallet/worker), keel-* compliance/landed-cost/pools/schedules, ops-* services. 22 in-repo crates; publishes pending. Added 2026-12-11; description corrected 2026-12-12 against the README (the first note was written sight-unseen)."
 
   tape-kit:
     area: data
