@@ -2389,7 +2389,22 @@ repos:
       from now on. MEASURED (debug, loaded sweep): compose p50 ~200ms, blotter 100k windowed
       ~130ms, late-window stable. Release numbers (idle run): compose p50 25ms, blotter p50
       5.43ms, startup 37ms. NEXT: D-03 order-ticket forms, D-04 tabs/menus/status, D-05 panel
-      framework.
+      framework. D-03 SHIPPED (2026-12-11/12, fresco 538b222, CI green on a clean runner, 605+
+      tests locally): the order-ticket form in widget-kit (form.rs) - a DETERMINISTIC INPUT
+      STATE MACHINE: TicketKey sequence in (Char/Backspace/NextField/ToggleSide/Submit - the
+      shell maps platform events, tests drive keys directly), validated TicketOrder out (sym
+      nonempty, qty positive integer, price positive finite). Validation reports rules in sym ->
+      qty -> price order (a later rule never masks an earlier one - the oracle pinned the
+      ordering). Draw through &mut dyn WidgetRenderer: title, three labeled field rows with
+      focus-highlighted boxes, BUY/SELL toggle buttons (active filled), SUBMIT (labeled invalid
+      when validation fails), error line after an invalid submit. ORACLES: typed sequence ->
+      validated order, per-rule rejection, side toggle, focus cycle, same-run DOUBLE-RENDER
+      equality for valid and invalid states, distinct pins between states,
+      error-line-appears-on-invalid-submit. THE LESSON APPLIED FROM THE TABLE ORACLE: the render
+      pins were cross-run FNV pins and failed on the runner (--all-features strip-renderer vs
+      local coverage AA) - replaced with same-run double-render equality per state BEFORE
+      merging, per the recorded doctrine. The forms render through dyn on either backend. D-03
+      wiring into the workshop (order-ticket panel) is the follow-up slice.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
     # need namespaced names (fresco-*) before the first publish.
