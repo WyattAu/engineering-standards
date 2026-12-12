@@ -656,3 +656,16 @@ are a bonus; (2) an astro build killed by a server restart dies
 silently with no error line — always check for Complete! and relaunch
 if absent. The quant workshop roadmap's widget factory target: 11
 sections built from 7 shipped crates — Scale 2 of the ladder is met.
+
+## 2026-12-12 addendum 35: W-16 momentum widget live — 11 sections on /etf
+
+W-16 built and deployed: EtfMomentum.tsx — 30-day ratio-form RS vs
+SPY as outperform/underperform bars, via quant_momentum WASM
+(analytics-kit A-12). Verified live. /etf now carries 11 sections;
+the ETF_QUANT_PLAN's front-window build-out is effectively complete —
+remaining top-20 items (performance attribution, sector rotation,
+tail-dependence, forward rates, BL/HRP) each need one component off an
+existing binding. Deploy-infrastructure note: Forgejo CI deploys are
+BONUS-only under runner contention (skipped-as-success under queue
+saturation); the gated local build+wrangler path is the carrier and
+has been 100% reliable across 6 deploys.
