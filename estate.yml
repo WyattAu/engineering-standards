@@ -4187,16 +4187,16 @@ repos:
     _seen:
       last_push: "2026-12-09"
       barbican: 0.2.4
-  bar-store:
+  bar-store-kit:
     area: data
     status: support
-    notes: "Versioned time-series storage (OHLCV bars and trade ticks) inside the estate.data envelope: append-only JSONL, strict row validation, strictly increasing timestamps, loud newer-version refusal, legacy tape aliases. Created 2026-12-12 for quant workshop sprint Q1-2; adopted by trade-tester's trading-kit candles loader. Added 2026-12-12."
+    notes: "Versioned time-series storage (OHLCV bars and trade ticks) inside the estate.data envelope: append-only JSONL, strict row validation, strictly increasing timestamps, loud newer-version refusal, legacy tape aliases. Created 2026-12-12 for quant workshop sprint Q1-2; the crate is bar-store-kit because 'bar-store' is taken on crates.io by an unrelated project (the on-disk kind stays bar-store.<symbol>.<interval>). Adopted by trade-tester's trading-kit candles loader. Added 2026-12-12."
     crates:
-      - bar-store
+      - bar-store-kit
 
     _seen:
       last_push: "2026-12-12"
-      bar-store: 0.1.0
+      bar-store-kit: 0.1.0
   billing-kit:
     area: money
     status: support
