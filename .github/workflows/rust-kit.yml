@@ -121,6 +121,10 @@ on:
         required: false
         default: ""
         type: string
+    secrets:
+      ESTATE_TOKEN:
+        description: "PAT with read access to private estate siblings (only needed when an estate-siblings entry is private)"
+        required: false
 
 env:
   CARGO_TERM_COLOR: always
@@ -143,12 +147,17 @@ jobs:
         if: ${{ inputs.estate-siblings != '' }}
         env:
           ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
           for sibling in $ESTATE_SIBLINGS; do
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
@@ -189,12 +198,17 @@ jobs:
         if: ${{ inputs.estate-siblings != '' }}
         env:
           ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
           for sibling in $ESTATE_SIBLINGS; do
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
@@ -247,12 +261,17 @@ jobs:
         if: ${{ inputs.estate-siblings != '' }}
         env:
           ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
           for sibling in $ESTATE_SIBLINGS; do
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
@@ -315,12 +334,17 @@ jobs:
         if: ${{ inputs.estate-siblings != '' }}
         env:
           ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
           for sibling in $ESTATE_SIBLINGS; do
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
@@ -347,12 +371,17 @@ jobs:
         if: ${{ inputs.estate-siblings != '' }}
         env:
           ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
           for sibling in $ESTATE_SIBLINGS; do
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
@@ -395,10 +424,15 @@ jobs:
         if: ${{ inputs.estate-siblings != '' }}
         env:
           ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
           # The layer checker runs cargo metadata over the manifest, which
           # resolves path dependencies — the siblings must be present.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
           for sibling in $ESTATE_SIBLINGS; do
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
@@ -429,12 +463,17 @@ jobs:
         if: ${{ inputs.estate-siblings != '' }}
         env:
           ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
           for sibling in $ESTATE_SIBLINGS; do
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
@@ -462,12 +501,17 @@ jobs:
         if: ${{ inputs.estate-siblings != '' }}
         env:
           ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
           for sibling in $ESTATE_SIBLINGS; do
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
@@ -568,12 +612,17 @@ jobs:
         if: ${{ inputs.estate-siblings != '' }}
         env:
           ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
           for sibling in $ESTATE_SIBLINGS; do
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
@@ -759,12 +808,17 @@ jobs:
         if: ${{ inputs.estate-siblings != '' }}
         env:
           ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
           for sibling in $ESTATE_SIBLINGS; do
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
