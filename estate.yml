@@ -6007,6 +6007,17 @@ repos:
     _seen:
       last_push: "2026-03-20"
       private: true
+  obs-kit:
+    area: infra
+    status: support
+    site:
+      url: https://obs-kit.wyattau.com/
+      status: planned
+    notes: "Observability analytics plane (ADR-0027, layer L1): obs-sample (timestamped sample records, fixed-capacity ring views, nearest-rank reads with sample-count tiers, counter deltas, sampling adequacy) with the ADR-0028 law harness. Kit-freeze discipline: one crate fully done before the next. Created 2026-12-13."
+    crates: []
+
+    _seen:
+      last_push: "2026-12-13"
   percentile-kit:
     area: obsv
     status: core
