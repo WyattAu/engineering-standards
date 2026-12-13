@@ -4228,6 +4228,15 @@ repos:
     _seen:
       last_push: "2026-12-09"
       actor-kit: 0.2.7
+  engine-core:
+    area: conc
+    status: draft
+    notes: "IO engine contract: trait, tokens, buffer pool, IO vectors (platform-neutral)."
+    crates:
+      - estate-engine-core
+    docs:
+      tier: k
+
   executor-kit:
     area: conc
     status: support
