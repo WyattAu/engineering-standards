@@ -2667,6 +2667,24 @@ repos:
       gate with this evidence in hand. x build notes: --device implies the aab flow (the
       installable path is --platform android --arch arm64 --format apk); reruns of a CI run
       PIN the original reusable-workflow SHA (a fresh push re-resolves the tag).
+      PIN the original reusable-workflow SHA (a fresh push re-resolves the tag). PAINTBACKEND
+      SEND + SYNC SHIPPED (2026-12-13 late, fresco 0341713, CI green, the rustup checksum
+      failure before it was a runner transient): the 1.3.0 proposal's first item is DONE -
+      PaintBackend gains Send + Sync supertraits (both shipped backends are plain-data, the
+      bound is free in-tree), so charts' ChartFx regains the cross-thread half of the Q-03
+      either-path contract through &mut dyn PaintBackend. RefUnwindSafe does NOT restore
+      (GpuPainter holds a dyn AsRef<[u8]> font source with interior-mutability semantics -
+      release-scale field work); charts stays semver-excluded until the release, and the
+      exclusion list now also names fresco-paint-kit (trait_supertrait drift). The 1.3.0
+      release-side remaining items: WidgetKind non_exhaustive, the GpuPainter font-source
+      field work for full unwind parity, workspace 1.3.0 + CHANGELOG. ALSO CLOSED THIS
+      WINDOW: the S1 browser glass card (fresco-webdemo web feature, four wasm compile gates
+      green per the IO-lanes doctrine, build-only claim labelled), the S-01 batched-strips
+      polish SKIPPED per the rigor doctrine (the S-01 gate holds on both profiles; no
+      measured strip bottleneck - no optimization without a target), and osint-kit's red CI
+      root-caused to GitHub Actions BILLING (jobs blocked at start: payments failed or the
+      spending limit needs a raise - the owner fixes that in settings; repo content is
+      unaffected).
       scene-vs-upload effects parity measured 0 bad blocks / mean 0.00 on blur AND glass.
       bytes, exact pins assert only on the default feature set.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
