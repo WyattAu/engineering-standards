@@ -34,13 +34,21 @@ pinned-core runner ADR-0022 requires.
    table (criterion floor 2%, iai floor 0.5%), appends it to the step
    summary, and uploads the records as `bench-hub-results`.
 
+## iai summary
+
+`bench-hub iai-summary <file>...` reads raw iai-callgrind output and emits
+`bench metric value` lines, the grammar `ingest --iai` consumes. Both the
+head and the parent measurement are converted with it, so the summary
+grammar lives in bench-hub instead of an inline awk transform in the
+workflow.
+
 ## How the binary is obtained
 
 bench-hub is not published; the job builds it from source at a pinned rev:
 
 ```bash
 cargo install --locked --git https://github.com/WyattAu/bench-hub \
-  --rev 75df1784bba5dc752c0f7d14a2e7e1eb63610cee bench-hub
+  --rev 0fd095186158a16aea208e4766cba8fed4883d0c bench-hub
 ```
 
 An unpinned install would silently change behaviour with bench-hub HEAD. Bump
@@ -69,10 +77,9 @@ Known limits of the first loop:
   ordinary noise but not a different CPU model.
 - The parent commit must still compile with the current toolchain. When it
   does not, the job warns and stops (advisory).
-- iai's vertical summary is not bench-hub's grammar, so the job transforms
-  it to `bench metric value` lines with a small inline awk script. Moving
-  that into bench-hub (a native iai summary reader) is the follow-up that
-  removes the transform.
+- iai's vertical summary is not bench-hub's record grammar; the job now
+  converts it with `bench-hub iai-summary` (the inline awk transform is
+  gone).
 
 ## extra-apt
 
