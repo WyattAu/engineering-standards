@@ -121,3 +121,12 @@ spirit preserved as conditions instead of prohibition:
 - Sequencing anchor: first crates land as 2027 Q2-Q3 sprints per ROADMAP.md; obs-kit
   obsoletes nothing existing (percentile-kit keeps its time-blind tracker as the L0/L1
   hot-path sampler; obs-sample composes it with timestamps).
+
+## Amendment (2026-12-13): obs-sample layer reconciled to L2
+
+The layer table above assigns `obs-sample` L1. In practice it composes
+`percentile-kit`, which `estate-tiers.json` registers L2, and the layer rule
+forbids L1 depending on L2. The registry (docs/layers.md) is authoritative,
+so `obs-sample` is L2: registered in `estate-tiers.json`, declared in its
+Cargo.toml metadata, and documented in its REQUIREMENTS.md. The original
+assignment stays visible above per the supersession rule.

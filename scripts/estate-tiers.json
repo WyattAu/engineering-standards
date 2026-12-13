@@ -205,6 +205,7 @@
   "worker-kit": "L3",
   "ws-barbican": "L3",
   "ws-kit": "L2",
-  "xcp-core": "L1"
+  "xcp-core": "L1",
+  "obs-sample": "L2"
  }
 }
