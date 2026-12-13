@@ -24,12 +24,12 @@ printed, never silently passed.
 
 | Metric | Value |
 |---|---|
-| Concerns listed | 61 |
-| With a standard | 53 |
+| Concerns listed | 62 |
+| With a standard | 54 |
 | With a machine check | 48 |
 | Gated | 31 |
 | Advisory | 14 |
-| Declared only | 9 |
+| Declared only | 10 |
 | No standard | 7 |
 
 The enforcement rows (gated + advisory + declared + none) sum to the
@@ -85,6 +85,7 @@ assertion this index exists to prevent.
 | Formal verification | OMNI-CORE.md | 11f | tool:lake build + axiom audit | declared | oracle repos |
 | Fuzzing and property tests | none | none | none | none | 5/125 have fuzz targets |
 | Performance budgets | none | none | none | none | 0 |
+| Numeric representation, overflow, rounding, tolerance | docs/NUMERIC-STANDARD.md | NS-1..NS-27 | none | declared | 0 gated; 3 exemplars (trade-tester amm-core, type-fixed, double-entry) (2026-12-13) |
 
 ## Documentation
 
