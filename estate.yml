@@ -2533,6 +2533,35 @@ repos:
       (the relative-timing trap in its parallel form). REMAINING CATALOG: A-02 multi-window
       (window-kit support exists), M-01..M-03 ops console arc, S-01 batched strips as
       optional polish (all S gates hold).
+      optional polish (all S gates hold). THIRD SWEEP SHIPPED (2026-12-13, fresco
+      81d7c2e..6ccaaac, CI green through a701ee4, full workspace clippy clean): M-01 SHIPPED -
+      the workshop MCP tools (fresco-mcp v2 scope, quant-first): workshop_screenshot (frame
+      FNV = the screenshot oracle, optional BMP dump), workshop_query (bounded panel state),
+      workshop_interact (ordered action list: tick/cursor/ticket-key/splitter-move),
+      workshop_verify (rebuild + compare against the recorded hash - true verifies, false is
+      the drift alarm). STATELESS BY DETERMINISM: no session store - every call reconstructs
+      the workshop from its input sequence; the same sequence in, the same hash and state out
+      from any process at any time. Outputs bounded (hashes, counts, small vectors); pixels
+      leave only as named BMP dumps. M-03 SHIPPED - the live ops console: Workshop::
+      ops_snapshot() (ticks, sessions, cursor, orders, renders, skips, skip ratio, panels,
+      dock - the ADR-0007 health in one pure struct), draw_ops_console() renders the strip,
+      and the workshop_ops tool returns the snapshot JSON plus the strip's FNV hash (rendered
+      in fresco, consumed by agents). M-02 SHIPPED - deterministic scenario tests: the
+      workshop_scenario tool runs {name, seed, steps, assert} corpus artifacts (steps are the
+      M-01 actions, assert pins frame_fnv/orders/cursor/sessions/panels); three canonical
+      scenarios committed beside the crate (ticket-flow, replay-scrub, dock-arrange); a wrong
+      expectation fails LOUDLY with the check named (expected vs got per check); the action
+      driver is shared with workshop_interact so the tools cannot drift. A-02 SHIPPED -
+      multi-window: the workshop held ONE frame cache globally (window B's present evicted
+      window A's held frame - alternating windows re-rendered every flip); frames now live in
+      a per-dims cache bounded the S-03 way (MAX_WINDOWS 4, cleared wholesale on overflow),
+      the skip decision is per window (same sig AND same dims), one shared tick re-renders
+      every window, and each window's frames carry their own corpus pins; the winit side
+      (Vec<WindowAttrs> by window id to one sink) already existed. THE LESSON: the scenario
+      corpus was read at runtime and flaked solo-vs-parallel - include_str! compiles the
+      artifacts in (the btrfs invisible-window lesson applied at test-design time, not
+      after the second flake). REMAINING: the workshop multi-window bin wiring on device,
+      S-01 batched strips polish, ROADMAP.md five-year arcs beyond the quant catalog.
       bytes, exact pins assert only on the default feature set.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
