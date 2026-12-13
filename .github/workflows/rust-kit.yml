@@ -56,6 +56,11 @@ on:
         required: false
         default: false
         type: boolean
+      bench-ingest:
+        description: "Ingest bench output into bench-hub records and compare against the parent commit with noise floors (advisory first loop; needs bench-regression and/or iai). Records upload as run artifacts until a hosted store exists."
+        required: false
+        default: false
+        type: boolean
       machete:
         description: "Gate on unused dependencies via cargo-machete (opt-in until tier-A rollout)"
         required: false
@@ -86,6 +91,11 @@ on:
         required: false
         default: "ubuntu-latest"
         type: string
+      extra-apt:
+        description: "Space-separated extra apt packages appended to the Linux build-header provisioning in every job that installs system packages (e.g. 'webkit2gtk-4.1-dev libgtk-3-dev libsqlite3-dev libdbus-1-dev')"
+        required: false
+        default: ""
+        type: string
       embedded:
         description: "Add thumbv7em-none-eabihf check (no_std / embedded tier)"
         required: false
@@ -93,6 +103,11 @@ on:
         type: boolean
       package:
         description: "Restrict to one crate in a workspace (cargo -p <name>)"
+        required: false
+        default: ""
+        type: string
+      exclude:
+        description: 'JSON array of crates to --exclude, e.g. ["suture-py","suture-node"] (bindings needing python/node)'
         required: false
         default: ""
         type: string
@@ -130,6 +145,10 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_REGISTRIES_CRATES_IO_PROTOCOL: sparse
   PKG_FLAG: ${{ inputs.package != '' && format('-p {0}', inputs.package) || '' }}
+  EXCLUDE_FLAG: ${{ inputs.exclude != '' && format('--exclude {0}', join(fromJSON(inputs.exclude), ' --exclude ')) || '' }}
+  # Caller-declared system packages (extra-apt). Kept in env, never
+  # interpolated into run: text (zizmor template-injection class).
+  EXTRA_APT: ${{ inputs.extra-apt }}
   # Some caller repos commit a machine-local [build] target-dir (fleet dedup
   # convention); runners cannot create /home/wyatt/.cache, so override it to
   # a runner-safe path for every job. Env beats config.toml precedence.
@@ -177,18 +196,21 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
             sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
       - name: check (all-features, locked)
         if: ${{ inputs.all-features }}
-        run: cargo check --locked --all-features $PKG_FLAG
+        run: cargo check --locked --all-features $PKG_FLAG $EXCLUDE_FLAG
       - name: check (no-default-features, locked)
-        run: cargo check --locked --no-default-features $PKG_FLAG
+        run: cargo check --locked --no-default-features $PKG_FLAG $EXCLUDE_FLAG
 
   test:
     runs-on: ubuntu-latest
@@ -228,9 +250,12 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
             sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -248,10 +273,10 @@ jobs:
         if: ${{ inputs.all-features }}
         run: |
           cargo test --all-features --no-run $PKG_FLAG
-          cargo nextest run --all-features --retries 1 $PKG_FLAG
+          cargo nextest run --all-features --retries 1 $PKG_FLAG $EXCLUDE_FLAG
       - name: doctests (nextest does not run these)
         if: ${{ inputs.all-features }}
-        run: cargo test --doc --all-features $PKG_FLAG
+        run: cargo test --doc --all-features $PKG_FLAG $EXCLUDE_FLAG
 
   clippy:
     runs-on: ubuntu-latest
@@ -291,15 +316,18 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
             sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
       - name: clippy (deny warnings)
-        run: cargo clippy --all-features --all-targets -- -D warnings $PKG_FLAG
+        run: cargo clippy --all-features --all-targets $PKG_FLAG $EXCLUDE_FLAG -- -D warnings
       - name: clippy (pedantic — tier a)
         if: ${{ inputs.tier == 'a' }}
         # Pedantic findings are reported but must be fixed or allowed with
@@ -531,9 +559,12 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
             sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -646,9 +677,12 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
             sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -695,9 +729,12 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
             sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -726,9 +763,12 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
             sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -739,7 +779,7 @@ jobs:
       - name: miri (lib tests)
         env:
           MIRIFLAGS: ${{ inputs.miri-flags }}
-        run: cargo +nightly miri test --lib $PKG_FLAG
+        run: cargo +nightly miri test --lib $PKG_FLAG $EXCLUDE_FLAG
 
   # Model checking (roadmap A3). Exits nonzero on any harness failure;
   # the installed kani-verifier version is asserted against the pin so
@@ -787,9 +827,12 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
             sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -797,7 +840,7 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
       - name: wasm32 check
-        run: cargo check --locked --target wasm32-unknown-unknown --no-default-features $PKG_FLAG
+        run: cargo check --locked --target wasm32-unknown-unknown --no-default-features $PKG_FLAG $EXCLUDE_FLAG
 
   embedded:
     if: ${{ inputs.embedded }}
@@ -838,9 +881,12 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
             sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -851,7 +897,7 @@ jobs:
         # no_std tier: the crate must build core-only (extern crate alloc
         # allowed) for the Cortex-M4F target. Crates that pass this carry
         # `embedded: true` in their ci.yml call.
-        run: cargo check --locked --target thumbv7em-none-eabihf --no-default-features $PKG_FLAG
+        run: cargo check --locked --target thumbv7em-none-eabihf --no-default-features $PKG_FLAG $EXCLUDE_FLAG
 
   bench:
     if: ${{ inputs.bench-regression || inputs.iai }}
@@ -874,9 +920,12 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
             sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -894,10 +943,182 @@ jobs:
           python3 "$RUNNER_TEMP/.standards-budgets/scripts/check-budgets.py" --cwd .
       - name: iai benches (counter regressions gate; ADR-0022)
         if: ${{ inputs.iai }}
-        run: IAI_CALLGRIND_RUNNER="$HOME/.cargo/bin/iai-callgrind-runner" cargo bench $PKG_FLAG
+        # Tee keeps the gate: bash runs with -o pipefail, so cargo's exit
+        # status survives the pipe. The captured text is the bench-ingest
+        # job's iai input when bench-ingest is on.
+        run: |
+          set -o pipefail
+          IAI_CALLGRIND_RUNNER="$HOME/.cargo/bin/iai-callgrind-runner" \
+            cargo bench $PKG_FLAG 2>&1 | tee bench-iai.txt
       - name: criterion benches (wall-clock visibility, never a gate; ADR-0022)
         if: ${{ inputs.bench-regression }}
-        run: cargo bench $PKG_FLAG -- --save-baseline ci || true
+        run: cargo bench $PKG_FLAG $EXCLUDE_FLAG -- --save-baseline ci || true
+      - name: upload bench output (criterion)
+        # Interim store: run artifacts. A hosted results store is a later
+        # step (docs/bench-hub.md).
+        if: ${{ inputs.bench-ingest && inputs.bench-regression }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: bench-criterion
+          path: ${{ env.CARGO_TARGET_DIR }}/criterion
+          if-no-files-found: warn
+          retention-days: 7
+      - name: upload bench output (iai)
+        if: ${{ inputs.bench-ingest && inputs.iai }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: bench-iai
+          path: bench-iai.txt
+          if-no-files-found: warn
+          retention-days: 7
+
+  bench-ingest:
+    # bench-hub adoption (audit 2026-12-09 wave 2): ingest the bench job's
+    # output, measure the parent commit for a base record, and compare with
+    # explicit noise floors (criterion 2%, iai 0.5%). ADVISORY for one loop
+    # (AGENTS.md rule 3): the comparison is reported, never blocking, until
+    # the floors are measured on the estate runners. Records are run
+    # artifacts until a hosted store exists (docs/bench-hub.md).
+    if: ${{ inputs.bench-ingest && (inputs.bench-regression || inputs.iai) }}
+    needs: bench
+    runs-on: ${{ inputs.bench-runner }}
+    timeout-minutes: 90
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2  # the parent commit is checked out for the base record
+
+      # CI-CORE C4: toolchain + provisioning + cache, inlined (see bench).
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+      - name: provision Linux build headers (ALSA, fontconfig)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          need=0
+          pkg-config --exists alsa || { need=1; }
+          pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
+          if [ "$need" = "1" ]; then
+            sudo apt-get update
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+          fi
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - name: install iai-callgrind-runner
+        if: ${{ inputs.iai }}
+        # Same pin as the bench job: iai errors on any runner/library delta.
+        run: cargo install --locked --version 0.16.1 iai-callgrind-runner
+      - name: install bench-hub (pinned rev)
+        # Built from source at a pinned rev: bench-hub is not published, and
+        # an unpinned install would drift with bench-hub HEAD. Bump the rev
+        # deliberately with the input contract (docs/bench-hub.md).
+        run: cargo install --locked --git https://github.com/WyattAu/bench-hub --rev 75df1784bba5dc752c0f7d14a2e7e1eb63610cee bench-hub
+      - name: download criterion output
+        if: ${{ inputs.bench-regression }}
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: bench-criterion
+          path: bench-out/criterion
+      - name: download iai output
+        if: ${{ inputs.iai }}
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: bench-iai
+          path: bench-out
+      - name: write iai text transform
+        if: ${{ inputs.iai }}
+        run: |
+          cat > bench-out/iai-to-lines.awk <<'AWK'
+          # iai-callgrind vertical summary -> 'bench metric value' lines.
+          /^[^[:space:]]/ { bench = $0; next }
+          /^[[:space:]]+[A-Za-z]/ {
+            line = $0
+            sub(/^[[:space:]]+/, "", line)
+            metric = line; sub(/:.*/, "", metric)
+            value = line; sub(/^[^:]*:[[:space:]]*/, "", value); sub(/\|.*/, "", value)
+            gsub(/,/, "", value)
+            if (bench != "" && value ~ /^[0-9]+$/) print bench, metric, value
+          }
+          AWK
+      - name: ingest head record
+        env:
+          HAS_CRITERION: ${{ inputs.bench-regression }}
+          HAS_IAI: ${{ inputs.iai }}
+        run: |
+          set -euo pipefail
+          args=(--repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --results-dir bench-results)
+          if [ "$HAS_CRITERION" = "true" ]; then
+            args+=(--criterion-dir bench-out/criterion)
+          fi
+          if [ "$HAS_IAI" = "true" ]; then
+            # bench-hub's iai grammar is 'bench metric... value'; iai's
+            # vertical summary is transformed to it. The parent run below
+            # reuses the same grammar.
+            awk -f bench-out/iai-to-lines.awk bench-out/iai.txt > bench-out/iai-lines.txt
+            args+=(--iai bench-out/iai-lines.txt)
+          fi
+          bench-hub ingest "${args[@]}"
+      - name: measure parent commit, ingest base, compare
+        env:
+          HAS_CRITERION: ${{ inputs.bench-regression }}
+          HAS_IAI: ${{ inputs.iai }}
+        run: |
+          set -euo pipefail
+          parent="$(git rev-parse HEAD^)"
+          git checkout --detach "$parent"
+          args=(--repo "$GITHUB_REPOSITORY" --commit "$parent" --results-dir bench-results)
+          if [ "$HAS_CRITERION" = "true" ]; then
+            cargo bench $PKG_FLAG -- --save-baseline ci || true
+            args+=(--criterion-dir "$CARGO_TARGET_DIR/criterion")
+          fi
+          if [ "$HAS_IAI" = "true" ]; then
+            IAI_CALLGRIND_RUNNER="$HOME/.cargo/bin/iai-callgrind-runner" \
+              cargo bench $PKG_FLAG 2>&1 | tee bench-out/iai-parent.txt || true
+            awk -f bench-out/iai-to-lines.awk bench-out/iai-parent.txt > bench-out/iai-parent-lines.txt
+            if [ -s bench-out/iai-parent-lines.txt ]; then
+              args+=(--iai bench-out/iai-parent-lines.txt)
+            fi
+          fi
+          if [ "${#args[@]}" -gt 6 ]; then
+            bench-hub ingest "${args[@]}"
+          else
+            echo "::warning::no bench input at the parent commit; ingest skipped"
+          fi
+          safe_repo="${GITHUB_REPOSITORY//\//__}"
+          base_record="bench-results/$safe_repo/$parent.json"
+          head_record="bench-results/$safe_repo/$GITHUB_SHA.json"
+          if [ ! -f "$base_record" ] || [ ! -f "$head_record" ]; then
+            echo "::warning::missing bench-hub record; comparison skipped"
+            exit 0
+          fi
+          set +e
+          bench-hub compare --base "$base_record" --head "$head_record" | tee bench-results/comparison.txt
+          status=${PIPESTATUS[0]}
+          set -e
+          {
+            echo "### bench-hub: parent → head"
+            echo '```'
+            cat bench-results/comparison.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -eq 1 ]; then
+            echo "::warning::bench-hub reported regressions above the noise floor (advisory first loop)"
+            exit 0
+          fi
+          exit "$status"
+      - name: upload bench-hub records
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: bench-hub-results
+          path: bench-results
+          if-no-files-found: warn
+          retention-days: 30
 
   machete:
     # Unused-dependency gate (ROADMAP M-8). Opt-in per repo until the
@@ -935,9 +1156,12 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
             sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -948,9 +1172,9 @@ jobs:
       - name: install cargo-hack
         run: cargo install --locked cargo-hack
       - name: each feature builds standalone
-        run: cargo hack check --each-feature --no-dev-deps $PKG_FLAG
+        run: cargo hack check --each-feature --no-dev-deps $PKG_FLAG $EXCLUDE_FLAG
       - name: minimal versions resolve
-        run: cargo +nightly hack check --no-dev-deps -Zminimal-versions $PKG_FLAG
+        run: cargo +nightly hack check --no-dev-deps -Zminimal-versions $PKG_FLAG $EXCLUDE_FLAG
 
   ci-audit:
     # CI-CORE contract conformance (CI-CORE.md C7, ADR-0030): permissions,
