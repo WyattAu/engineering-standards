@@ -6069,6 +6069,18 @@ repos:
 
     _seen:
       last_push: "2026-12-13"
+  sec-kit:
+    area: infra
+    status: support
+    site:
+      url: https://sec-kit.wyattau.com/
+      status: planned
+    notes: "Static security posture plane (ADR-0027, layer L0): sec-graph (typed trust/dependency graphs over math-kit's math-graph CSR: minimum attack path X-2, blast radius X-3, escalation surface X-4, common-cause correlation X-5, interdependent percolation X-7, k-core cascade thresholds X-8) with the ADR-0028 law harness. Created 2026-12-13."
+    crates:
+      - sec-graph
+
+    _seen:
+      last_push: "2026-12-13"
   percentile-kit:
     area: obsv
     status: core
