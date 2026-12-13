@@ -2,7 +2,7 @@
 # Called from each kit repo:
 #   jobs:
 #     quality:
-#       uses: WyattAu/engineering-standards/.github/workflows/rust-kit.yml@main
+#       uses: WyattAu/engineering-standards/.github/workflows/rust-kit.yml@kit-v1
 #       with:
 #         tier: a
 #
@@ -130,6 +130,9 @@ env:
   # convention); runners cannot create /home/wyatt/.cache, so override it to
   # a runner-safe path for every job. Env beats config.toml precedence.
   CARGO_TARGET_DIR: ${{ github.workspace }}/.cargo-target-ci
+
+permissions:
+  contents: read
 
 jobs:
   check:

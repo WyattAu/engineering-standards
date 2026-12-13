@@ -2,7 +2,7 @@
 # Consumed per repo:
 #   jobs:
 #     release:
-#       uses: WyattAu/engineering-standards/.github/workflows/release-kit.yml@main
+#       uses: WyattAu/engineering-standards/.github/workflows/release-kit.yml@kit-v1
 #       with:
 #         crate: money
 #       secrets: inherit

@@ -27,6 +27,7 @@ concurrency:
 jobs:
   em-dash:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # Advisory for the first loop: engineering-standards currently carries 41
     # em-dashes in three files under an in-flight rebrand, tracked in the
     # estate ledger. When those are swept, drop continue-on-error and the gate

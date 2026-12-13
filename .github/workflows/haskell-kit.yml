@@ -2,7 +2,7 @@
 # rust-kit.yml). Called from each Haskell repo:
 #   jobs:
 #     quality:
-#       uses: WyattAu/engineering-standards/.github/workflows/haskell-kit.yml@main
+#       uses: WyattAu/engineering-standards/.github/workflows/haskell-kit.yml@kit-v1
 #       with:
 #         ghc-version: "9.8.4"
 #
@@ -35,9 +35,13 @@ on:
         default: true
         type: boolean
 
+permissions:
+  contents: read
+
 jobs:
   quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:

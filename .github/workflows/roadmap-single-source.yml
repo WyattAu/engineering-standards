@@ -27,6 +27,7 @@ concurrency:
 jobs:
   single-source:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # Advisory for exactly one loop (LOOP.md doctrine); graduate to blocking
     # on the next loop once the headers are stable.
     continue-on-error: true

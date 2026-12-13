@@ -2,7 +2,7 @@
 # Called from each C++ repo:
 #   jobs:
 #     gates:
-#       uses: WyattAu/engineering-standards/.github/workflows/cpp-kit.yml@main
+#       uses: WyattAu/engineering-standards/.github/workflows/cpp-kit.yml@kit-v1
 #       with:
 #         tier: full
 #
@@ -99,6 +99,9 @@ on:
         default: "build/default/bin/warploom_viewport"
         type: string
 
+permissions:
+  contents: read
+
 jobs:
   # The interface check travels with the gates. The estate repo is checked
   # out alongside the caller, so the check sees both sides: the caller's
@@ -107,6 +110,7 @@ jobs:
   contract:
     name: "CI contract"
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -126,6 +130,7 @@ jobs:
 
   format-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -148,6 +153,7 @@ jobs:
   headless-debug:
     name: "Headless Debug"
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -190,6 +196,7 @@ jobs:
   headless-debug-clang:
     name: "Headless Debug (Clang)"
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -225,6 +232,7 @@ jobs:
   headless-release:
     name: "Headless Release"
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -261,6 +269,7 @@ jobs:
     if: ${{ inputs.tier == 'full' }}
     name: "ThreadSanitizer"
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -299,6 +308,7 @@ jobs:
     if: ${{ inputs.tier == 'full' }}
     name: "ASan + UBSan"
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -335,6 +345,7 @@ jobs:
     if: ${{ inputs.tier == 'full' && inputs.enable_vulkan_validation }}
     name: "Vulkan Validation (lavapipe)"
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -380,6 +391,7 @@ jobs:
     if: ${{ inputs.tier == 'full' && inputs.enable_live_proof }}
     name: "Live Protocol Proofs (headless)"
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -419,6 +431,7 @@ jobs:
     if: ${{ inputs.enable_docs }}
     name: "Documentation"
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -455,6 +468,7 @@ jobs:
     if: ${{ inputs.tier == 'full' && inputs.enable_examples }}
     name: "Viewport builds"
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -502,6 +516,7 @@ jobs:
   presets:
     name: "Presets are usable"
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
