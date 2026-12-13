@@ -118,8 +118,10 @@ def check_workflow(repo: str, path: pathlib.Path, doc) -> list[tuple[str, str, s
     for name, job in jobs.items():
         if not isinstance(job, dict):
             continue
-        # C4 timeout per job.
-        if "timeout-minutes" not in job:
+        # C4 timeout per job. A reusable-call job cannot carry one
+        # (schema forbids it); the called workflow owns its timeouts.
+        calls_reusable = isinstance(job.get("uses"), str) and ".github/workflows/" in job["uses"]
+        if "timeout-minutes" not in job and not calls_reusable:
             findings.append(("MED", "ci-timeout", f"{rel}: job '{name}' has no timeout-minutes (360 min default)"))
         steps = job.get("steps")
         if not isinstance(steps, list):

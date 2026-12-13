@@ -86,7 +86,7 @@ def main() -> int:
             if not cond:
                 failures += 1
 
-        expect("good kit caller is clean", r_good["high"] == 0 and r_bad is not None and r_good["med"] == 0)
+        expect("good kit caller is clean", r_good["high"] == 0 and r_good["med"] == 0)
         expect("bad repo flags permissions", "ci-permissions" in codes(r_bad["findings"]))
         expect("bad repo flags timeout", "ci-timeout" in codes(r_bad["findings"]))
         expect("bad repo flags secrets-inline", "ci-secrets-inline" in codes(r_bad["findings"]))
