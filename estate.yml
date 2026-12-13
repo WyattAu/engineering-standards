@@ -2574,6 +2574,22 @@ repos:
       B (01-03), S (01-04), M (01-03). Open items are device-held (Pixel Play-screen
       transition) or explicit polish (S-01 batched strips, workshop multi-window bin on
       device).
+      device). FOURTH SWEEP - S1 STARTED (2026-12-13, fresco bd52ffd, fleet-dash/widget-kit/
+      window-kit/fresco-mcp all green, full workspace clippy clean): GP-5 EFFECTS WIRED INTO
+      present_scene (the first S1 deliverable, five-year ROADMAP Jan-Feb 2027): the backdrop
+      blur/glass pass extracted from present()'s inline block into run_backdrop_blur() and
+      called by BOTH paths - upload (CPU surface in) and scene (vello paints, then the
+      effects pass runs post-scene, pre-upscale). Same shader, same shared kernel taps
+      (paint_kit::effects::gaussian_kernel verbatim, the 1.0 shared-kernel contract). ORACLE
+      MEASURED: scene-vs-upload blur parity 0 bad blocks / worst 0 / mean 0.00, glass parity
+      0/0.00 - the paths are byte-identical through the shared pass; a desktop glass card
+      renders through present_scene. S1 exit criteria outstanding: the browser glass card
+      (webdemo GPU path) and the Android pending list (device-held); the GPU-present default
+      flip stays an owner decision gate. RECOVERY LESSON (recorded honestly): the blur-pass
+      extraction was attempted twice via python string surgery and cut mid-block both times
+      (multi-line anchors matched partial block tails) - git checkout + the edit tool with
+      exact full-block anchors recovered it in one pass; long extractions want the edit
+      tool, not scripted slicing.
       bytes, exact pins assert only on the default feature set.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
