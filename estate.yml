@@ -2562,6 +2562,18 @@ repos:
       artifacts in (the btrfs invisible-window lesson applied at test-design time, not
       after the second flake). REMAINING: the workshop multi-window bin wiring on device,
       S-01 batched strips polish, ROADMAP.md five-year arcs beyond the quant catalog.
+      optional polish, ROADMAP.md five-year arcs beyond the quant catalog. CORRECTION + CLOSE
+      (2026-12-13, fresco 2ba6895, CI green on a clean runner): A-02's per-window corpus pins
+      drifted on the clean runner (text frames across AA environments - the form-oracle
+      lesson's third appearance, this time caught by CI instead of locally); the pins are now
+      SAME-RUN TWIN pins per the recorded doctrine (a second workshop instance renders each
+      window byte-identically - environment-invariant within a run). THE DOCTRINE HOLDS A
+      THIRD TIME: cross-run pins are for feature-set-invariant AND environment-invariant
+      bytes only; text-bearing frames pin by same-run twin equality. The quant-scale catalog
+      is COMPLETE through all unblocked tickets: F, Q, D (01-05), R (01-03), A (01-04),
+      B (01-03), S (01-04), M (01-03). Open items are device-held (Pixel Play-screen
+      transition) or explicit polish (S-01 batched strips, workshop multi-window bin on
+      device).
       bytes, exact pins assert only on the default feature set.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
