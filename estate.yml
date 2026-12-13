@@ -2625,6 +2625,19 @@ repos:
       the 1.3.0 PROPOSAL is recorded here for owner ratification: PaintBackend Send+Sync
       supertraits to restore ChartFx auto traits through the dyn contract, WidgetKind
       non_exhaustive at release, workspace 1.3.0). S1 GP-5 SHIPPED in the same window:
+      non_exhaustive at release, workspace 1.3.0). S1 GP-5 SHIPPED in the same window:
+      scene-vs-upload effects parity measured 0 bad blocks / mean 0.00 on blur AND glass. ANDROID
+      RE-VERIFICATION (2026-12-13 evening, user-held then returned): the Pixel reappeared on USB,
+      the cache janitor had eaten the earlier APK, and a fresh fresco-game APK was built from
+      current main (x build --release --device adb:<id> produces an AAB not an APK - the
+      installable path is --platform android --arch arm64 --format apk; android_main verified by
+      strings, 3.75MB) and installed on the A53 after the Pixel dropped USB again mid-flow. The
+      A53 result REPRODUCES on the fresh build: menu renders (546 colors), pacing steady (fps
+      35.2-35.4, paint ~2.5ms, present ~7.7ms across minutes), and input injection is
+      device-level dead for NativeActivity (window focused, touch + keys + motionevent all
+      silent, both APK generations) - the Play-screen on-device transition stays pending the
+      Pixel, where taps historically landed. The fresco-game crate itself is unchanged on main
+      since the APK build, so the evidence stands for the shipped binary.
       scene-vs-upload effects parity measured 0 bad blocks / mean 0.00 on blur AND glass.
       bytes, exact pins assert only on the default feature set.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
