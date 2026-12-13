@@ -60,7 +60,7 @@ assertion this index exists to prevent.
 | Concern | Standard | Requirements | Gate | Enforcement | Adoption |
 |---|---|---|---|---|---|
 | Workflow security (pins, least privilege, injection) | OMNI-CORE.md | 10 | tool:zizmor | gated | 6/6 shared workflows clean |
-| CI/CD contract conformance (kit consumption, kit pins, permissions, timeouts, cache, sprawl) | CI-CORE.md | C1..C7 (ADR-0030) | scripts/ci-audit.py | advisory | 339/345 repos carry ≥1 finding; 590 HIGH, 1,819 MED (2026-12-12) |
+| CI/CD contract conformance (kit consumption, kit pins, permissions, timeouts, cache, sprawl) | CI-CORE.md | C1..C7 (ADR-0030) | scripts/ci-audit.py | advisory | 89/346 repos carry ≥1 finding; 116 HIGH, 249 MED (2026-12-13, was 339/345, 590 HIGH) |
 | Dependency adoption cooldown | DEPENDENCY-COOLDOWN.md | CD-1..CD-3 (OMNI-CORE 11d) | scripts/check-dependabot-cooldown.py | gated | 53/125 checkouts (estate sample) |
 | Update operations (grouping, auto-merge, stale closure) | none | none | none | none | 620 open PRs |
 | Runner hardening (egress policy) | OMNI-CORE.md | 11j | none | declared | 0/125 checkouts |

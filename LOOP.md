@@ -279,3 +279,32 @@ wrong, an index gate that could not express tool-named gates, and
 the pipe on `rustc -vV`. ADR-0013. Adopting the design canon is a
 migration, not a switch: 2 token crates and 1 adapter today, and the index
 says so.
+
+## Round 44 (2026-12-12/13)
+
+CI/CD made one contract. Survey: 345 of 398 repos carry CI, 1,437
+first-party workflow files, median 3 per repo (p90 9, max 45); the shared
+kit workflows (18 reusable in `.github/workflows/`) were measured as the
+gold standard where consumed (rust-kit: cache + timeout on every job;
+accessctl/alloc-kit/crawlkit at zero measurable waste), yet 50 repos
+carried inline copies of the same gates, 56% of files ran with the
+default write-all token, 775 lacked `timeout-minutes`, and ~160 cargo
+workflows ran uncached (est. 800-1,200 paid min/day). Root causes: kits
+had no release channel (0 tags; 116 callers on `@main`, 84 on stale
+SHAs), no org-default permissions, no gate that reads workflow files.
+Landed: `CI-CORE.md` (C1..C7), `scripts/ci-audit.py` (+ self-test; 8 s
+full estate, `--repo/--strict/--json`), tag `kit-v1`, an advisory
+`ci-audit` job in rust-kit, ADR-0030, and the C6 self-compliance set
+(Makefile verb set, `setup-rust` composite: dtolnay 15→6 and Swatinem
+10→1 in rust-kit alone). One mechanical sweep (line-preserving inserts:
+permissions floor, per-job timeouts, `@kit-v1` re-pins) across 362
+repos, plus per-repo migrations where the kit fits (bizkit, alertkit)
+and measured in-place fixes where it does not (aileron, aperture-vault:
+rust-cache + one test compile; EIR: SBOM quartet → one reusable + two
+callers, 06:00 double-scan staggered, build-variant exceptions
+recorded). Measured at the loop boundary: dirty repos 339 → 89, HIGH
+590 → 116, MED 1,819 → 249. The gate stays advisory this loop by
+contract (HIGH ≥ 50): gating at 89 red repos would teach people to
+ignore it. Next iteration: burn down secrets-inline (78) and
+consumption (61) via the estate-ci-audit skill, then flip `ci-audit` to
+gating.

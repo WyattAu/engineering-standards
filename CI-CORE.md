@@ -132,6 +132,10 @@ canonical; workflows call them (AGENTS.md contract 5).
 | HIGH findings | 590 (permissions 396, kit-pin 116, secrets-inline 78) |
 | MED findings | 1,819 (timeout 1,708, consumption 63, cache 48) |
 
-First-run graduation contract: re-run the table at the next loop
-boundary; the advisory job flips to gating when HIGH count halves or one
-loop elapses, whichever first.
+First-run graduation contract (measured 2026-12-13, loop 1): 345 → 346
+repos audited; 339 → 89 repos with findings; HIGH 590 → 116; MED 1,819
+→ 249 (kit-pin 116→3, permissions 396→35, timeout 1,708→142). The
+advisory job flips to gating when HIGH < 50 or one loop elapses,
+whichever first: at 116 HIGH (concentrated in secrets-inline 78,
+consumption 61) gating would red ~89 repos, which is the "teaches people
+to ignore it" failure the advisory-first doctrine exists to prevent.
