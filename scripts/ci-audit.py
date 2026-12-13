@@ -187,6 +187,10 @@ def main() -> int:
     ap.add_argument("--strict", action="store_true", help="exit 1 on any finding")
     ap.add_argument("--fail-on", choices=["any", "high"], default=None,
                     help="exit 1 when findings at this severity exist (any = default strict behaviour)")
+    ap.add_argument("--estate", type=pathlib.Path,
+                    help="estate.yml registry (default: the one beside this script's repo)")
+    ap.add_argument("--exclude-forks", action="store_true",
+                    help="skip repos marked fork in estate.yml (ADR-0032)")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     args = ap.parse_args()
 
@@ -201,6 +205,16 @@ def main() -> int:
             print(f"ci-audit: no such root: {args.root}", file=sys.stderr)
             return 2
         targets = sorted(d for d in args.root.iterdir() if d.is_dir() and (d / ".github" / "workflows").is_dir())
+        if args.exclude_forks:
+            estate = args.estate or pathlib.Path(__file__).resolve().parents[1] / "estate.yml"
+            if estate.is_file():
+                data = yaml.safe_load(estate.read_text()) or {}
+                forks = {name for name, entry in (data.get("repos") or {}).items()
+                         if isinstance(entry, dict) and (entry.get("_seen") or {}).get("fork")}
+                targets = [d for d in targets if d.name not in forks]
+            else:
+                print(f"ci-audit: --exclude-forks but no estate.yml at {estate}", file=sys.stderr)
+                return 2
         if args.limit:
             targets = targets[: args.limit]
 

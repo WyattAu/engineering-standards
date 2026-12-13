@@ -7,8 +7,9 @@
 > (Forgejo).
 
 **Applies to:** every estate repo with `.github/workflows/` (345 of 398 as
-of 2026-12-12). Forks and upstream-derived mirrors (e.g. `tauri`) are
-exempt from C1/C2 consumption rules but keep C3-C5.
+of 2026-12-12). Upstream forks (as marked in `estate.yml`) are outside
+scope for C1/C2 and are reported separately, never counted into the
+graduation totals (ADR-0032).
 
 ## Why this standard exists
 
