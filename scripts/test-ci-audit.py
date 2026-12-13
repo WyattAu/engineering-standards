@@ -105,6 +105,8 @@ def main() -> int:
         with contextlib.redirect_stdout(io.StringIO()) as buf:
             sys.argv = ["ci-audit.py", "--repo", str(bad), "--strict"]
             expect("strict exits 1 on dirty", mod.main() == 1)
+            sys.argv = ["ci-audit.py", "--repo", str(bad), "--fail-on", "high"]
+            expect("fail-on high exits 1 when HIGH present", mod.main() == 1)
             sys.argv = ["ci-audit.py", "--repo", str(bad), "--json"]
             buf.seek(0)
             buf.truncate(0)

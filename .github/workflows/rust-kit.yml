@@ -719,10 +719,9 @@ jobs:
   ci-audit:
     # CI-CORE contract conformance (CI-CORE.md C7, ADR-0030): permissions,
     # timeouts, cache, kit pin policy on the CALLER's workflow files.
-    # Advisory for exactly one loop (LOOP.md graduation), then gating.
+    # Graduated 2026-12-13 (HIGH 39 < 50, LOOP.md round 44).
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -735,4 +734,4 @@ jobs:
         shell: bash
         run: |
           python3 "$GITHUB_WORKSPACE/../engineering-standards/scripts/ci-audit.py" \
-            --repo "$GITHUB_WORKSPACE" --strict
+            --repo "$GITHUB_WORKSPACE" --fail-on high

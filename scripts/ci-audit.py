@@ -185,6 +185,8 @@ def main() -> int:
     ap.add_argument("--repo", type=pathlib.Path, help="audit a single repo dir (gate mode)")
     ap.add_argument("--limit", type=int, help="cap repos scanned")
     ap.add_argument("--strict", action="store_true", help="exit 1 on any finding")
+    ap.add_argument("--fail-on", choices=["any", "high"], default=None,
+                    help="exit 1 when findings at this severity exist (any = default strict behaviour)")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     args = ap.parse_args()
 
@@ -218,7 +220,9 @@ def main() -> int:
                     print(f"  [{f['severity']}] {f['code']}: {f['detail']}")
         print(f"\n{len(results)} repos audited: {dirty} dirty, {total_high} HIGH, {total_med} MED")
 
-    if args.strict and (total_high or total_med):
+    if args.fail_on == "high" and total_high:
+        return 1
+    if (args.strict or args.fail_on == "any") and (total_high or total_med):
         return 1
     return 0
 
