@@ -32,7 +32,7 @@ on:
         default: false
         type: boolean
       wasm:
-        description: "Add wasm32-unknown-unknown check"
+        description: "Add wasm checks: wasm32-unknown-unknown AND wasm32-wasip1 (io-lanes wasm lane requires both)"
         required: false
         default: false
         type: boolean
@@ -189,6 +189,8 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        with:
+          targets: wasm32-unknown-unknown,wasm32-wasip1
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -838,9 +840,11 @@ jobs:
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         with:
-          targets: wasm32-unknown-unknown
-      - name: wasm32 check
+          targets: wasm32-unknown-unknown,wasm32-wasip1
+      - name: wasm32-unknown-unknown check
         run: cargo check --locked --target wasm32-unknown-unknown --no-default-features $PKG_FLAG $EXCLUDE_FLAG
+      - name: wasm32-wasip1 check (io-lanes wasm lane, WASI p1)
+        run: cargo check --locked --target wasm32-wasip1 --no-default-features $PKG_FLAG $EXCLUDE_FLAG
 
   embedded:
     if: ${{ inputs.embedded }}
