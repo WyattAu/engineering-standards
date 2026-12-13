@@ -1,9 +1,9 @@
-# AGENTS.md — morph
+# AGENTS.md: morph
 
 <!-- gen-agents-md v1 managed: begin (regenerate with scripts/gen-agents-md.py) -->
 Generated 2026-12-09 from engineering-standards/estate.yml.
 
-**What this is**: Specification of an agentic programming language in Lean 4; own ADR-driven toolchain governance (lakefile ADR-010 note). On v4.27.0, below the LEAN-PKG v4.35.0 baseline — bump blocked on active Stage-C WIP. Added 2026-11-23.
+**What this is**: Specification of an agentic programming language in Lean 4; own ADR-driven toolchain governance (lakefile ADR-010 note). On v4.27.0, below the LEAN-PKG v4.35.0 baseline: bump blocked on active Stage-C WIP. Added 2026-11-23.
 
 | Registry | |
 |---|---|

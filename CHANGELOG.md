@@ -20,6 +20,14 @@ lands in the header of every document that changed.
   channel via `kit-v<major>` tags.
 - `STANDARDS-INDEX.md`: CI/CD contract row added (`advisory`); totals
   61 concerns, 48 machine-checked, 14 advisory.
+- C6 (standard-bearer complies): `Makefile` with the OMNI verb set
+  (build/test/lint/fmt/fmt-check/coverage/contract/ci, each sequencing
+  canonical scripts); `.github/actions/setup-rust` composite consumed
+  9x in rust-kit.yml (dtolnay 15->6, Swatinem 10->1, dual-toolchain
+  features-matrix inline with justification); ADR-0023 restructured to
+  pass check-adr (Decision alias + Consequences, text preserved);
+  agents-projections em-dash sweep (gen-agents-md titles already clean;
+  265 -> 0 in the projection tree).
 
 ## 0.9.0 - 2026-11-10
 

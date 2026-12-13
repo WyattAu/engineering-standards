@@ -1,4 +1,4 @@
-# AGENTS.md — audiobook-conformance
+# AGENTS.md: audiobook-conformance
 
 <!-- gen-agents-md v1 managed: begin (regenerate with scripts/gen-agents-md.py) -->
 Generated 2026-12-09 from engineering-standards/estate.yml.

@@ -1,4 +1,4 @@
-# AGENTS.md — suture
+# AGENTS.md: suture
 
 <!-- gen-agents-md v1 managed: begin (regenerate with scripts/gen-agents-md.py) -->
 Generated 2026-12-09 from engineering-standards/estate.yml.

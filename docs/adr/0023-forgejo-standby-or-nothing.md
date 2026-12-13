@@ -26,10 +26,14 @@ which argues for a standby; half-working mirrors argue for honesty.
 3. **Fix nothing, keep everything** (rejected): green-dot theater; a
    standby that cannot run is worse than none.
 
-## Recommendation
+## Decision
 
 Option 1, sequenced after the fix lands on one runner; until then option 2
 applies to the 18 files. Decision deadline: 2027-02-27 (roadmap review).
+
+## Consequences
+
+Option 1 keeps a working standby once one runner verifies the actions layer; option 2 trades that capability for honest signal. The update below records where that verification stands, which is what governs reversal.
 
 ## Update 2026-12-09
 

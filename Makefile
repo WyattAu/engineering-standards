@@ -1,0 +1,44 @@
+# CI-CORE C6: the standard-bearer consumes the OMNI verb set.
+# Scripts are canonical (AGENTS.md contract 5); these verbs only sequence them.
+# Networked/advisory gates (check-pin-consistency, audit-repo-settings,
+# zizmor, scorecard) stay in their workflows, not in `make ci`.
+
+CRATE := .
+
+.PHONY: build test lint fmt fmt-check coverage contract ci
+
+build:
+	python3 -m compileall -q scripts
+	python3 -c "import yaml, pathlib, sys; \
+		[ yaml.safe_load(p.read_text()) for p in pathlib.Path('.github/workflows').glob('*.y*ml') ]; \
+		print('workflows parse OK')"
+
+test:
+	@fail=0; for t in scripts/test-*.py; do \
+		python3 "$$t" >/dev/null 2>&1 || { echo "FAIL $$t"; fail=1; }; \
+	done; [ $$fail -eq 0 ] && echo "all script self-tests pass" || exit 1
+
+lint:
+	python3 scripts/check-adr.py --dir docs/adr
+	python3 scripts/check-standards-index.py
+	python3 scripts/check-llms-links.py llms.txt
+	python3 scripts/estate-yaml-lint.py estate.yml
+	@for f in .github/workflows/*.yml; do python3 scripts/estate-yaml-lint.py "$$f" || exit 1; done
+
+fmt:
+	python3 scripts/sweep-doc-style.py --write docs *.md
+
+fmt-check:
+	python3 scripts/check-doc-style.py
+
+coverage:
+	python3 scripts/check-standards-index.py
+
+contract:
+	python3 scripts/check-adr.py --dir docs/adr
+	python3 scripts/check-provenance.py
+
+ci: build test lint coverage contract
+	@python3 scripts/check-doc-style.py >/dev/null 2>&1 || \
+		echo "ADVISORY: em-dash findings remain (mirrors doc-style.yml continue-on-error until the estate ledger sweep graduates)"
+	@echo "CI-CORE canon gates: all green"

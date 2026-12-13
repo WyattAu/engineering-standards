@@ -1,9 +1,9 @@
-# AGENTS.md — font-conformance
+# AGENTS.md: font-conformance
 
 <!-- gen-agents-md v1 managed: begin (regenerate with scripts/gen-agents-md.py) -->
 Generated 2026-12-09 from engineering-standards/estate.yml.
 
-**What this is**: Differential oracle for the text stack (L3, dev-only, UNPUBLISHED — publish=false; a differential harness is not a library anyone depends on): hostile corpus, font-parse vs read-fonts, font-shape vs tiny-skia, Err-not-panic watchdog with HANG findings. Found and fixed the font-shape hostile-extent hang. Added 2026-10-18.
+**What this is**: Differential oracle for the text stack (L3, dev-only, UNPUBLISHED: publish=false; a differential harness is not a library anyone depends on): hostile corpus, font-parse vs read-fonts, font-shape vs tiny-skia, Err-not-panic watchdog with HANG findings. Found and fixed the font-shape hostile-extent hang. Added 2026-10-18.
 
 | Registry | |
 |---|---|

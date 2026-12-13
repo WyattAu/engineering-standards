@@ -1,4 +1,4 @@
-# AGENTS.md — advent-of-code
+# AGENTS.md: advent-of-code
 
 <!-- gen-agents-md v1 managed: begin (regenerate with scripts/gen-agents-md.py) -->
 Generated 2026-12-09 from engineering-standards/estate.yml.

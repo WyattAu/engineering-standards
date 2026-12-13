@@ -1,9 +1,9 @@
-# AGENTS.md — wyatt-viper
+# AGENTS.md: wyatt-viper
 
 <!-- gen-agents-md v1 managed: begin (regenerate with scripts/gen-agents-md.py) -->
 Generated 2026-12-09 from engineering-standards/estate.yml.
 
-**What this is**: Battlesnake entry — axum webhook server over a pure, unit-tested engine.
+**What this is**: Battlesnake entry: axum webhook server over a pure, unit-tested engine.
 
 | Registry | |
 |---|---|

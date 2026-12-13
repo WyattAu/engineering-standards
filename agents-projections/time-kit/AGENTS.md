@@ -1,4 +1,4 @@
-# AGENTS.md — time-kit
+# AGENTS.md: time-kit
 
 <!-- gen-agents-md v1 managed: begin (regenerate with scripts/gen-agents-md.py) -->
 Generated 2026-12-09 from engineering-standards/estate.yml.
