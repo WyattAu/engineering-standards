@@ -6,6 +6,16 @@ Material change means version bump + ADR + entry here
 (`STANDARDS-MODEL.md` SM-7, SPEC-CORE §5, AGENTS.md rule 6). A version bump
 lands in the header of every document that changed.
 
+## 0.10.1 - 2026-12-13
+
+- `.github/workflows/rust-kit.yml`: two new optional inputs, so `kit-v1`
+  moves to this release per ADR-0031 (backwards compatible for every
+  caller): `bench-ingest` (bool, default false: ingest criterion/iai
+  results into bench-hub and compare against the parent commit) and
+  `extra-apt` (string, default "": extra system packages for the
+  inherited jobs, appended to the apt install lines). The iai summary
+  transform moved from an inline awk into bench-hub's `iai-summary`.
+
 ## 0.10.0 - 2026-12-12
 
 - `CI-CORE.md` (C1..C7, PROPOSED): estate CI/CD contract per the
