@@ -308,3 +308,13 @@ contract (HIGH ≥ 50): gating at 89 red repos would teach people to
 ignore it. Next iteration: burn down secrets-inline (78) and
 consumption (61) via the estate-ci-audit skill, then flip `ci-audit` to
 gating.
+
+Round 44 addendum (2026-12-13, final): after the per-repo migration pass
+(fork-excluded scope, ADR-0032): 329 repos audited, 14 with findings, 0
+HIGH, 19 MED. Remaining MEDs sit in declared C1 exceptions (GUI/system-dep
+gates: aileron family, kestrel, ldir, audiobook-shelf tests, ironclaw
+clippy matrix, font-conformance, latent-oracle-data) and two repos owned by
+concurrent sessions at measurement time. The kit itself gained two
+capabilities during the pass (exclude input; ESTATE_TOKEN sibling auth),
+and two latent kit flag bugs were fixed (clippy args after `--`; dead
+EXCLUDE after `|| true`).
