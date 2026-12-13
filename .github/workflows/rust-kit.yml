@@ -520,7 +520,10 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+      # The composite provisions the common Linux build headers
+      # (ALSA, fontconfig): semver-checks builds rustdoc for every
+      # crate, including ones with transitive -sys deps.
+      - uses: ./.github/actions/setup-rust
       - name: install cargo-semver-checks
         run: cargo install --locked cargo-semver-checks
       - name: semver-checks (gate breaking changes without version bump)
