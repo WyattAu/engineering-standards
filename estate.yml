@@ -2638,6 +2638,35 @@ repos:
       silent, both APK generations) - the Play-screen on-device transition stays pending the
       Pixel, where taps historically landed. The fresco-game crate itself is unchanged on main
       since the APK build, so the evidence stands for the shipped binary.
+      the evidence stands for the shipped binary. APPENDIX (the records above are textually
+      interleaved by mid-sentence appends; the following are intact and findable by heading):
+      S1 BROWSER GLASS CARD SHIPPED (2026-12-13, fresco cff6a05 + 8de1912, CI green, wasm
+      compile gates green on all four combinations - wasm32-unknown-unknown and
+      wasm32-wasip1, default and web features, per the IO-lanes doctrine): fresco-webdemo
+      grows the web feature - window-kit's browser presenter (from_canvas, wgpu/vello, no
+      winit/softbuffer) plus a GpuPainter scene recorder; fresco_webdemo_gpu_start() finds
+      the canvas by id and arms the glass card (the desktop test's contract), and
+      fresco_webdemo_gpu_frame() records one deterministic scene per call (frame counter,
+      no RNG, no wall clock) and presents it through the glass-armed path - the JS page
+      drives it per requestAnimationFrame with the glue snippet in the module docs. Riding
+      fix: window-kit's for_window referenced winit un-gated, so the web feature + native
+      target failed to compile - gated on gpu-present. The browser RUNTIME verification is
+      pending a served-page harness: build-verified claim until then, labelled per the
+      IO-lanes doctrine. S1 ANDROID PENDING ITEM CLOSED (2026-12-13 evening, both phones on,
+      fresco a47ddc1): the Play-screen on-device pacing captured on BOTH devices. THE UNLOCK:
+      adb-injected input (touch, keys, motionevent) NEVER reaches winit NativeActivity apps -
+      confirmed on both vendors, window focused, zero winit events delivered, across APK
+      generations - so the menu Play button was unreachable by automation. The boot-game dev
+      feature (never shipped) boots straight into the game state. PIXEL (Android 17, post-fix
+      build from main): 121 samples, fps p50 68.5 p95 73.3, paint p50 937us p95 1057us,
+      present p50 3806us p95 5237us, balls 0-24 (the fountain live); screencap shows the game
+      (1308 colors, 10.8k px ball blue, HUD white). A53 (Android 16, same build): 1527
+      samples, fps p50 35.2 p95 35.3 (steady, no decay), paint p50 2516us p95 2542us, present
+      p50 7661us p95 7733us, balls 23; screencap captured. THE S1 ANDROID PENDING LIST IS
+      EMPTY on the evidence side; the GPU-present default flip remains the owner decision
+      gate with this evidence in hand. x build notes: --device implies the aab flow (the
+      installable path is --platform android --arch arm64 --format apk); reruns of a CI run
+      PIN the original reusable-workflow SHA (a fresh push re-resolves the tag).
       scene-vs-upload effects parity measured 0 bad blocks / mean 0.00 on blur AND glass.
       bytes, exact pins assert only on the default feature set.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
