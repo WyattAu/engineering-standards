@@ -1059,7 +1059,7 @@ jobs:
             # bench-hub's iai grammar is 'bench metric... value'; iai's
             # vertical summary is transformed to it. The parent run below
             # reuses the same grammar.
-            awk -f bench-out/iai-to-lines.awk bench-out/iai.txt > bench-out/iai-lines.txt
+            awk -f bench-out/iai-to-lines.awk bench-out/bench-iai.txt > bench-out/iai-lines.txt
             args+=(--iai bench-out/iai-lines.txt)
           fi
           bench-hub ingest "${args[@]}"
