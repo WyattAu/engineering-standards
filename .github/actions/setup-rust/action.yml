@@ -25,4 +25,23 @@ runs:
         toolchain: ${{ inputs.toolchain }}
         components: ${{ inputs.components }}
         targets: ${{ inputs.targets }}
+    # CI-CORE C4 runner provisioning: the common Linux build deps the
+    # estate's crates hit through transitive -sys crates (ALSA via
+    # audio stacks, fontconfig via text shaping). Idempotent: the
+    # pkg-config probes skip the apt round-trip when the headers are
+    # already present, and the reinstall fallback covers the
+    # historical apt-update flake (fresco incident, 2026-12).
+    - name: Install common Linux build headers (ALSA, fontconfig)
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        need=0
+        pkg-config --exists alsa || { need=1; }
+        pkg-config --exists fontconfig || { need=1; }
+        if [ "$need" = "1" ]; then
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev
+          pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
+          pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+        fi
     - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
