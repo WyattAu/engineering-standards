@@ -118,6 +118,19 @@ repos:
     _seen:
       last_push: "2026-12-08"
       bench-kit: 0.1.0
+  bench-hub:
+    area: infra
+    status: support
+    site:
+      url: https://bench-hub.wyattau.com/
+      status: planned
+    notes: "Benchmark result store + regression comparator (roadmap M-12 minimal): estate.data-enveloped records per (repo, commit), noise-floor compare (criterion 2%, iai 0.5%), exit 1 on regression. Created 2026-12-13 during the measurement-adoption wave."
+    crates:
+      - bench-hub
+
+    _seen:
+      last_push: "2026-12-13"
+      bench-hub: 0.1.0
   num-kit:
     area: infra
     status: support
