@@ -1017,7 +1017,7 @@ jobs:
         # Built from source at a pinned rev: bench-hub is not published, and
         # an unpinned install would drift with bench-hub HEAD. Bump the rev
         # deliberately with the input contract (docs/bench-hub.md).
-        run: cargo install --locked --git https://github.com/WyattAu/bench-hub --rev 75df1784bba5dc752c0f7d14a2e7e1eb63610cee bench-hub
+        run: cargo install --locked --git https://github.com/WyattAu/bench-hub --rev 0fd095186158a16aea208e4766cba8fed4883d0c bench-hub
       - name: download criterion output
         if: ${{ inputs.bench-regression }}
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
@@ -1030,21 +1030,6 @@ jobs:
         with:
           name: bench-iai
           path: bench-out
-      - name: write iai text transform
-        if: ${{ inputs.iai }}
-        run: |
-          cat > bench-out/iai-to-lines.awk <<'AWK'
-          # iai-callgrind vertical summary -> 'bench metric value' lines.
-          /^[^[:space:]]/ { bench = $0; next }
-          /^[[:space:]]+[A-Za-z]/ {
-            line = $0
-            sub(/^[[:space:]]+/, "", line)
-            metric = line; sub(/:.*/, "", metric)
-            value = line; sub(/^[^:]*:[[:space:]]*/, "", value); sub(/\|.*/, "", value)
-            gsub(/,/, "", value)
-            if (bench != "" && value ~ /^[0-9]+$/) print bench, metric, value
-          }
-          AWK
       - name: ingest head record
         env:
           HAS_CRITERION: ${{ inputs.bench-regression }}
@@ -1056,10 +1041,9 @@ jobs:
             args+=(--criterion-dir bench-out/criterion)
           fi
           if [ "$HAS_IAI" = "true" ]; then
-            # bench-hub's iai grammar is 'bench metric... value'; iai's
-            # vertical summary is transformed to it. The parent run below
-            # reuses the same grammar.
-            awk -f bench-out/iai-to-lines.awk bench-out/bench-iai.txt > bench-out/iai-lines.txt
+            # bench-hub owns the iai summary grammar ('bench metric value');
+            # the parent run below reuses the same conversion.
+            bench-hub iai-summary bench-out/bench-iai.txt > bench-out/iai-lines.txt
             args+=(--iai bench-out/iai-lines.txt)
           fi
           bench-hub ingest "${args[@]}"
@@ -1079,7 +1063,7 @@ jobs:
           if [ "$HAS_IAI" = "true" ]; then
             IAI_CALLGRIND_RUNNER="$HOME/.cargo/bin/iai-callgrind-runner" \
               cargo bench $PKG_FLAG 2>&1 | tee bench-out/iai-parent.txt || true
-            awk -f bench-out/iai-to-lines.awk bench-out/iai-parent.txt > bench-out/iai-parent-lines.txt
+            bench-hub iai-summary bench-out/iai-parent.txt > bench-out/iai-parent-lines.txt
             if [ -s bench-out/iai-parent-lines.txt ]; then
               args+=(--iai bench-out/iai-parent-lines.txt)
             fi
