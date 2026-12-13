@@ -124,15 +124,17 @@ repos:
     site:
       url: https://num-kit.wyattau.com/
       status: live
-    notes: "Numerical computing kit: num-linalg (Gaussian elimination with partial pivoting, Cholesky for SPD; residual bounds are property-tested; plychart's 4x Gaussian elimination is the A2 absorb target), num-stats (normal/t/chi2/F distributions, quantiles, p-values, bootstrap; table-value oracles). Added 2026-11-30."
+    notes: "Numerical computing kit: num-linalg (Gaussian elimination with partial pivoting, Cholesky for SPD; residual bounds are property-tested; plychart's 4x Gaussian elimination is the A2 absorb target), num-stats (normal/t/chi2/F distributions, quantiles, p-values, bootstrap; table-value oracles), num-timeseries (ACF/PACF via Durbin-Levinson, Hurst R/S, GARCH(1,1) maximum likelihood, Engle-Granger cointegration, scalar Kalman filter; oracle-tested estimators). Added 2026-11-30."
     crates:
       - num-linalg
       - num-stats
+      - num-timeseries
 
     _seen:
-      last_push: "2026-12-12"
+      last_push: "2026-12-13"
       num-linalg: 0.2.0
       num-stats: 0.1.0
+      num-timeseries: 0.1.0
   text-kit:
     area: infra
     status: support
@@ -2504,6 +2506,33 @@ repos:
       transcription burned a THIRD time, the touched pins now carry decimal literals and the
       gallery bootstrap prints {:#018x}; (3) clippy -D applies to tests/ crates (get(..) not
       [n], first() not get(0)); (4) feature-gate pins: the shaping feature changes glyph
+      feature, exact pins assert only on the default feature set. SECOND SWEEP SHIPPED
+      (2026-12-12/13, fresco 6da88b8..d66dede, CI green on a clean runner, full workspace clippy
+      clean): A-04 SHIPPED - the strategy monitor panel, the quant operator's home screen:
+      LiveStrategy grows the synthetic regime (one chance in five per session the position
+      flips and a fill logs; the seed drives the whole trade history), the right rail splits
+      60/40 ticket over monitor, strategy_status() exposes per-strategy equity/position/fills,
+      and the oracles pin state-as-pure-function-of-ticks (FNV decimal), monotone fills with
+      binary positions, twin-instance double-render byte-identity, and the six-panel layout
+      (the five-panel oracle replaced in the same commit). A-01 DOCK ADOPTION SHIPPED - the
+      D-05 dock tree is the workshop's SINGLE SOURCE OF TRUTH for panel geometry:
+      default_dock() is the canonical tree, dock_to_rects lays it into the pad-inset viewport
+      with half-gap insets, panel_rects delegates, the compositor signature carries the dock
+      serialization (a splitter move re-renders), set_split addresses the five splitters with
+      the D-05 clamp, dock_save/dock_load give the saved-layout corpus (malformed serials
+      rejected without disturbing the running workshop), and dock.rs grows layout_tagged; the
+      default layout saves to an FNV-pinned corpus and saved layouts round-trip through fresh
+      workshops byte-exactly. A-03 SHIPPED - the command palette: query in, ranked list out,
+      deterministic (prefix beats word-prefix beats subsequence, shorter names win ties, the
+      stable sort keeps registration order on equal scores - the oracle initially expected the
+      WRONG tie-break and the contract proved the oracle wrong, which is the oracles working);
+      state not pixels, a panel consumes ranked()/name_at() when one adopts it. SCALE-LAB
+      LESSON: the timing gates are calibrated ALONE-MODE and the parallel test runner broke
+      S-02's absolute cap while the code was unchanged (p95 1299ms vs the 1200ms gate under
+      load, then green solo) - the timing tests now serialize on a shared measurement lock
+      (the relative-timing trap in its parallel form). REMAINING CATALOG: A-02 multi-window
+      (window-kit support exists), M-01..M-03 ops console arc, S-01 batched strips as
+      optional polish (all S gates hold).
       bytes, exact pins assert only on the default feature set.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
     # is already taken on crates.io (owned by songhuaixu) — fresco's crates
