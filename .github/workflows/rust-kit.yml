@@ -36,6 +36,11 @@ on:
         required: false
         default: false
         type: boolean
+      wasm-test:
+        description: "Also RUN wasm tests on WASI p1 via wasmtime (Node/wasm-bindgen-test stays per-repo: needs version-matched wasm-bindgen-cli)"
+        required: false
+        default: false
+        type: boolean
       miri:
         description: "Run miri on lib tests (nightly)"
         required: false
@@ -845,6 +850,14 @@ jobs:
         run: cargo check --locked --target wasm32-unknown-unknown --no-default-features $PKG_FLAG $EXCLUDE_FLAG
       - name: wasm32-wasip1 check (io-lanes wasm lane, WASI p1)
         run: cargo check --locked --target wasm32-wasip1 --no-default-features $PKG_FLAG $EXCLUDE_FLAG
+      - name: install wasmtime (WASI test runner)
+        if: ${{ inputs.wasm-test }}
+        run: cargo install --locked wasmtime-cli
+      - name: wasm tests (WASI p1, wasmtime)
+        if: ${{ inputs.wasm-test }}
+        env:
+          CARGO_TARGET_WASM32_WASIP1_RUNNER: wasmtime
+        run: cargo test --locked --target wasm32-wasip1 --no-default-features $PKG_FLAG $EXCLUDE_FLAG
 
   embedded:
     if: ${{ inputs.embedded }}
