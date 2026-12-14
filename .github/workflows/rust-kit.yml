@@ -177,6 +177,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
         if: ${{ inputs.estate-siblings != '' }}
         env:
@@ -233,6 +236,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
         if: ${{ inputs.estate-siblings != '' }}
         env:
@@ -299,6 +305,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
         if: ${{ inputs.estate-siblings != '' }}
         env:
@@ -362,6 +371,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -375,6 +387,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
         if: ${{ inputs.estate-siblings != '' }}
         env:
@@ -412,6 +427,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
         if: ${{ inputs.estate-siblings != '' }}
         env:
@@ -465,6 +483,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
         if: ${{ inputs.estate-siblings != '' }}
         env:
@@ -504,6 +525,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
         if: ${{ inputs.estate-siblings != '' }}
         env:
@@ -542,6 +566,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
         if: ${{ inputs.estate-siblings != '' }}
         env:
@@ -656,6 +683,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
         if: ${{ inputs.estate-siblings != '' }}
         env:
@@ -730,6 +760,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -764,6 +797,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -806,6 +842,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -828,6 +867,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -879,6 +921,9 @@ jobs:
     timeout-minutes: 60
     continue-on-error: true
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -929,6 +974,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
         if: ${{ inputs.estate-siblings != '' }}
         env:
@@ -986,6 +1034,9 @@ jobs:
     runs-on: ${{ inputs.bench-runner }}
     timeout-minutes: 60
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -1067,6 +1118,9 @@ jobs:
     timeout-minutes: 90
     continue-on-error: true
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -1193,6 +1247,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -1210,6 +1267,9 @@ jobs:
     timeout-minutes: 60
     continue-on-error: true
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -1249,6 +1309,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
