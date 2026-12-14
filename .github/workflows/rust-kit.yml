@@ -41,6 +41,16 @@ on:
         required: false
         default: false
         type: boolean
+      xvfb:
+        description: "Install xvfb and wrap the test commands in xvfb-run (GUI crates whose tests open a display)"
+        required: false
+        default: false
+        type: boolean
+      test-env:
+        description: "Env assignment prefix for test commands (e.g. 'AILERON_TESTING=1')"
+        required: false
+        default: ""
+        type: string
       wasm-targets:
         description: "Build the wasm lane for real: cargo build for wasm32-unknown-unknown AND wasm32-wasip1 (advisory first loop; build-only unless wasm-test runs a WASI runner)"
         required: false
@@ -283,6 +293,9 @@ jobs:
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - name: install xvfb (xvfb input)
+        if: ${{ inputs.xvfb }}
+        run: sudo apt-get install -y xvfb
       - name: install cargo-nextest
         uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
         with:
@@ -295,8 +308,8 @@ jobs:
       - name: test (all-features, nextest)
         if: ${{ inputs.all-features }}
         run: |
-          cargo test --all-features --no-run $PKG_FLAG
-          cargo nextest run --all-features --retries 1 $PKG_FLAG $EXCLUDE_FLAG
+          ${{ inputs.test-env }} ${{ inputs.xvfb && 'xvfb-run -a ' || '' }}cargo test --all-features --no-run $PKG_FLAG
+          ${{ inputs.test-env }} ${{ inputs.xvfb && 'xvfb-run -a ' || '' }}cargo nextest run --all-features --retries 1 $PKG_FLAG $EXCLUDE_FLAG
       - name: doctests (nextest does not run these)
         if: ${{ inputs.all-features }}
         run: cargo test --doc --all-features $PKG_FLAG $EXCLUDE_FLAG
