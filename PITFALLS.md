@@ -9,6 +9,7 @@ build; the fix is the pattern to reuse. Add new entries at the top of the
 | Symptom | Cause | Fix |
 |---|---|---|
 | `rust-lld: error: undefined symbol: PEM_write_bio_ECPrivateKey` (also `EC_KEY_get0_public_key`) while linking a crate that depends on `openssl` | Mixed crypto providers: `aws-lc-sys` builds its own static `libcrypto.a` and its `-L` comes before the system path, so `-lcrypto` resolves to aws-lc's library, which lacks OpenSSL's PEM/EC exports (verified 2026-12-14: system libcrypto has the symbol, aws-lc's does not) | Decide one provider per workspace: either drop the `aws-lc-rs` rustls provider (ring) so `aws-lc-sys` leaves the graph, or remove the `openssl`-using dependency. Link-order flags are a workaround, not a fix. |
+| `openssl-sys` build aborts: "only compatible with OpenSSL (1.0.2 through 1.1.1, or 3) ... but a different version was found" with `version: 4_1_1` | The workstation runs **OpenSSL 4** (Arch upgraded 2026-12-01; `/usr/lib/libcrypto.so -> libcrypto.so.4`), which `openssl-sys` releases that predate 4.x reject. Same root family as the EC-symbol row | Prefer removing the openssl dependency (feature-gate it); otherwise pin a crate version whose `openssl-sys` understands `ossl400`, or build in a container with OpenSSL 3. Do not set `OPENSSL_DIR` to a 3.x prefix unless the headers match the library ABI. |
 
 ## Dependency automation
 
