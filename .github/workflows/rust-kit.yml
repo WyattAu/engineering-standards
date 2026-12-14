@@ -222,7 +222,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: check (all-features, locked)
         if: ${{ inputs.all-features }}
         run: cargo check --locked --all-features $PKG_FLAG $EXCLUDE_FLAG
@@ -276,9 +276,9 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: install cargo-nextest
-        uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
+        uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6  # v2
         with:
           tool: cargo-nextest
       # nextest: per-test process isolation (kills shared-state order flakiness
@@ -342,7 +342,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: clippy (deny warnings)
         run: cargo clippy --all-features --all-targets $PKG_FLAG $EXCLUDE_FLAG -- -D warnings
       - name: clippy (pedantic — tier a)
@@ -585,7 +585,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: install cargo-llvm-cov
         run: cargo install --locked cargo-llvm-cov
       - name: coverage (tier threshold)
@@ -703,7 +703,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: install cargo-semver-checks
         run: cargo install --locked cargo-semver-checks
       - name: semver-checks (gate breaking changes without version bump)
@@ -755,7 +755,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: loom models
         run: RUSTFLAGS="--cfg loom" cargo test --release --lib -- --test-threads=1 loom
 
@@ -789,7 +789,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           toolchain: nightly
           components: miri
@@ -853,7 +853,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           targets: wasm32-unknown-unknown,wasm32-wasip1
       - name: wasm32-unknown-unknown check
@@ -887,7 +887,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
       - name: install wasm targets
         run: rustup target add wasm32-unknown-unknown wasm32-wasip1
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           targets: wasm32-unknown-unknown,wasm32-wasip1
       - name: wasm32-unknown-unknown build
@@ -972,7 +972,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           targets: thumbv7em-none-eabihf
       - name: embedded check (thumbv7em-none-eabihf, no-default-features)
@@ -1011,7 +1011,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: install iai-callgrind-runner
         if: ${{ inputs.iai }}
         # Pin = the estate machine runner version (0.16.1): iai-callgrind
@@ -1090,7 +1090,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: install iai-callgrind-runner
         if: ${{ inputs.iai }}
         # Same pin as the bench job: iai errors on any runner/library delta.
@@ -1102,13 +1102,13 @@ jobs:
         run: cargo install --locked --git https://github.com/WyattAu/bench-hub --rev 0fd095186158a16aea208e4766cba8fed4883d0c bench-hub
       - name: download criterion output
         if: ${{ inputs.bench-regression }}
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: bench-criterion
           path: bench-out/criterion
       - name: download iai output
         if: ${{ inputs.iai }}
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: bench-iai
           path: bench-out
@@ -1234,7 +1234,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # nightly
         with:
           toolchain: nightly
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: install cargo-hack
         run: cargo install --locked cargo-hack
       - name: each feature builds standalone
