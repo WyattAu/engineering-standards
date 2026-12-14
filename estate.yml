@@ -2711,6 +2711,23 @@ repos:
       on the scene path (sparkline/bar through GpuPainter - the PaintBackend Send+Sync
       supertraits from the 1.3.0 proposal unblock cross-thread recording), and fleet-dash
       stopping its CPU raster for charts (the bin wiring).
+      the bin wiring). S2 CHARTS RECORDERS SHIPPED + A GP-2 BUG FIXED (2026-12-14, fresco
+      238ab50, CI green): charts_parity.rs - the sparkline and bar charts drawn through
+      ChartFx on the CPU Painter vs GpuPainter + OffscreenGpu, the SAME op list through the
+      SAME PaintBackend contract, 2x-downsampled block-mean compare (the thin-stroke AA
+      deltas - analytic vs coverage rasterizers disagree on EVERY pixel of a 3px polyline -
+      average out in the downsample while geometry shifts persist). THE FIND: the sparkline
+      scene-path render differed by mean 13.69 across the whole area fill, and the root
+      cause was a GP-2-era GPU-PATH BUG, not AA: Solid::new stores PREMULTIPLIED bytes and
+      GpuPainter::brush fed them to peniko's from_rgba8 (straight alpha), so vello
+      premultiplied a SECOND time - every semi-transparent scene fill rendered darker than
+      the CPU raster; opaque colors (premul == straight at 255) masked it through every
+      earlier parity gate. THE FIX (un-premultiply in brush) lands with the sparkline
+      scene-path render byte-identical in the block means (0 bad / worst 0 / mean 0.01) and
+      all four effects-parity measurements holding at 0/0.00 - the glass tint semi-transparent
+      composite now matches the CPU on both paths. THE LESSON: parity gates calibrated on
+      opaque-only corpora mask premul/straight encoding drift; the first semi-transparent
+      fill in a corpus is the canary - put one in every GPU parity corpus from day one.
       scene-vs-upload effects parity measured 0 bad blocks / mean 0.00 on blur AND glass.
       bytes, exact pins assert only on the default feature set.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
