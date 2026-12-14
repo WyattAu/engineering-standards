@@ -4,6 +4,12 @@ Every entry here was hit for real across the estate. Each one cost a red
 build; the fix is the pattern to reuse. Add new entries at the top of the
 "Toolchain and ecosystem" section.
 
+## Toolchain and ecosystem
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `rust-lld: error: undefined symbol: PEM_write_bio_ECPrivateKey` (also `EC_KEY_get0_public_key`) while linking a crate that depends on `openssl` | Mixed crypto providers: `aws-lc-sys` builds its own static `libcrypto.a` and its `-L` comes before the system path, so `-lcrypto` resolves to aws-lc's library, which lacks OpenSSL's PEM/EC exports (verified 2026-12-14: system libcrypto has the symbol, aws-lc's does not) | Decide one provider per workspace: either drop the `aws-lc-rs` rustls provider (ring) so `aws-lc-sys` leaves the graph, or remove the `openssl`-using dependency. Link-order flags are a workaround, not a fix. |
+
 ## Dependency automation
 
 | Symptom | Cause | Fix |
