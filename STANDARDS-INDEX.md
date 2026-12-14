@@ -24,11 +24,11 @@ printed, never silently passed.
 
 | Metric | Value |
 |---|---|
-| Concerns listed | 62 |
-| With a standard | 54 |
-| With a machine check | 48 |
+| Concerns listed | 63 |
+| With a standard | 55 |
+| With a machine check | 49 |
 | Gated | 31 |
-| Advisory | 14 |
+| Advisory | 15 |
 | Declared only | 10 |
 | No standard | 7 |
 
@@ -85,6 +85,7 @@ assertion this index exists to prevent.
 | Formal verification | OMNI-CORE.md | 11f | tool:lake build + axiom audit | declared | oracle repos |
 | Fuzzing and property tests | none | none | none | none | 5/125 have fuzz targets |
 | Performance budgets | none | none | none | none | 0 |
+| Cacheline matching and false sharing | docs/CACHELINE-STANDARD.md | CL-1..CL-12 | scripts/check-cacheline-discipline.py | advisory | 2561 findings across 845 Rust files in 66 checkouts (estate tree sample, 2026-12-14); 0 gated |
 | Numeric representation, overflow, rounding, tolerance | docs/NUMERIC-STANDARD.md | NS-1..NS-27 | none | declared | 0 gated; 3 exemplars (trade-tester amm-core, type-fixed, double-entry) (2026-12-13) |
 
 ## Documentation
