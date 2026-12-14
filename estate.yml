@@ -6099,6 +6099,18 @@ repos:
 
     _seen:
       last_push: "2026-12-13"
+  rt-kit:
+    area: infra
+    status: support
+    site:
+      url: https://rt-kit.wyattau.com/
+      status: planned
+    notes: "Runtime introspection plane (ADR-0027, ADR-0028): rt-counters (L0: typed monotonic counter readings per catalog P-6/P-7/P-8/P-9/P-10/P-11/P-12/P-13/P-16/P-27, deltas with documented wrap/restart integrity L-9, zero-denominator-safe rates L-1, shard delta and snapshot merge L-2, sample counts L-4) with the ADR-0028 law harness. IO lane wasm (pure logic); procfs readers land in rt-proc (native-only). Kit-freeze discipline: one crate fully done before the next. Created 2026-12-14."
+    crates:
+      - rt-counters
+
+    _seen:
+      last_push: "2026-12-14"
   percentile-kit:
     area: obsv
     status: core
