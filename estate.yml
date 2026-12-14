@@ -76,6 +76,13 @@ crates_io_user_id: 404181
 
 repos:
 
+  bt-engine:
+    area: data
+    status: support
+    notes: "Event-driven backtest engine contract: events, pluggable fill/cost/strategy models, proven ledger invariants (cash + position conservation via kani, no look-ahead by construction, byte-equal determinism). Pure logic: wasm lane per IO-lanes. Created 2026-12-13 in the quant-workshop program."
+    crates:
+      - bt-engine
+    added: "2026-12-13"
   pier:
     area: dx
     status: fork
