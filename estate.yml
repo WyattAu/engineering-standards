@@ -2735,6 +2735,26 @@ repos:
       composite now matches the CPU on both paths. THE LESSON: parity gates calibrated on
       opaque-only corpora mask premul/straight encoding drift; the first semi-transparent
       fill in a corpus is the canary - put one in every GPU parity corpus from day one.
+      put one in every GPU parity corpus from day one. S2 EXIT SHIPPED - THE WORKSHOP CHARTS
+      ON THE GPU SCENE PATH (2026-12-14, fresco 2277eb2..6f8cfe1, CI green): paint_composition
+      extracts the composed-workshop render from render() - the CPU raster and a GPU recorder
+      paint the SAME composition through the same PaintBackend contract; frame_sig(w, h) is
+      the GPU path's change detector. The fleet-dash gpu feature (off by default, the bin
+      arms with FRESCO_GPU=1) adds chart_via_gpu: the replay/ladder/correlation panels record
+      into per-panel vello scenes (GpuPainter), render offscreen
+      (OffscreenGpu::render_to_surface_default - the workshop bg convention), and copy into
+      the CPU frame via blit_panel (bounds-clamped row memcpy). THE SCENE MUST REPRODUCE THE
+      PANEL BACKDROP (frame bg + title strips) or the blit covers what the CPU painted
+      beneath - the first wired attempt diverged mean 12.69 exactly there; after the backdrop
+      reproduction + the heat inset mirror (the CPU insets 2px right/bottom): replay 0 bad /
+      mean 0.01, ladder 0 / 0.03, heat 0 / 0.01, and the non-chart regions (blotter, ticket,
+      monitor, status bar) BYTE-EQUAL. The scale-lab gates re-verified green on a quiescent
+      machine (the intermediate triple failure measured 3-5x over the gates under another
+      session's builds, then passed solo - system-level load breaks machine-calibrated
+      absolute gates the same way in-process parallelism does). S2 EXIT CONDITION MET
+      desktop-side: fleet-dash renders its charts through the scene path; the CPU chart
+      raster remains the oracle. Remaining S2: the browser glass card runtime verification
+      (served-page harness) - build-verified only.
       scene-vs-upload effects parity measured 0 bad blocks / mean 0.00 on blur AND glass.
       bytes, exact pins assert only on the default feature set.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
