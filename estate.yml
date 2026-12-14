@@ -2685,6 +2685,19 @@ repos:
       root-caused to GitHub Actions BILLING (jobs blocked at start: payments failed or the
       spending limit needs a raise - the owner fixes that in settings; repo content is
       unaffected).
+      unaffected). S2 SLICE 1 SHIPPED (2026-12-13/14, fresco c76eddf, probe-verified parity
+      on the local GPU): GP-2.2's gradient placeholder falls - GpuPainter records
+      Linear/Radial/Sweep gradient paints as real peniko gradient brushes (device-space
+      geometry; fill_rect records under the identity transform so the vello brush coordinates
+      ARE the CPU-reference numbers). fresco stops are premultiplied sRGBA and peniko colors
+      are straight alpha: the mapper un-premultiplies, opaque stops round-trip exactly. The
+      GP-3 parity corpus gains the gradients scene: MEASURED 0 bad blocks / worst 3
+      (tolerance 16) / mean 0.49 vs the CPU raster, recording-honesty guard green
+      (ops_skipped == 0). S2 remaining: the shadow pass recorded in scenes (vello layer
+      effects research) and the charts recorders on the scene path. NOTE: restart storms
+      wiped the private cargo target mid-link twice this window - the janitor pattern is
+      now hitting ~/.cache/cargo-target-fleetweb too; consider a second private dir or a
+      janitor exclusion for the fleetweb lane.
       scene-vs-upload effects parity measured 0 bad blocks / mean 0.00 on blur AND glass.
       bytes, exact pins assert only on the default feature set.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
