@@ -2698,6 +2698,19 @@ repos:
       wiped the private cargo target mid-link twice this window - the janitor pattern is
       now hitting ~/.cache/cargo-target-fleetweb too; consider a second private dir or a
       janitor exclusion for the fleetweb lane.
+      janitor exclusion for the fleetweb lane. S2 SLICE 2 SHIPPED (2026-12-14, fresco ba3d0b1,
+      CI green, parity probe-verified): the SHADOW PASS recorded in scenes - the GP-2.1
+      solid-rect fallback falls, and fill_shadow_round_rect records an onion stack of
+      BANDS=12 expanding round rects drawn OUTSIDE-IN, each band's alpha solving the
+      over-composite onion equation against the CPU reference's analytic SDF gaussian
+      (exp(-d2/2s2) at the band midpoint), plus the core fill at reference alpha 1.0.
+      Deterministic, no blur dependency (vello 0.12 has no per-element filters). MEASURED:
+      shadows parity 0 bad blocks / worst 0 / mean 0.05 vs the CPU analytic gaussian - the
+      onion decomposition is near-exact at 12 bands. The GP-3 parity corpus now covers FIVE
+      scenes (rects, slices, gradients, shadows, clips). S2 remaining: the charts recorders
+      on the scene path (sparkline/bar through GpuPainter - the PaintBackend Send+Sync
+      supertraits from the 1.3.0 proposal unblock cross-thread recording), and fleet-dash
+      stopping its CPU raster for charts (the bin wiring).
       scene-vs-upload effects parity measured 0 bad blocks / mean 0.00 on blur AND glass.
       bytes, exact pins assert only on the default feature set.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
