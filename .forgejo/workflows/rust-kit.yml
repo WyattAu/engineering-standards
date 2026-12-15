@@ -882,6 +882,8 @@ jobs:
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
+      - name: install wasm targets (rust-cache used to do this)
+        run: rustup target add wasm32-unknown-unknown wasm32-wasip1
       - name: wasm32-unknown-unknown check
         run: cargo check --locked --target wasm32-unknown-unknown --no-default-features $PKG_FLAG $EXCLUDE_FLAG
       - name: wasm32-wasip1 check (io-lanes wasm lane, WASI p1)
@@ -997,6 +999,8 @@ jobs:
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
+      - name: install embedded target (rust-cache used to do this)
+        run: rustup target add thumbv7em-none-eabihf
       - name: embedded check (thumbv7em-none-eabihf, no-default-features)
         # no_std tier: the crate must build core-only (extern crate alloc
         # allowed) for the Cortex-M4F target. Crates that pass this carry
