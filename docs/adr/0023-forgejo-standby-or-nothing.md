@@ -1,8 +1,8 @@
 # 0023: Forgejo CI is a tier-A standby or nothing
 
-- **Status**: Proposed
+- **Status**: Accepted (2026-12-15)
 - **Date**: 2026-11-29
-- **Deciders**: Wyatt Au (pending)
+- **Deciders**: Wyatt Au, 2026-12-15
 - **Relates to**: OMNI-CORE.md invariant 12 (Forgejo adapter), ROADMAP.md M-4, SimpleInfrastructureStack AGENTS.md (runner notes)
 
 ## Context
@@ -42,3 +42,24 @@ the service question, not the CI-standby question this ADR decides:
 the act_runner crippled-checkout finding above still needs one runner
 re-verified before option 1 can be accepted. Status stays Proposed
 until that verification; the 2027-02-27 deadline is unchanged.
+
+## Update 2026-12-15
+
+The acceptance test this ADR required is met. One estate runner
+(`hosting01-kit`, forgejo-runner v13.3.0, docker-ce 29.10.2, labels
+`kit-probe`/`kit-rust`) executed a probe workflow end to end on
+`wyatt_admin/forgejo-acceptance` (run 10, task 143074): `actions/checkout@v4`
+fetched and ran as a node24 action, produced a checked-out workspace
+("CHECKOUT OK"), and the job succeeded. Option 1 is accepted; Status moves
+to Accepted.
+
+Environment constraint discovered and paid during verification: node24 JS
+actions fail at child spawn with `read ENOTCONN` under docker <=26.1.5
+(docker.io 26.1.5+dfsg1); the forgejo-runner v12 line shares the failure,
+v13 verified. Kit runners require docker-ce >=29.
+
+Direction change: the GitHub Actions billing refusal (2026-12-15) inverts
+primary and standby. Forgejo becomes the estate CI origin and GitHub a
+read-only mirror; that decision is recorded in ADR-0035, which supersedes
+the standby framing of this ADR. The verification requirement above
+remains the gate that unblocked it.
