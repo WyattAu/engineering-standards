@@ -73,6 +73,10 @@ jobs:
         with:
           name: sbom
           path: "*.cdx.json"
+      - name: attest SBOM provenance (OMNI-CORE 11h/11j)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # estate canonical pin
+        with:
+          subject-path: "*.cdx.json"
 
   publish:
     needs: [gate, sbom]
