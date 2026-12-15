@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | net |
 | status | core |
 | crates.io | `mailkit` |
-| site | https://mailkit.wyattau.com/ |
+| site | <https://mailkit.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

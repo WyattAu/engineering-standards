@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | conc |
 | status | core |
 | crates.io | `clock-kit` |
-| site | https://clock-kit.wyattau.com/ |
+| site | <https://clock-kit.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

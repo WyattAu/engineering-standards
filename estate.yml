@@ -1,4 +1,4 @@
-# Estate manifest — the registry of record for the WyattAu estate.
+# Estate manifest: the registry of record for the WyattAu estate.
 #
 # One entry per repo: its area, its status, and the crates.io packages it
 # publishes. `scripts/estate-audit.py` verifies this file against GitHub,
@@ -9,14 +9,14 @@
 #
 # | status | meaning |
 # |---|---|
-# | `core` | published and dogfooded — a consumer suite pins it exactly |
+# | `core` | published and dogfooded: a consumer suite pins it exactly |
 # | `support` | published and active, not yet composed by a suite |
 # | `orphan` | published but neither composed nor recently active |
 #
 # The six ui/docs crates added 2026-10-18 (`color-kit`, `theme-kit`,
 # `theme-egui`, `a11y-kit`, `tui-actions`, `docs-core`) are `support`,
 # deliberately **not** `core`: `core` means a consumer suite pins them
-# exactly, and none is wired yet — `estate-audit` enforces that claim, so
+# exactly, and none is wired yet: `estate-audit` enforces that claim, so
 # calling them `core` early would be a gate lying. They graduate when
 # dogfooded (`theme-egui` → `chisel-doc` is the first). `font-conformance`
 # is `personal`: it publishes no crate (a differential harness, not a
@@ -25,7 +25,7 @@
 # | `template` | scaffolding whose purpose is to seed other repos |
 # | `fork` | upstream fork kept for vendoring or patching |
 # | `personal` | private; not part of the published estate |
-# | `infra` | CI, images, taps, stacks — no published crate |
+# | `infra` | CI, images, taps, stacks: no published crate |
 
 # ## audit sweep flags (2026-12-06, sweeps A/C follow-ups): TODO, not fixed here
 #
@@ -55,7 +55,7 @@
 # `infra` `auth` `net` `obsv` `money` `data` `conc` `ui` `dx` `docs`
 # `app` `research` `personal`
 #
-# `_seen` blocks are generated — refresh with `estate-audit.py --sync`.
+# `_seen` blocks are generated: refresh with `estate-audit.py --sync`.
 
 # ## pins_held
 #
@@ -118,7 +118,7 @@ repos:
     site:
       url: https://bench-kit.wyattau.com/
       status: live
-    notes: "Benchmarking-rigor kit (roadmap Part 7 R-2): bench-kit crate (deterministic fixture builders — arithmetic chains, xorshift64* seeded streams, sorted sequences). iai counters reproduce run-to-run. Added 2026-11-30."
+    notes: "Benchmarking-rigor kit (roadmap Part 7 R-2): bench-kit crate (deterministic fixture builders: arithmetic chains, xorshift64* seeded streams, sorted sequences). iai counters reproduce run-to-run. Added 2026-11-30."
     crates:
       - bench-kit
 
@@ -309,7 +309,7 @@ repos:
   clawdius-spec:
     area: research
     status: core
-    notes: "Shared Lean proof package for the clawdius estate: 23 modules extracted byte-identical from clawdius .specs/02_architecture/proofs. clawdius pins v0.1.0 exactly (lakefile [[require]] rev) — core is earned, not aspirational. Added 2026-11-22."
+    notes: "Shared Lean proof package for the clawdius estate: 23 modules extracted byte-identical from clawdius .specs/02_architecture/proofs. clawdius pins v0.1.0 exactly (lakefile [[require]] rev): core is earned, not aspirational. Added 2026-11-22."
 
     _seen:
       last_push: "2026-12-10"
@@ -319,7 +319,7 @@ repos:
     site:
       url: https://morph.wyattau.com/
       status: live
-    notes: "Specification of an agentic programming language in Lean 4; own ADR-driven toolchain governance (lakefile ADR-010 note). On v4.27.0, below the LEAN-PKG v4.35.0 baseline — bump blocked on active Stage-C WIP. Added 2026-11-23."
+    notes: "Specification of an agentic programming language in Lean 4; own ADR-driven toolchain governance (lakefile ADR-010 note). On v4.27.0, below the LEAN-PKG v4.35.0 baseline: bump blocked on active Stage-C WIP. Added 2026-11-23."
 
     _seen:
       last_push: "2026-12-11"
@@ -773,16 +773,16 @@ repos:
       is thread-safe per winit so the ticker drives the chain), and file-based pacing.csv
       capture in the app external files dir (survives logcat ring rotation; adb-pullable). A53
       live findings: 7.9 fps at full 1080x2400 physical res (paint 112 ms - CPU exact-coverage
-      at 2.6 M px is the mid-range limit; logical-res render + upscale is the M5 path — AND M5
+      at 2.6 M px is the mid-range limit; logical-res render + upscale is the M5 path: AND M5
       LOGICAL-RES RENDERING SHIPPED (0.8.7, CI green): paint_and_present paints the widget
       screen at LOGICAL resolution (physical / scale_factor, 360x800-class) and the blit
       upscales logical -> physical nearest-neighbor during the copy; touch coords scale by the
       same factor (hit testing stays exact); VERIFIED on-device: A53 7.9 -> 24.4 fps (paint 112
       -> 15.2 ms, 7.4x), widget UI now fills the phone screen properly (was tiny top-left corner
       at 1/3 scale), Pixel 57.8 fps; desktop scale 1.0 unchanged; text renders via the 3x5
-      micro-font (ASCII 32..=126; em-dash gap fixed by ASCII-only strings) — real-font rendering
+      micro-font (ASCII 32..=126; em-dash gap fixed by ASCII-only strings): real-font rendering
       via Parley+swash is the M6 text project. SESSION RECORD (2026-11-14/15): Android arc
-      complete M1-M5 across 3 devices (Pixel 10 Pro/A53/S7, 2016-2025 span) — M1 cross-compile +
+      complete M1-M5 across 3 devices (Pixel 10 Pro/A53/S7, 2016-2025 span): M1 cross-compile +
       on-device exec (byte-identical cross-arch), M2 windowed NativeActivity + touch + per-frame
       observability, M3 damage-tracked 60fps on-device + Gate A pacing evidence, M4 interactive
       widget settings screen (touch-verified), M5 logical-res rendering (A53 7.9 -> 24.4 fps,
@@ -1556,7 +1556,7 @@ repos:
       protocol-depth limit (the atspi node tree is navigable via AT client bindings, not raw
       introspection; pyatspi API archaeology is a 1-session task if ever needed). THE HUMAN
       EVIDENCE IS AUDIBLE: ORCA announces the smoke's widgets to the user directly when focused.
-      GP-2.2 SHIPPED (2026-11-29, CI green acb0e10): offscreen.rs — OffscreenGpu (wgpu
+      GP-2.2 SHIPPED (2026-11-29, CI green acb0e10): offscreen.rs: OffscreenGpu (wgpu
       device/queue + vello::Renderer), render_to_texture into an RGBA8 offscreen texture,
       copy_texture_to_buffer readback, blit into a paint-kit Surface; GpuRenderError
       (NoAdapter/Wgpu/Vello/Readback); pollster dep for blocking on wgpu futures; device oracle:
@@ -1569,13 +1569,13 @@ repos:
       checked', state checked)/entry('type here', state editable). The AccessKit label-field vs
       pyatspi get_name() mapping nuance recorded (roles and states verified). THE A11Y PARITY
       TRACK IS CLOSED: AK-1/2/3/4/5 all done. THE PARITY ROADMAP IS NOW FULLY EXECUTED except
-      AK-3's ORCA-audible demo (the user runs ORCA live and tabs to the smoke app — the
+      AK-3's ORCA-audible demo (the user runs ORCA live and tabs to the smoke app: the
       announcement IS the evidence), the WEB browser playwright pass (1 session), and TX-4's
       full fontique enumeration (Fontique's job). PUBLISH DRIPS: video, wave, image, mesh, phys,
       ecs, three, fluid ALL published by the autonomous drip before the restarts killed it —
       19/19 fresco crates live at 0.8.7, verified via the crates.io API. The 0.9.0-rc.1
       workspace version applies to future publishes of changed crates. GP-2.1 SHIPPED
-      (2026-11-30, CI green 63828d7): the crate skeleton — clip push/pop through vello's layer
+      (2026-11-30, CI green 63828d7): the crate skeleton: clip push/pop through vello's layer
       stack (clip_depth-tracked, unbalanced pops skipped), solid/gradient fills recorded via
       kurbo shapes, path fills skipped in GP-2.1 scope; vello 0.12 + wgpu 30 pairing (matches
       vello's own wgpu req); oracles: recording determinism, clip balance. GP-2.2 next session:
@@ -1583,7 +1583,7 @@ repos:
       two scaffolding attempts were self-reverted (an ops-counter stub is fake progress;
       restart-wipe losses during API-bound compilation burned two target caches); the increment
       needs vello::Scene recording + a wgpu offscreen render/readback harness + the parity
-      compare as properly resourced multi-session work (2-3 sessions) — the roadmap row carries
+      compare as properly resourced multi-session work (2-3 sessions): the roadmap row carries
       the scope, GP-1's contract trait is the seam it plugs into. AK-3 CLOSED as
       verified-to-the-depth-available; publish drips continue (8 remaining crates at the 10-min
       new-crate cadence, ~80 min total). PUBLISH-CYCLE FIX + WINDOW/WIDGET PUBLISHED
@@ -2820,10 +2820,10 @@ repos:
       scene-vs-upload effects parity measured 0 bad blocks / mean 0.00 on blur AND glass.
       bytes, exact pins assert only on the default feature set.
     # crates.io note: the in-repo crate names are unpublished and `path-kit`
-    # is already taken on crates.io (owned by songhuaixu) — fresco's crates
+    # is already taken on crates.io (owned by songhuaixu): fresco's crates
     # need namespaced names (fresco-*) before the first publish.
     # NOTE for the fresco agent: `crates:` means PUBLISHED on crates.io
-    # (schema line: "crates.io package names published from this repo") — the
+    # (schema line: "crates.io package names published from this repo"): the
     # audit errors while they 404. Re-add each name in the same commit that
     # publishes it.
     crates:
@@ -2952,7 +2952,7 @@ repos:
   accounting-spec:
     area: research
     status: core
-    notes: "The formal specification and Lean 4 proofs for the accounting estate's core algebra. The posting algebra, balance conservation, reversal cancellation (Theorem 4.1 — the theorem ledger-pg 0.2.0's double-flip violated), rounding sum-to-gross, and hash-chain tamper detection stated. Lean 4 core only — no mathlib — because the algebra is linear integer arithmetic that omega proves. Stated theorems with documented sorry: reversal_sum_negates, posting_sum_append, trial_balance (need mathlib ring), tamper_detection (needs symbolic SHA model). Created 2026-10-28 from the iteration loop: research papers, find the cutting edge, implement in spec, adjust the proof. Verified 2026-10-29 (the estate review): the module compiles via lake env lean, 4 of 15 theorems sorried as documented, and lakefile.toml lacks a default build target (lake build builds nothing; add one before relying on CI)."
+    notes: "The formal specification and Lean 4 proofs for the accounting estate's core algebra. The posting algebra, balance conservation, reversal cancellation (Theorem 4.1: the theorem ledger-pg 0.2.0's double-flip violated), rounding sum-to-gross, and hash-chain tamper detection stated. Lean 4 core only: no mathlib: because the algebra is linear integer arithmetic that omega proves. Stated theorems with documented sorry: reversal_sum_negates, posting_sum_append, trial_balance (need mathlib ring), tamper_detection (needs symbolic SHA model). Created 2026-10-28 from the iteration loop: research papers, find the cutting edge, implement in spec, adjust the proof. Verified 2026-10-29 (the estate review): the module compiles via lake env lean, 4 of 15 theorems sorried as documented, and lakefile.toml lacks a default build target (lake build builds nothing; add one before relying on CI)."
 
     docs:
       tier: s
@@ -2966,7 +2966,7 @@ repos:
   chisel-doc:
     area: app
     status: fork
-    notes: "Chisel Docs — industrial fork of storytold/pdfcraft (Apache-2.0/MIT): PDF reader+editor in pure Rust, rebrand-complete, estate gate matrix (fuzz harnesses for cos+js, vendor-ledger checker, blocking rebrand gate). Dogfoods the kit estate at app scale. Consumes `theme-kit` and `color-kit` since 2026-10-18 (branch `rebrand`, commit 5c9e7fac): the chrome palette moved out of 764 lines of hand-picked hex into gated DTCG, which surfaced three real contrast findings (border 1.23–1.39:1; success 4.45:1 and error 4.29:1 under protanopia) that no prior tooling could see. Listed in estate-audit CONSUMERS so that product consumption is visible to the coverage claim. Added 2026-10-17."
+    notes: "Chisel Docs: industrial fork of storytold/pdfcraft (Apache-2.0/MIT): PDF reader+editor in pure Rust, rebrand-complete, estate gate matrix (fuzz harnesses for cos+js, vendor-ledger checker, blocking rebrand gate). Dogfoods the kit estate at app scale. Consumes `theme-kit` and `color-kit` since 2026-10-18 (branch `rebrand`, commit 5c9e7fac): the chrome palette moved out of 764 lines of hand-picked hex into gated DTCG, which surfaced three real contrast findings (border 1.23–1.39:1; success 4.45:1 and error 4.29:1 under protanopia) that no prior tooling could see. Listed in estate-audit CONSUMERS so that product consumption is visible to the coverage claim. Added 2026-10-17."
 
     _seen:
       last_push: "2026-12-10"
@@ -2976,7 +2976,7 @@ repos:
     site:
       url: https://chisel-platform.wyattau.com/
       status: live
-    notes: "Platform side of Chisel Docs: chisel-audit (document vocabulary over tamper-audit's SHA-256 chain; 0.2.0 adds the durable desktop trail — DocumentTrail is generic over the store and DurableDocumentTrail::on_disk pins the JSONL FileStore backend from tamper-audit 0.2.3), chisel-kernel (config-kit settings + validated ids), chisel-assets (cas-kit content-addressed store), chisel-auth (tokenkit JWT sessions, oauth-toolkit OIDC loopback, closed four-role vocabulary; 0.2.x adds real-crypto WebAuthn ceremonies through the KitVerifier seam), script-gate-kit (static resource gate for embedded scripts - extracted from chisel-doc's fuzz-converged refuse()). Born-blocking Tier-A gates. Published 0.1.0 to crates.io 2026-10-18. COMPOSED by WyattAu/chisel-doc (exact pins: chisel-audit 0.2.0, chisel-assets 0.1.0, chisel-kernel 0.1.0, script-gate-kit 0.1.0) — the app's Chisel layer records every open and save into the CAS + the durable trail, and loads the platform settings at startup (DesktopSettings: local-only vs team library mode; the UI action sites are wired at finish_open / save_doc_to). auth composes when the platform slice gains the session surface (the service layer). Added 2026-10-17."
+    notes: "Platform side of Chisel Docs: chisel-audit (document vocabulary over tamper-audit's SHA-256 chain; 0.2.0 adds the durable desktop trail: DocumentTrail is generic over the store and DurableDocumentTrail::on_disk pins the JSONL FileStore backend from tamper-audit 0.2.3), chisel-kernel (config-kit settings + validated ids), chisel-assets (cas-kit content-addressed store), chisel-auth (tokenkit JWT sessions, oauth-toolkit OIDC loopback, closed four-role vocabulary; 0.2.x adds real-crypto WebAuthn ceremonies through the KitVerifier seam), script-gate-kit (static resource gate for embedded scripts - extracted from chisel-doc's fuzz-converged refuse()). Born-blocking Tier-A gates. Published 0.1.0 to crates.io 2026-10-18. COMPOSED by WyattAu/chisel-doc (exact pins: chisel-audit 0.2.0, chisel-assets 0.1.0, chisel-kernel 0.1.0, script-gate-kit 0.1.0): the app's Chisel layer records every open and save into the CAS + the durable trail, and loads the platform settings at startup (DesktopSettings: local-only vs team library mode; the UI action sites are wired at finish_open / save_doc_to). auth composes when the platform slice gains the session surface (the service layer). Added 2026-10-17."
     crates:
       - chisel-audit
       - chisel-kernel
@@ -3197,7 +3197,7 @@ repos:
     site:
       url: https://a11y-kit.wyattau.com/
       status: live
-    notes: "Accessibility semantics layer (L1): platform-free node model plus the headless tree audit that is the estate's a11y CI gate — the layer nobody else funds (AccessKit runs on one maintainer's spare time). Added 2026-10-18."
+    notes: "Accessibility semantics layer (L1): platform-free node model plus the headless tree audit that is the estate's a11y CI gate: the layer nobody else funds (AccessKit runs on one maintainer's spare time). Added 2026-10-18."
     crates:
       - a11y-kit
 
@@ -3237,7 +3237,7 @@ repos:
     site:
       url: https://docs-core.wyattau.com/
       status: live
-    notes: "Rust docs pipeline core (L2): CommonMark+GFM to HTML with astro-island-compatible island emission and the JS shim — the seam that lets a Rust shell hydrate the estate's existing SolidJS islands (Leptos/Dioxus islands are Rust/WASM-only). Consolidates Tachyon, docs-pipeline and the starlight-* stack (ADR-0004 §2.5). Added 2026-10-18."
+    notes: "Rust docs pipeline core (L2): CommonMark+GFM to HTML with astro-island-compatible island emission and the JS shim: the seam that lets a Rust shell hydrate the estate's existing SolidJS islands (Leptos/Dioxus islands are Rust/WASM-only). Consolidates Tachyon, docs-pipeline and the starlight-* stack (ADR-0004 §2.5). Added 2026-10-18."
     crates:
       - docs-core
 
@@ -3355,7 +3355,7 @@ repos:
   font-conformance:
     area: ui
     status: personal
-    notes: "Differential oracle for the text stack (L3, dev-only, UNPUBLISHED — publish=false; a differential harness is not a library anyone depends on): hostile corpus, font-parse vs read-fonts, font-shape vs tiny-skia, Err-not-panic watchdog with HANG findings. Found and fixed the font-shape hostile-extent hang. Added 2026-10-18."
+    notes: "Differential oracle for the text stack (L3, dev-only, UNPUBLISHED: publish=false; a differential harness is not a library anyone depends on): hostile corpus, font-parse vs read-fonts, font-shape vs tiny-skia, Err-not-panic watchdog with HANG findings. Found and fixed the font-shape hostile-extent hang. Added 2026-10-18."
     crates: []
 
     _seen:
@@ -3935,7 +3935,7 @@ repos:
   edureel:
     area: app
     status: support
-    notes: "Short-form video learning platform (public): feed mechanics chosen for demonstrated learning gain, not watch time — post-video recall, FSRS-style review scheduler, topic prerequisite graph. TS (SolidJS+Astro under bun, OmniTS-derived) plus planned Rust learning-engine crates consuming graphkit; SRS derived from Tachyon flashcards/srs.rs. Literature corpus in research/ (OpenAlex harvest). Registered 2026-11-22."
+    notes: "Short-form video learning platform (public): feed mechanics chosen for demonstrated learning gain, not watch time: post-video recall, FSRS-style review scheduler, topic prerequisite graph. TS (SolidJS+Astro under bun, OmniTS-derived) plus planned Rust learning-engine crates consuming graphkit; SRS derived from Tachyon flashcards/srs.rs. Literature corpus in research/ (OpenAlex harvest). Registered 2026-11-22."
     crates: []
 
     _seen:
@@ -6652,7 +6652,7 @@ repos:
   skygauge:
     area: data
     status: personal
-    notes: "Satellite alt-data signal factory (Sentinel-1 tank gauging, M0 scaffold 2026-11-12); private product, publishes no crate. Dogfoods fetch-kit 0.2 since 2026-11-14 (CDSE catalog search + EIA dnav fetches — retry/backoff on flaky public endpoints); listed in estate-audit CONSUMERS."
+    notes: "Satellite alt-data signal factory (Sentinel-1 tank gauging, M0 scaffold 2026-11-12); private product, publishes no crate. Dogfoods fetch-kit 0.2 since 2026-11-14 (CDSE catalog search + EIA dnav fetches: retry/backoff on flaky public endpoints); listed in estate-audit CONSUMERS."
     crates: []
 
     docs:
@@ -7110,7 +7110,7 @@ repos:
   uofg_physics:
     area: research
     status: personal
-    notes: "Physics monorepo: Python packages, Jupyter notebooks and LaTeX papers under one lockfile — the Python counterpart of uofg_r_mono. Private, no published crate: re-classed from support 2026-12-12 (audit 2026-12-05)."
+    notes: "Physics monorepo: Python packages, Jupyter notebooks and LaTeX papers under one lockfile: the Python counterpart of uofg_r_mono. Private, no published crate: re-classed from support 2026-12-12 (audit 2026-12-05)."
     _seen:
       last_push: "2026-12-07"
       private: true
@@ -7406,7 +7406,7 @@ repos:
   wyatt-viper:
     area: research
     status: support
-    notes: "Battlesnake entry — axum webhook server over a pure, unit-tested engine."
+    notes: "Battlesnake entry: axum webhook server over a pure, unit-tested engine."
 
     _seen:
       last_push: "2026-12-10"
@@ -7482,7 +7482,7 @@ repos:
   estate-site:
     area: docs
     status: support
-    notes: "The WyattAu estate index page, rendered by docs-core — the estate's own docs engine rendering the estate's own page. publish = false by declaration: it is a site, not a crate, so crates is empty. A second real consumer of docs-core alongside the ui_semantics suite."
+    notes: "The WyattAu estate index page, rendered by docs-core: the estate's own docs engine rendering the estate's own page. publish = false by declaration: it is a site, not a crate, so crates is empty. A second real consumer of docs-core alongside the ui_semantics suite."
     crates: []
 
     docs:

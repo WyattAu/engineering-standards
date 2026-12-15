@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | data |
 | status | support |
 | crates.io | `delta-kit` |
-| site | https://delta-kit.wyattau.com/ |
+| site | <https://delta-kit.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

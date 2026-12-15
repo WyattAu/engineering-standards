@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | docs |
 | status | template |
 | crates.io | none published |
-| site | https://omnilatex-template.wyattau.com/ |
+| site | <https://omnilatex-template.wyattau.com/> |
 
 **Canon**: validation ladder and invariants live in engineering-standards/
 AGENTS.md; fleet rules in ~/.config/opencode/instructions/; key pattern

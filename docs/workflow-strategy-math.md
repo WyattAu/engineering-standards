@@ -3,7 +3,7 @@
 Applies to any code where correctness is the product: pricing math,
 fixed-point money arithmetic, solver cores, consensus rules. Source of
 truth: the trade-tester / amm-core split (E-06, 2026-12-10), which
-shipped this ladder as a working system — 856,830-swap differential
+shipped this ladder as a working system: 856,830-swap differential
 conformance, Lean THM-1..9, and a public crate split with zero
 strategy leakage.
 
@@ -35,7 +35,7 @@ Rules:
 1. Conformance percentage is reported, never implied.
 2. Mismatches are triaged into named failure classes (flash/donation,
    ±wei boundary rounding), each with a spec decision.
-3. The testbed is opt-in (`TEST_RPC_URL`) so CI stays hermetic — but
+3. The testbed is opt-in (`TEST_RPC_URL`) so CI stays hermetic: but
    its green is NOT proof the replay ran. See the trap below.
 
 ## Traps (learned 2026-12)
@@ -46,7 +46,7 @@ Rules:
   surface only there. Fix: `libm` + a std/native dispatch helper
   (analytics-kit), and publish dry-runs as a gate.
 - **create-tree rejects EMPTY tree arrays** when provisioning gh-pages
-  via the Git Data API — build the blob first, then a tree WITH
+  via the Git Data API: build the blob first, then a tree WITH
   entries (tape-kit landing provisioning).
 - **ICMP-only "down" probes misreport.** Probe a port (SSH/PVE UI).
   2026-12-11: hosting01 was reported down all day while up.
@@ -73,7 +73,7 @@ Rules:
 - [ ] no_std verify: `cargo publish --dry-run` with default features
 
 **Before trusting a "green" CI run on quant code:**
-- [ ] The differential testbed ran (not skipped — skipped jobs report
+- [ ] The differential testbed ran (not skipped: skipped jobs report
       success in Forgejo when the runner queue is saturated)
 - [ ] Conformance percentage from the latest replay is attached to the
       release notes

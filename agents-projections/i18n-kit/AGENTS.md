@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | data |
 | status | support |
 | crates.io | `i18n-kit` |
-| site | https://i18n-kit.wyattau.com/ |
+| site | <https://i18n-kit.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

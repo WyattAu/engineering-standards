@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | money |
 | status | core |
 | crates.io | `invoice-kit` |
-| site | https://invoice-kit.wyattau.com/ |
+| site | <https://invoice-kit.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

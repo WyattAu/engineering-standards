@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | data |
 | status | support |
 | crates.io | `api-paginate` |
-| site | https://paginate.wyattau.com/ |
+| site | <https://paginate.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

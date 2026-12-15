@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | ui |
 | status | dormant |
 | crates.io | `polyfont-cli`, `polyfont-config`, `polyfont-core`, `polyfont-fonts`, `polyfont-lsp`, `polyfont-parse`, `polyfont-render`, `polyfont-scope`, `polyfont-themes` |
-| site | https://polyfont.wyattau.com/ |
+| site | <https://polyfont.wyattau.com/> |
 
 **Canon**: validation ladder and invariants live in engineering-standards/
 AGENTS.md; fleet rules in ~/.config/opencode/instructions/; key pattern

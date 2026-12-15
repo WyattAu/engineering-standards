@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | money |
 | status | core |
 | crates.io | `vat-return` |
-| site | https://vat-return.wyattau.com/ |
+| site | <https://vat-return.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | net |
 | status | support |
 | crates.io | `loop-retry` |
-| site | https://retry-backoff.wyattau.com/ |
+| site | <https://retry-backoff.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

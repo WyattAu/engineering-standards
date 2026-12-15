@@ -270,7 +270,7 @@ targets measurable against the ledger's instruments.
 
 ## 2026-12-10: quant workshop roadmap adopted
 
-docs/ROADMAP-QUANT.md — the dependency-gated twin of ROADMAP-2027-2031:
+docs/ROADMAP-QUANT.md: the dependency-gated twin of ROADMAP-2027-2031:
 WS-0 data spine (tape format, ETF/HL/Lichess ingestion, factor
 registry), WS-B numeric correctness (golden fixtures + property
 tests, trade-tester differential pattern generalized), WS-C analytics
@@ -285,7 +285,7 @@ capacity blocks, no time gates. Pushed 949e4d0.
 ## 2026-12-10 addendum 7: D-01 tape-kit shipped (quant workshop starts)
 
 tape-kit created (quant workshop D-01): market data tape format, L0
-estate kit pattern (cuesheet-core style) — i64 fixed-point prices
+estate kit pattern (cuesheet-core style): i64 fixed-point prices
 @1e8 (N-01 policy: no floats on money-path storage), checked OHLC
 invariants, monotonic unix-ms time, weekend-aware daily gap
 detection, estate.data envelope codec (quant.tape.v1) with
@@ -295,18 +295,18 @@ correctly skipped), Pages landing live (idempotency guard added to
 gen-repo-landings after the stale-audit re-run harmlessly bounced).
 Scale-1 data-spine work begins: D-02..D-05 unblocked.
 
-## 2026-12-10 addendum 8: D-02 complete — 85 ETF tapes validated
+## 2026-12-10 addendum 8: D-02 complete: 85 ETF tapes validated
 
 D-02 executed: 5y daily OHLCV ingested for the ETF universe into
 quant.tape.v1 envelopes (110k+ candles written, 85 unique tapes on
 /fast/quant-data/tapes). Cross-implementation conformance (N-02 first
 live use): the Rust tape-kit reader validated all 85 Python-written
 tapes, 0 failures. Findings: (1) the etf-database carries 3 duplicate
-ticker entries (EWT/EIS/EWO x2, same name+ticker) — the quant catalog
+ticker entries (EWT/EIS/EWO x2, same name+ticker): the quant catalog
 dedupes on ingest (85 unique); the SITE's copy still says 89 and its
-published studies computed from 89 entries — deduping is an editorial
+published studies computed from 89 entries: deduping is an editorial
 change that invalidates published baselines, flagged for the site
-lane. (2) EWNZ is delisted/renamed (Yahoo 404) — catalog note.
+lane. (2) EWNZ is delisted/renamed (Yahoo 404): catalog note.
 Ingestion script + conformance validator pushed to tape-kit (d8eb7c5).
 Unblocked next: D-04 factors, N-02 harness crate, A-01/A-02.
 
@@ -320,23 +320,23 @@ analytics-kit created (A-01/A-02): drawdown (max-DD/underwater/
 recovery) + HHI concentration on bp weights, golden-fixture validated.
 The N-02 pattern caught a real error on adoption day: the python
 reference fixture had recovery at index 7 where the true recovery is
-index 9 — the harness gates both sides. Registry entries lint-PASS;
+index 9: the harness gates both sides. Registry entries lint-PASS;
 landings live. Scale-1 nearly complete: D-01/D-02/D-04 + A-01/A-02
 shipped; remaining scale-1 items D-03 (HL import), D-05 (Lichess),
-D-06/07 (lifecycle/catalog — partially done), A-03+ (factor math on
+D-06/07 (lifecycle/catalog: partially done), A-03+ (factor math on
 the new factors data).
 
 ## 2026-12-10 addendum 10: A-03 factor regression shipped
 
 analytics-kit factor_regression module (A-03): Fama-French 3-factor
 OLS in pure Rust (no_std Gaussian elimination with partial pivoting,
-no matrix deps) — alpha, betas, standard errors, t-stats, R2.
+no matrix deps): alpha, betas, standard errors, t-stats, R2.
 Golden fixtures: synthetic exact-recovery (betas recovered to 1e-10,
 R2=1.0) + real SPY x FF 60-day window vs the python reference
 (beta_mkt 0.9166, R2 0.983, match < 1e-10). 6/6 tests green (a7...).
 Note: no_std needed manual alloc imports + powi removal (multiply
 instead). Next: A-04 rolling stats, or the widget wire-up for the
-regression (W-09 needs A-03 + D-04 — both now DONE).
+regression (W-09 needs A-03 + D-04: both now DONE).
 
 ## 2026-12-10 addendum 11: A-04 rolling stats shipped
 
@@ -346,7 +346,7 @@ tracking error, annualised information ratio over real SPY/QQQ tapes
 caught TWO errors on adoption day: the Rust TE used the asset-window
 mean instead of the active-returns mean (fixed in code), and the
 python fixture annualised IR by 252 instead of sqrt(252) (fixed in
-the fixture — the Rust convention is the standard). 7/7 tests green.
+the fixture: the Rust convention is the standard). 7/7 tests green.
 A-04 feeds W-13 (rolling beta heatmap), W-14 (tracking error), W-19
 (IR time series).
 
@@ -367,17 +367,17 @@ omega surface, probit spot-check, wrong-sum rejection).
 
 analytics-kit: efficient frontier (Merton closed form + tangency
 portfolio), style box (tercile placement from SMB/HML loadings),
-holdings overlap (Jaccard + weighted) — fixtures from numpy (frontier,
+holdings overlap (Jaccard + weighted): fixtures from numpy (frontier,
 real SPY/QQQ/AGG window) and real etf-db holdings (SPY vs QQQ: shared
 8, jaccard 0.667, weighted overlap 31.5%). THE HARNESS CAUGHT A THIRD
 REAL BUG: linalg::invert was missing the pivot-row normalization in
-Gauss-Jordan — inverses were scaled garbage (33x variance error in the
+Gauss-Jordan: inverses were scaled garbage (33x variance error in the
 frontier fixture). Fixed + linalg module extracted (solve/invert/
 matmul/dot_mat) for reuse. 12/12 tests green. Note: the fixture
-tangency Sharpe is negative (-1.33) — AGG sat below rf in that window;
+tangency Sharpe is negative (-1.33): AGG sat below rf in that window;
 mathematically correct, economically a warning about the 5y window.
 
-## 2026-12-10 addendum 14: WS-C COMPLETE — analytics core 12/12
+## 2026-12-10 addendum 14: WS-C COMPLETE: analytics core 12/12
 
 analytics-kit final WS-C packages: A-08 stress replay (real 2022
 shock window from the tapes: SPY -22.9% / QQQ -32.4% / AGG -16.6%,
@@ -390,7 +390,7 @@ validated. Unblocked widgets: W-01..W-20 all have their math.
 Remaining quant roadmap: D-03/D-05 data spine completion, E-01
 trade-tester M3, F-02 distillation scale-up, W-xx wire-ups.
 
-## 2026-12-10 addendum 15: D-03 complete — HL tapes imported
+## 2026-12-10 addendum 15: D-03 complete: HL tapes imported
 
 tape-kit scripts/import_hl_tapes.py: trade-tester's captured HL candle
 JSONL (194 coins x 193 1h bars = 141,367 candles) -> quant.tape.v1
@@ -399,7 +399,7 @@ envelopes in /fast/quant-data/tapes-hl. Rust conformance validator:
 converted once at the boundary to i64 @1e8 (N-01). Scale-1 data spine:
 D-01/D-02/D-03/D-04 done; D-05 (Lichess pipeline) + D-06/07 remaining.
 
-## 2026-12-10 addendum 16: D-06/D-07 complete — data spine scale-1
+## 2026-12-10 addendum 16: D-06/D-07 complete: data spine scale-1
 
 quant-data-checksum.py: sha256 manifest + verification over
 /fast/quant-data (284 files, 24.1 MB) with estate.data envelope
@@ -568,7 +568,7 @@ with a port (SSH/PVE), never ICMP alone - the ping failure was the
 measurement, not the host. local wrangler deploys remain the documented
 fallback for workstation-side builds.
 
-## 2026-12-11 addendum 30: W-09/W-10/W-11/W-13/W-14/W-15 live — seven sections on /etf
+## 2026-12-11 addendum 30: W-09/W-10/W-11/W-13/W-14/W-15 live: seven sections on /etf
 
 Final state verified in production: /etf carries Factor Exposure,
 Holdings Overlap, Risk Ratios, Rolling Factor, Market Regime, Pairs
@@ -585,7 +585,7 @@ docs/ROADMAP-PRODUCTS.md drafted (owner-gated): surface inventory for
 RankHub / clawdius / QuestHive / Hosting with staleness classes and
 prune queue (12 relics + EWNZ-style dead tickers flagged); adoption is
 the owner's. N-03: proptest suites for analytics-kit (drawdown
-invariants, HHI bounds/rejection) — and the suite caught a real
+invariants, HHI bounds/rejection): and the suite caught a real
 semantic bug: recovery_index recorded the first new-high anywhere,
 which can precede the max-DD trough in multi-peak series; fixed to
 two-pass recovery of the max-DD episode. 22 tests green across the
@@ -617,16 +617,16 @@ tape-kit honestly demoted core->support pending real consumers
 Remaining DRIFT 3 = estate-integration pin bumps (in-flight lane).
 estate-audit ERROR 0.
 
-## 2026-12-12: /etf quant workshop page COMPLETE — 10 sections live
+## 2026-12-12: /etf quant workshop page COMPLETE: 10 sections live
 
 Factor Exposure (W-09), Holdings Overlap (W-10), Risk Ratios (W-14),
 Rolling Factor Betas (W-13), Market Regime, Pairs Signal, Kelly
 Position Sizing, Style Box (W-15), Tail Risk CF VaR (W-17), Omega
-Surface (W-18) — all verified in production. The /data/ff-factors.json
+Surface (W-18): all verified in production. The /data/ff-factors.json
 asset feeds the regression/style widgets. The ETF_QUANT_PLAN top-20
 unwired set is now: performance attribution (A-09 math done), sector
 rotation momentum (A-12), tail-dependence, forward rates, Black-
-Litterman, HRP, Kelly sizing, liquidity — each one component away.
+Litterman, HRP, Kelly sizing, liquidity: each one component away.
 The quant workshop front window is live at scale.
 
 ## 2026-12-12 addendum 33: D-05 data acquisition running; rank checks split
@@ -642,7 +642,7 @@ earlier hosting01 "down" reports were ICMP-only probe artifacts - the
 host was up; probe with ports (lesson in ledger). CI: all recent runs
 green on runner01.
 
-## 2026-12-12 addendum 34: W-11 stress scenarios live — /etf 11 sections
+## 2026-12-12 addendum 34: W-11 stress scenarios live: /etf 11 sections
 
 Stress Scenarios widget live (1232883 deploy): historical episodes
 (2008 GFC -45%/-58%, 2020 COVID, 2022 rate hikes) replayed against
@@ -650,19 +650,19 @@ the active fund's top holdings via quant_stress_test WASM. /etf now
 carries 11 quant sections, all verified in production. TWO
 deploy-infrastructure lessons: (1) the Forgejo deploy-pages job gets
 SKIPPED (reported success, description "Has been skipped") when the
-runner queue saturates — prod went stale while CI showed green; the
+runner queue saturates: prod went stale while CI showed green; the
 local gated build+wrangler path is the reliable carrier, CI deploys
 are a bonus; (2) an astro build killed by a server restart dies
-silently with no error line — always check for Complete! and relaunch
+silently with no error line: always check for Complete! and relaunch
 if absent. The quant workshop roadmap's widget factory target: 11
-sections built from 7 shipped crates — Scale 2 of the ladder is met.
+sections built from 7 shipped crates: Scale 2 of the ladder is met.
 
-## 2026-12-12 addendum 35: W-16 momentum widget live — 11 sections on /etf
+## 2026-12-12 addendum 35: W-16 momentum widget live: 11 sections on /etf
 
-W-16 built and deployed: EtfMomentum.tsx — 30-day ratio-form RS vs
+W-16 built and deployed: EtfMomentum.tsx: 30-day ratio-form RS vs
 SPY as outperform/underperform bars, via quant_momentum WASM
 (analytics-kit A-12). Verified live. /etf now carries 11 sections;
-the ETF_QUANT_PLAN's front-window build-out is effectively complete —
+the ETF_QUANT_PLAN's front-window build-out is effectively complete:
 remaining top-20 items (performance attribution, sector rotation,
 tail-dependence, forward rates, BL/HRP) each need one component off an
 existing binding. Deploy-infrastructure note: Forgejo CI deploys are
@@ -670,7 +670,7 @@ BONUS-only under runner contention (skipped-as-success under queue
 saturation); the gated local build+wrangler path is the carrier and
 has been 100% reliable across 6 deploys.
 
-## 2026-12-12 addendum 36: stress scenarios live — 12 quant sections complete
+## 2026-12-12 addendum 36: stress scenarios live: 12 quant sections complete
 
 Stress Scenarios widget deployed and verified: /etf carries all 12
 quant sections (Factor Exposure, Holdings Overlap, Risk Ratios,
@@ -678,7 +678,7 @@ Rolling Factor, Market Regime, Pairs Signal, Kelly, Style Box, Tail
 Risk, Omega Surface, Stress Scenarios, Momentum vs SPY), ff-factors
 asset 200. The ETF_QUANT_PLAN front window is complete. Note: the
 Forgejo deploy-pages skip persists (success + "Has been skipped" on
-runner-saturated pushes) — the local wrangler path carried this deploy.
+runner-saturated pushes): the local wrangler path carried this deploy.
 Deployment truth rule: verify prod markers, never trust CI green alone.
 
 ## 2026-12-12 addendum 37: kiln entry corrected; estate-studies example committed

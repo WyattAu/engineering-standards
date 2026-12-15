@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | data |
 | status | support |
 | crates.io | `contact-miner` |
-| site | https://contact-miner.wyattau.com/ |
+| site | <https://contact-miner.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

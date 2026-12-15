@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | auth |
 | status | support |
 | crates.io | `cryptkit` |
-| site | https://cryptkit.wyattau.com/ |
+| site | <https://cryptkit.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

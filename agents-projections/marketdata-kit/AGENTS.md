@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | obsv |
 | status | support |
 | crates.io | `marketdata-kit` |
-| site | https://marketdata-kit.wyattau.com/ |
+| site | <https://marketdata-kit.wyattau.com/> |
 
 **Canon**: validation ladder and invariants live in engineering-standards/
 AGENTS.md; fleet rules in ~/.config/opencode/instructions/; key pattern

@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | money |
 | status | support |
 | crates.io | `pay-kit` |
-| site | https://pay-kit.wyattau.com/ |
+| site | <https://pay-kit.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | conc |
 | status | dormant |
 | crates.io | `chronoshift` |
-| site | https://clock.wyattau.com/ |
+| site | <https://clock.wyattau.com/> |
 
 **Canon**: validation ladder and invariants live in engineering-standards/
 AGENTS.md; fleet rules in ~/.config/opencode/instructions/; key pattern

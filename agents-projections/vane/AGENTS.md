@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | net |
 | status | core |
 | crates.io | `vane-client-sdk`, `vane-control`, `vane-filters`, `vane-kernel`, `vane-observe`, `vane-plugins`, `vane-proto`, `vane-proxy`, `vane-router`, `vane-shm`, `vane-tls` |
-| site | https://vane.wyattau.com/ |
+| site | <https://vane.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

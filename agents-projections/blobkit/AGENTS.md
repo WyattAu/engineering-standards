@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | data |
 | status | core |
 | crates.io | `blobkit` |
-| site | https://blobkit.wyattau.com/ |
+| site | <https://blobkit.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

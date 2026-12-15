@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | infra |
 | status | infra |
 | crates.io | none published |
-| site | https://evergreenimageregistry.wyattau.com/ |
+| site | <https://evergreenimageregistry.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

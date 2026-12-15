@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | app |
 | status | core |
 | crates.io | none published |
-| site | https://civitforge.wyattau.com/ |
+| site | <https://civitforge.wyattau.com/> |
 | docs tier | a |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

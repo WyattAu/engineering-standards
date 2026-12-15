@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | auth |
 | status | support |
 | crates.io | `oauth-toolkit` |
-| site | https://oauth-toolkit.wyattau.com/ |
+| site | <https://oauth-toolkit.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

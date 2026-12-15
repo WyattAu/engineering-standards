@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | app |
 | status | infra |
 | crates.io | none published |
-| site | https://aileron.wyattau.com/ |
+| site | <https://aileron.wyattau.com/> |
 
 **Canon**: validation ladder and invariants live in engineering-standards/
 AGENTS.md; fleet rules in ~/.config/opencode/instructions/; key pattern

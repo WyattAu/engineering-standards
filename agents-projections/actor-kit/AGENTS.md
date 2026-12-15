@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | conc |
 | status | support |
 | crates.io | `actor-kit` |
-| site | https://actor-kit.wyattau.com/ |
+| site | <https://actor-kit.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

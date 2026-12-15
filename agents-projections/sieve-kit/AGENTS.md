@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | net |
 | status | core |
 | crates.io | `sieve-kit` |
-| site | https://sieve-kit.wyattau.com/ |
+| site | <https://sieve-kit.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

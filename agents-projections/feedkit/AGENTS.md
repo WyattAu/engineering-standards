@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | obsv |
 | status | support |
 | crates.io | `feedkit` |
-| site | https://feedkit.wyattau.com/ |
+| site | <https://feedkit.wyattau.com/> |
 
 **Canon**: validation ladder and invariants live in engineering-standards/
 AGENTS.md; fleet rules in ~/.config/opencode/instructions/; key pattern

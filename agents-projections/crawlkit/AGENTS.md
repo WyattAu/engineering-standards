@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | data |
 | status | core |
 | crates.io | `crawlkit-engine`, `crawlkit-plugin-sdk` |
-| site | https://crawlkit.wyattau.com/ |
+| site | <https://crawlkit.wyattau.com/> |
 
 **Canon**: validation ladder and invariants live in engineering-standards/
 AGENTS.md; fleet rules in ~/.config/opencode/instructions/; key pattern

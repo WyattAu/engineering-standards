@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | docs |
 | status | support |
 | crates.io | `docs-witness` |
-| site | https://docs-witness.wyattau.com/ |
+| site | <https://docs-witness.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

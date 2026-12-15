@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | conc |
 | status | support |
 | crates.io | `poolkit` |
-| site | https://poolkit.wyattau.com/ |
+| site | <https://poolkit.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

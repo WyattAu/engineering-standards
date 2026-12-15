@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | auth |
 | status | support |
 | crates.io | `accessctl` |
-| site | https://accessctl.wyattau.com/ |
+| site | <https://accessctl.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

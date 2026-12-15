@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | money |
 | status | support |
 | crates.io | `sales-tax` |
-| site | https://sales-tax.wyattau.com/ |
+| site | <https://sales-tax.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

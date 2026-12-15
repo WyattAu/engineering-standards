@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | money |
 | status | support |
 | crates.io | `ledger-pg` |
-| site | https://ledger-pg.wyattau.com/ |
+| site | <https://ledger-pg.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

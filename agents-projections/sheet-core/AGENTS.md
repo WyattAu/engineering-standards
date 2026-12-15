@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | money |
 | status | support |
 | crates.io | `sheet-core` |
-| site | https://sheet-core.wyattau.com/ |
+| site | <https://sheet-core.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

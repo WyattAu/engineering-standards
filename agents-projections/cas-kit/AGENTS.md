@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | data |
 | status | core |
 | crates.io | `cas-kit` |
-| site | https://cas-kit.wyattau.com/ |
+| site | <https://cas-kit.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

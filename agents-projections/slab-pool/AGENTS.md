@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | conc |
 | status | support |
 | crates.io | `slab-pool` |
-| site | https://slab-pool.wyattau.com/ |
+| site | <https://slab-pool.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

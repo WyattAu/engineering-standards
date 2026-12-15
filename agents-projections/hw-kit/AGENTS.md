@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | conc |
 | status | core |
 | crates.io | `hw-kit` |
-| site | https://hw-kit.wyattau.com/ |
+| site | <https://hw-kit.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

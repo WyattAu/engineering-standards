@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | money |
 | status | core |
 | crates.io | `double-entry` |
-| site | https://double-entry.wyattau.com/ |
+| site | <https://double-entry.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

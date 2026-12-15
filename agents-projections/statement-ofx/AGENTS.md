@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | money |
 | status | core |
 | crates.io | `statement-ofx` |
-| site | https://statement-ofx.wyattau.com/ |
+| site | <https://statement-ofx.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

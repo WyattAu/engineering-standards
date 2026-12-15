@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | auth |
 | status | core |
 | crates.io | `barbican` |
-| site | https://barbican.wyattau.com/ |
+| site | <https://barbican.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

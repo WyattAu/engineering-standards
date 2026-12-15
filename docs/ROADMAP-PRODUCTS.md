@@ -1,4 +1,4 @@
-# Product-lane roadmap — skeleton for adoption
+# Product-lane roadmap: skeleton for adoption
 
 Status: DRAFT skeleton (2026-12-10) generated from the estate audits
 (pages-full-audit, ops-audit CF Pages freshness, estate-health-sweep).
@@ -20,13 +20,13 @@ revive decisions are one pass, not archaeology.
 | Surface | State | Finding |
 |---|---|---|
 | rankhub.app | live product | DO worker `rankhub-do-production` healthy; public API documented |
-| rankhub-docs | CF Pages, 175d stale | superseded or stale — decision needed |
+| rankhub-docs | CF Pages, 175d stale | superseded or stale: decision needed |
 | rankhub-app | CF Pages, 73d stale | same |
 | Forgejo repos | RankHub, Rankhub_app | active |
 
 Candidate items `[owner]`:
 - Decide: rankhub-docs/rankhub-app revival or archival (301 if retired).
-- The estate's crawlkit rank tracking is a rank DATA SOURCE — a
+- The estate's crawlkit rank tracking is a rank DATA SOURCE: a
   RankHub × estate integration (estate properties on rankhub.app)
   remains a product idea, not committed.
 
@@ -34,7 +34,7 @@ Candidate items `[owner]`:
 | Surface | State | Finding |
 |---|---|---|
 | clawdius.co.uk | live, now proxied (headers fixed 2026-12-10) | llms.txt + sitemap missing (product repo) |
-| clawdius-landing / clawdius-docs | CF Pages, 204d stale | superseded relics — prune candidates |
+| clawdius-landing / clawdius-docs | CF Pages, 204d stale | superseded relics: prune candidates |
 | proofs program | Lean THM-1..9 in trade-tester | active |
 
 Candidate items `[owner]`:
@@ -44,7 +44,7 @@ Candidate items `[owner]`:
 ### QuestHive
 | Surface | State | Finding |
 |---|---|---|
-| questhive.io | live product domain | — |
+| questhive.io | live product domain |: |
 | questhive-terminal / -app / -docs / -landing | CF Pages, 200-234d stale | frozen product surfaces |
 
 Candidate items `[owner]`:
@@ -55,17 +55,17 @@ Candidate items `[owner]`:
 | Surface | State | Finding |
 |---|---|---|
 | hosting-api, hosting-dashboard | repos without product surfaces | 2 repos in the estate with no live surface |
-| Customer dashboard | referenced in trade-tester docs | — |
+| Customer dashboard | referenced in trade-tester docs |: |
 
 Candidate items `[owner]`:
 - Landing pages via gen-repo-landings (mechanical, agent-adoptable),
   or explicit no-surface decision.
 
-### KP ecomm `[owner lane — coordination only]`
+### KP ecomm `[owner lane: coordination only]`
 - KBTR_web runs-on `general` matches no runner.
 - docker02-runner01 advertises `docker-host` without workstation binds.
 - EWNZ delisted in Yahoo (catalog note); etf-db duplicate tickers
-  (EWT/EIS/EWO ×2) — editorial decision (89→86 invalidates published
+  (EWT/EIS/EWO ×2): editorial decision (89→86 invalidates published
   baselines).
 
 ## Prune queue (mechanical, owner-approved list required)
@@ -73,7 +73,7 @@ Candidate items `[owner]`:
 12 superseded CF Pages relics: questhive ×4, clawdius-landing,
 clawdius-docs, rankhub-docs, rankhub-app, flutterfolio (411d),
 wyattsnotes-university/qualifications/infrastructure (149d, source
-unchanged since July — legitimately stable, revisit only). Prune =
+unchanged since July: legitimately stable, revisit only). Prune =
 delete project + 301 where backlinks exist. NOT executed without the
 owner's list.
 

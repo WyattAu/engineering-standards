@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | conc |
 | status | support |
 | crates.io | `shared-state` |
-| site | https://shared-state.wyattau.com/ |
+| site | <https://shared-state.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

@@ -1,7 +1,7 @@
 # AGENTS.md: telemetry-init
 
 <!-- gen-agents-md v1 managed: begin (regenerate with scripts/gen-agents-md.py) -->
-Generated 2026-12-09 from engineering-standards/estate.yml.
+Generated 2026-12-15 from engineering-standards/estate.yml.
 
 **What this is**: One-call observability bootstrap.
 
@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | obsv |
 | status | core |
 | crates.io | `telemetry-init` |
-| site | https://telemetry-init.wyattau.com/ |
+| site | <https://telemetry-init.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

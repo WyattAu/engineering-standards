@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | ui |
 | status | dormant |
 | crates.io | none published |
-| site | https://shroom-theme.wyattau.com/ |
+| site | <https://shroom-theme.wyattau.com/> |
 
 **Canon**: validation ladder and invariants live in engineering-standards/
 AGENTS.md; fleet rules in ~/.config/opencode/instructions/; key pattern

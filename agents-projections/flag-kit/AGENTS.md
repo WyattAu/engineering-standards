@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | obsv |
 | status | support |
 | crates.io | `flag-kit` |
-| site | https://flag-kit.wyattau.com/ |
+| site | <https://flag-kit.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

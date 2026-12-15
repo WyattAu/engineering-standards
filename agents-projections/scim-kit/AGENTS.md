@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | auth |
 | status | support |
 | crates.io | `scim-kit` |
-| site | https://scim-kit.wyattau.com/ |
+| site | <https://scim-kit.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

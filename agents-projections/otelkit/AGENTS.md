@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | obsv |
 | status | core |
 | crates.io | `otelkit` |
-| site | https://otelkit.wyattau.com/ |
+| site | <https://otelkit.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

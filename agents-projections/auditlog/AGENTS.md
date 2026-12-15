@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | auth |
 | status | core |
 | crates.io | `tamper-audit` |
-| site | https://auditlog.wyattau.com/ |
+| site | <https://auditlog.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

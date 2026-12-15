@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | data |
 | status | support |
 | crates.io | `typed-id-derive`, `typedids`, `typed-id-new` |
-| site | https://typed-id.wyattau.com/ |
+| site | <https://typed-id.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

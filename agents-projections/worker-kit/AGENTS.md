@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | obsv |
 | status | core |
 | crates.io | `worker-kit` |
-| site | https://worker-kit.wyattau.com/ |
+| site | <https://worker-kit.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | ui |
 | status | support |
 | crates.io | `font-shape` |
-| site | https://font-shape.wyattau.com/ |
+| site | <https://font-shape.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/

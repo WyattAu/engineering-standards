@@ -10,7 +10,7 @@ Generated 2026-12-09 from engineering-standards/estate.yml.
 | area | data |
 | status | core |
 | crates.io | `dsp-core` |
-| site | https://dsp-core.wyattau.com/ |
+| site | <https://dsp-core.wyattau.com/> |
 | docs tier | k |
 
 **Canon**: validation ladder and invariants live in engineering-standards/
