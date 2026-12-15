@@ -1,4 +1,4 @@
-# 0035: self-hosted runner scope, routing by repo variable, one workflow source
+# 0036: self-hosted runner scope, routing by repo variable, one workflow source
 
 - **Status**: Proposed
 - **Date**: 2026-12-15
@@ -55,3 +55,29 @@ workflow picks a runner, and whether Forgejo gets its own workflow files.
 - Rejected: per-repo `runs-on` inputs as the primary mechanism (two kit
   variants, or every caller must edit), and generated `.forgejo` files
   (a permanent sync obligation for zero capability gain).
+
+## Amendment 2026-12-15 (after ADR-0035, which governs origin)
+
+ADR-0035 (Accepted, same day) makes Forgejo the estate CI origin and
+GitHub a read-only push-mirror, ports the kit as `kit-fj-v1`, and makes
+gates Linux-only. Where the records touch: **0035 governs origin and
+runner provisioning**; this record still governs the parts it does not
+address:
+
+- **Mirrors never run CI**: unchanged, and now stronger (the GitHub side
+  runs nothing at all; Actions is disabled on every mirror).
+- **`.github/workflows` stays the single source** (Forgejo executes it
+  natively); no `.forgejo` parity files.
+- **Routing stays a repo variable** (`RUNNER_LABELS`); with one origin it
+  simply points at the Forgejo labels.
+- **Trust boundary (still open in 0035)**: a Forgejo PR from a fork must
+  never execute on a runner holding Docker socket access, secrets or
+  estate VPN reachability without maintainer approval and container
+  isolation. The origin flip does not remove this hazard; it moves it.
+
+**Disagreement recorded, not resolved**: 0035 replaces
+`Swatinem/rust-cache` with a persistent `CARGO_TARGET_DIR` volume. The
+stale-artifact hazard argued above stands; a persistent volume is safe
+only with per-job workspace resets and branch-keyed invalidation, which
+the implementing repo should document. The 2026-12-15 concurrency
+measurement (mean 2.8, p95 12, peak 333) remains the sizing input.
