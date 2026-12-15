@@ -7890,3 +7890,8 @@ repos:
       uring-http: 0.1.0
       sqlite-btree: 0.1.0
       feed-server: 0.1.0
+
+  estate-registries:
+    area: docs
+    status: support
+    notes: "Canon for the estate registry layer: extraction policy (EP-1..EP-8), incident registry, term ontology (one home per term), estate meta-graph, and the concept-lint. Adopts OMNI-CORE + STANDARDS-MODEL; estate.data envelopes throughout. Gates: build.sh --check in the hourly sys-check, concept-lint weekly. Registered 2026-12-15 (audit missing-repo gate)."
