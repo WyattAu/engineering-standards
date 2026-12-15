@@ -106,14 +106,14 @@ decides), `TEST`, `MEASURE`, `REVIEW`.
 
 - **PF-10** (`REVIEW`) The metadata record. Every stored profile carries a
   record in the estate data envelope (estate.data v1, `docs/data-envelope.md`),
-  kind `bench-hub.profile.v1`, with: tool and version, the verbatim command
+  kind `bench-hub.profile` (matching `bench-hub.result`), with: tool and version, the verbatim command
   line, commit SHA and dirty state, binary sha256 (`scripts/buildinfo.sh`'s
   digest), the workload and host fields of PF-8, the sample count, and the
-  content hash of the raw artifact. The record is the profile's identity; the
+  content hash of the raw artifact (sha256 in v1; see PF-11). The record is the profile's identity; the
   raw bytes are its payload.
 
   ```json
-  {"fmt":"estate.data","ver":1,"kind":"bench-hub.profile.v1",
+  {"fmt":"estate.data","ver":1,"kind":"bench-hub.profile",
    "updated_at":"2026-12-15T00:00:00Z",
    "data":{"tool":"perf","tool_version":"6.12.4",
      "command":"perf record -g --call-graph dwarf -F 999 -- ./target/release/svc --bench ingest",
@@ -121,12 +121,16 @@ decides), `TEST`, `MEASURE`, `REVIEW`.
      "workload":"ingest, 1e6 records, seed 7",
      "host":{"cpu":"<model>","kernel":"<uname -r>","taskset":"0-7",
        "governor":"performance","perf_event_paranoid":1},
-     "samples":18422,"raw_blake3":"<64-hex>"}}
+     "samples":18422,"raw_sha256":"<64-hex>"}}
   ```
 
 - **PF-11** (`REVIEW`) Store by content hash. Raw artifacts are addressed by
-  their BLAKE3 content hash in the cas-kit layout (cas-kit README: BLAKE3
-  addressing, 256-bit hashes, identical blobs deduplicate). No ad-hoc names
+  their SHA-256 content hash (v1: `sha2`, FIPS-available and wasm-safe) under
+  `profiles/blobs/<sha256>` in bench-hub's results dir (shipped 2026-12-15,
+  bench-hub `profile` subcommand, 4064a6e). Identical blobs deduplicate; the
+  metadata record is keyed by the same hash. The cas-kit layout (BLAKE3) is
+  the substrate for a future multi-writer store, recorded here as the
+  direction, not the v1 requirement. No ad-hoc names
   (`perf.data`, `flamegraph-2.svg`, `profile-final-final.svg`). A hash is
   immutable: a re-capture or a mutation is a new artifact with a new hash,
   never an overwrite.
