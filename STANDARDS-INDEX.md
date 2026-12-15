@@ -24,12 +24,12 @@ printed, never silently passed.
 
 | Metric | Value |
 |---|---|
-| Concerns listed | 65 |
-| With a standard | 57 |
+| Concerns listed | 66 |
+| With a standard | 58 |
 | With a machine check | 49 |
 | Gated | 31 |
 | Advisory | 15 |
-| Declared only | 12 |
+| Declared only | 13 |
 | No standard | 7 |
 
 The enforcement rows (gated + advisory + declared + none) sum to the
@@ -86,6 +86,7 @@ assertion this index exists to prevent.
 | Fuzzing and property tests | none | none | none | none | 5/125 have fuzz targets |
 | Performance budgets | none | none | none | none | 0 |
 | Cacheline matching and false sharing | docs/CACHELINE-STANDARD.md | CL-1..CL-12 | scripts/check-cacheline-discipline.py | advisory | 2561 findings across 845 Rust files in 66 checkouts (estate tree sample, 2026-12-14); 0 gated |
+| Profiling artifacts (capture, storage, claims) | docs/PROFILING-STANDARD.md | PF-1..PF-18 | none | declared | 0 stored profiles (2026-12-15); gate waits on bench-hub's profile store |
 | Hugepages and transparent hugepage policy | docs/HUGEPAGES-STANDARD.md | HP-1..HP-10 | none | declared | 0 crates declare a page-size class (2026-12-15) |
 | Async runtime overhead (task size, spawn cost, cancellation) | docs/ASYNC-STANDARD.md | AS-1..AS-10 | none | declared | 0 crates declare an async class (2026-12-15) |
 | Numeric representation, overflow, rounding, tolerance | docs/NUMERIC-STANDARD.md | NS-1..NS-27 | none | declared | 0 gated; 3 exemplars (trade-tester amm-core, type-fixed, double-entry) (2026-12-13) |
