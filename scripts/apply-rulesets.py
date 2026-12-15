@@ -78,7 +78,15 @@ def latest_check_names(repo: str) -> list[str]:
     return [j for j in jobs.splitlines() if j]
 
 
-def desired_rulesets(repo: str, tier_a: bool, private: bool = False) -> list[dict]:
+def owner_is_user() -> bool:
+    """Merge queue is refused for user-owned repos (measured 2026-12-15:
+    422 Invalid rule 'merge_queue'; available only to organizations)."""
+    code, out = gh("api", f"/users/{OWNER}", "--jq", ".type")
+    return code == 0 and out.strip() == "User"
+
+
+def desired_rulesets(repo: str, tier_a: bool, private: bool = False,
+                     merge_queue_possible: bool = True) -> list[dict]:
     out = [{"file": RULESETS / "protect-main.json",
             "payload": json.loads((RULESETS / "protect-main.json").read_text())}]
     if tier_a:
@@ -91,8 +99,8 @@ def desired_rulesets(repo: str, tier_a: bool, private: bool = False) -> list[dic
                     continue  # nothing measured: do not invent check names
                 rule["parameters"]["required_status_checks"] = [
                     {"context": c} for c in checks]
-            if rule["type"] == "merge_queue" and (not checks or private):
-                continue  # needs required checks; private repos may lack availability
+            if rule["type"] == "merge_queue" and (not checks or private or not merge_queue_possible):
+                continue  # needs checks; org-owned public repos only (measured)
             rules.append(rule)
         payload["rules"] = rules
         out.append({"file": RULESETS / "tier-a-main.json", "payload": payload})
@@ -150,7 +158,8 @@ def main() -> int:
             report.append({"repo": repo, "ruleset": "-", "result": "skipped archived"})
             continue
         existing = existing_rulesets(repo)
-        for item in desired_rulesets(repo, repo in ta, private=bool(meta.get("private"))):
+        for item in desired_rulesets(repo, repo in ta, private=bool(meta.get("private")),
+                                     merge_queue_possible=not owner_is_user()):
             msg = apply_ruleset(repo, item["payload"], existing, dry=not args.apply)
             report.append({"repo": repo, "ruleset": item["payload"]["name"], "result": msg})
     if args.json:

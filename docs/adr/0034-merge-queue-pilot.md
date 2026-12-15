@@ -36,3 +36,22 @@ pushes to main until the pilot's numbers justify expansion.
 - Rejected: estate-wide switch now. With 96 repos at one workflow and
   many at three, a queue without per-repo check tuning would serialize
   merges behind the slowest job and teach people to bypass it.
+
+## Update 2026-12-15: merge queue is impossible on this account (measured)
+
+Creating a `merge_queue` ruleset on estate repos returns `422 Invalid
+rule 'merge_queue'` (empty reason; a byte-identical envelope with a
+`deletion` rule returns 201). Independent measurements agree on the
+binding constraint: merge queue exists only for **organization-owned**
+repositories (public org repos on any plan; private ones on Enterprise
+Cloud). `WyattAu` is a personal account (`gh api /users/WyattAu` ->
+`"type": "User"`), so no ruleset JSON, UI click, or plan change enables
+it here.
+
+What remains valid from this ADR: the `merge_group:` triggers (dormant
+but required the day a queue exists), branch protection with required
+checks, and the ruleset files. The pilot is **suspended, not abandoned**:
+the options are (1) transfer tier-A repos to an organization, which
+re-enables the exact pilot as written, or (2) stay serial and rely on
+required checks + the up-to-date policy. That is an owner decision, and
+this ADR does not presuppose it.
