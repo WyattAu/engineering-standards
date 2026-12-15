@@ -2735,6 +2735,23 @@ repos:
       composite now matches the CPU on both paths. THE LESSON: parity gates calibrated on
       opaque-only corpora mask premul/straight encoding drift; the first semi-transparent
       fill in a corpus is the canary - put one in every GPU parity corpus from day one.
+      put one in every GPU parity corpus from day one. S3 SLICE 1 SHIPPED - ADR-0007 L1
+      PARTIAL UPLOADS (2026-12-14, fresco 84339ab, CI green, the oracle in device space):
+      GpuPresent::present_with_damage(scene_rgba, damage) writes only the named regions to
+      the persistent scene texture (wgpu write_texture per region, the layout offset
+      addressing the subrect within the caller's full-frame buffer - no intermediate copies)
+      and keeps the full-frame upscale + present unchanged; the GP-5 effects pass re-runs
+      over the updated texture. The texture persists between presents: unnamed regions
+      retain the previous frame's bytes - damage plans must be complete (damage is an
+      optimization, never a visible change). ORACLE (device space, the NN mapping logical =
+      floor(device * lw / dw)): the complete-plan frame BYTE-MATCHES a full present of the
+      same bytes; the named region's device bounds must NOT hold stale bytes; unnamed
+      regions MUST hold them. Landed on the live GP-5 effects pass (the blur re-runs over
+      the updated texture). S3 ADR GATE SATISFIED by ADR-0007's pre-decided layered shape
+      (L1 was specified in the ADR; no new ADR needed - the scene-path L2 patches-vs-rerecord
+      question stays open pending measurements per the ADR). The workshop damage-plan
+      derivation (per-component sigs -> panel rects -> scene-kit DamageTracker) is the
+      next slice: the plan is corpus-pinnable (same mutations in, same regions out).
       put one in every GPU parity corpus from day one. S2 EXIT SHIPPED - THE WORKSHOP CHARTS
       ON THE GPU SCENE PATH (2026-12-14, fresco 2277eb2..6f8cfe1, CI green): paint_composition
       extracts the composed-workshop render from render() - the CPU raster and a GPU recorder
