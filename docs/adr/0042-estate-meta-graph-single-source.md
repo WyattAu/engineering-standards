@@ -1,8 +1,8 @@
 # 0042: estate facts flow from the estate-registries meta-graph
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-15
-- **Deciders**: Wyatt Au (pending)
+- **Deciders**: Wyatt Au (operator instruction, 2026-12-15 session)
 - **Relates to**: ADR-0039 (fleet control plane), estate-audit pin
   drift, estate-ci-audit, fleet-capability-sweep,
   WyattAu/estate-registries EP-7 (`policy/EXTRACTION-POLICY.md`)

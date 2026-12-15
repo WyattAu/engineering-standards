@@ -318,3 +318,26 @@ concurrent sessions at measurement time. The kit itself gained two
 capabilities during the pass (exclude input; ESTATE_TOKEN sibling auth),
 and two latent kit flag bugs were fixed (clippy args after `--`; dead
 EXCLUDE after `|| true`).
+
+## Round 45 (2026-12-15)
+
+The decision round. Five ADRs drafted and ratified in one day: 0037
+(namespace reservations + the estate-audit namespace gate), 0038
+(llm-kit/eval-kit scope), 0039 (fleet control plane), 0040 (no kit
+without a named first consumer), 0041 (kit crate semver: 0.x minors
+break, 1.0 is earned). ADR-0042 (meta-graph single source) accepted
+same day. estate-audit reached exit 0 for the first time (374 repos):
+14 unclaimed crates claimed into their repos, 3 schema defects
+repaired, estate-registries and the two new kits registered. Namespace
+baseline measured: 305 declared names clean, 13 kit-branded names
+foreign-held (incl. crawlkit, engine-core, http-kit, fleetd), 8
+reservations live. Two kits scaffolded under the consumer cap: llm-kit
+and eval-kit (typed contracts, gate matrix green, repos public,
+reservations landed with their manifest entries). Incident
+inc-manifest-parallel-registration-collision recorded per EP-5: two
+sessions registered alloc-suite within one hour; the duplicate-key
+lint caught it; registry-write discipline is now pull-grep-push
+immediately. Contract for Round 46: the namespace gate graduates from
+debt to error; llm-kit's fetch-kit adapter and eval-kit's
+conformance-kit fixtures land as the January MVP increments;
+fleet-capability-sweep becomes ADR-0042's first consumer migration.
