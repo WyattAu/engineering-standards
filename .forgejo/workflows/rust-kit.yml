@@ -176,10 +176,6 @@ on:
         required: false
         default: ""
         type: string
-    secrets:
-      ESTATE_TOKEN:
-        description: "PAT with read access to private estate siblings (only needed when an estate-siblings entry is private)"
-        required: false
 
 env:
   CARGO_TERM_COLOR: always
