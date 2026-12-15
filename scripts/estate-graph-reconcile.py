@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import pathlib
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -50,22 +52,32 @@ def main() -> int:
 
     only_graph = sorted(set(graph_repos) - set(man_repos))
     only_manifest = sorted(set(man_repos) - set(graph_repos))
+
+    DEV_ROOT = pathlib.Path.home() / "dev/src/github.com/WyattAu"
+
+    def origin_of(name: str) -> str:
+        r = subprocess.run(["git", "-C", str(DEV_ROOT / name),
+                            "remote", "get-url", "origin"],
+                           capture_output=True, text=True)
+        return (r.stdout or "").strip() or "(no origin)"
+
     findings = {
         "graph_age_days": round(age_days, 1),
         "graph_stale": stale,
         "manifest_repos": len(man_repos),
         "graph_repos": len(graph_repos),
-        "in_graph_not_manifest": only_graph,
-        "in_manifest_not_graph": only_manifest,
+        "in_graph_not_manifest": {n: {"kind": graph_repos[n], "origin": origin_of(n)}
+                                  for n in only_graph},
+        "in_manifest_not_graph": sorted(only_manifest),
     }
     if args.json:
         print(json.dumps(findings, indent=1, sort_keys=True))
         return 0
     print(f"graph-vs-manifest reconcile: manifest={len(man_repos)} graph={len(graph_repos)} "
           f"age={findings['graph_age_days']}d" + (" STALE" if stale else ""))
-    for name in only_graph:
-        print(f"  INFO in-graph-not-manifest: {name} (kind={graph_repos[name]})")
-    for name in only_manifest:
+    for name, info in findings["in_graph_not_manifest"].items():
+        print(f"  INFO in-graph-not-manifest: {name} (kind={info['kind']}, origin={info['origin']})")
+    for name in findings["in_manifest_not_graph"]:
         print(f"  INFO in-manifest-not-graph: {name}")
     if not only_graph and not only_manifest:
         print("  no divergence")
