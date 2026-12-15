@@ -40,6 +40,15 @@ def repo_names():
     return sorted({r["name"] for r in json.loads(p.stdout or "[]")})
 
 
+def has_workflow_deployer(name):
+    """True when a deploy-pages workflow owns this repo's deployer."""
+    wf = HOME / "dev/src/github.com/WyattAu" / name / ".github/workflows"
+    if not wf.is_dir():
+        return False
+    return any("deploy-pages" in f.read_text(errors="replace")
+               for f in wf.glob("*.y*ml") if not f.name.endswith(".disabled"))
+
+
 def check(name, expect_live):
     pages = gh_json(f"repos/WyattAu/{name}/pages")
     if pages is None:
@@ -50,17 +59,23 @@ def check(name, expect_live):
            "source": (pages.get("source") or {}).get("branch"),
            "cname": pages.get("cname"),
            "https_only": pages.get("https_only")}
-    if expect_live and out["build_type"] != "legacy":
-        out["issue"] = f"live site but build_type={out['build_type']}"
-    elif expect_live and out["source"] != "gh-pages":
-        out["issue"] = f"live site but source branch={out['source']}"
+    # workflow-deployed Pages is legitimate where a deploy-pages workflow
+    # owns the deployer; the legacy/gh-pages contract is for crate sites
+    if expect_live and not has_workflow_deployer(name):
+        if out["build_type"] != "legacy":
+            out["issue"] = f"live site but build_type={out['build_type']}"
+        elif out["source"] != "gh-pages":
+            out["issue"] = f"live site but source branch={out['source']}"
     return out
 
 
 def main():
     manifest = yaml.safe_load((ES / "estate.yml").read_text())["repos"]
+    # only live/deploying sites are expected live: a `planned` url is intent,
+    # not a broken deploy (bench-hub was the false positive, 2026-12-15)
     expect_live = {n for n, r in manifest.items()
-                   if (r or {}).get("site", {}).get("url")}
+                   if ((r or {}).get("site") or {}).get("url")
+                   and ((r or {}).get("site") or {}).get("status") in ("live", "deploying")}
     names = repo_names()
     print(f"{len(names)} repos on GitHub; {len(expect_live)} expect live Pages")
     results = []
