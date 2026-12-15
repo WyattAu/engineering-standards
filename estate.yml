@@ -2735,6 +2735,21 @@ repos:
       composite now matches the CPU on both paths. THE LESSON: parity gates calibrated on
       opaque-only corpora mask premul/straight encoding drift; the first semi-transparent
       fill in a corpus is the canary - put one in every GPU parity corpus from day one.
+      put one in every GPU parity corpus from day one. S3 SLICE 2 GREEN (2026-12-15, fresco
+      84a9cfc, CI success): the damage-oracle file landed lint-clean (the match-arm panics
+      became assert-and-return per the fleet-dash test lint set) - all six damage tests
+      pass. THE FULL CYCLE IS NOW: gradients + shadows + charts on the GPU scene path (S2),
+      the premul canary bug fixed, ADR-0007 L1 partial uploads with the device-space
+      oracle, the workshop damage-plan derivation (per-window comp_sigs in the frame
+      cache, the semantic panel-component pairing, the scene-kit merge fix for touching
+      rects), and the damage oracles (the tick pin, the None planning, the cursor damage,
+      the byte-exactness). S3 REMAINING: L1 wiring into the workshop render path (the plan
+      feeds present_with_damage), L2's measurement-driven decision, the browser glass card
+      runtime verification (served-page harness). THE NEXT-FRESH-CONTEXT RESUME NOTE: the
+      damage-plan debug taught two reusable moves - (1) the dev-tree flap can serve
+      pre-edit file content after a python edit prints success (verify with grep
+      immediately); (2) when a repair spiral starts (three plus edits on one fn), git
+      checkout the file and rewrite the fn wholesale with the edit tool.
       fill in a corpus is the canary - put one in every GPU parity corpus from day one.
       TIER-A RULESET UNBLOCK (2026-12-15, engineering-standards c6f2ebd): the tier-a-main
       ruleset's required_status_checks (docs / doc-gates) blocked ALL direct ledger pushes -
