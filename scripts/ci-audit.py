@@ -179,6 +179,15 @@ def scan_repo(repo_dir: pathlib.Path) -> dict:
     }
 
 
+def load_exceptions(path: pathlib.Path) -> dict[str, set[str]]:
+    """repo -> declared finding codes (CI-CORE SM rules: declared + dated)."""
+    data = yaml.safe_load(path.read_text()) or {}
+    out: dict[str, set[str]] = {}
+    for entry in data.get("exceptions") or []:
+        out.setdefault(entry["repo"], set()).update(entry.get("codes") or [])
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="CI-CORE contract conformance audit")
     ap.add_argument("--root", type=pathlib.Path, default=DEFAULT_ROOT, help="estate root containing repo dirs")
@@ -191,6 +200,8 @@ def main() -> int:
                     help="estate.yml registry (default: the one beside this script's repo)")
     ap.add_argument("--exclude-forks", action="store_true",
                     help="skip repos marked fork in estate.yml (ADR-0032)")
+    ap.add_argument("--exceptions", type=pathlib.Path,
+                    help="declared-exceptions YAML; declared findings are reported, not failed")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     args = ap.parse_args()
 
@@ -219,20 +230,32 @@ def main() -> int:
             targets = targets[: args.limit]
 
     results = [scan_repo(t) for t in targets]
+    declared = {"HIGH": 0, "MED": 0}
+    exc = load_exceptions(args.exceptions) if args.exceptions and args.exceptions.is_file() else {}
+    for r in results:
+        for f in r["findings"]:
+            if f["code"] in exc.get(r["repo"], set()):
+                f["declared"] = True
+                declared[f["severity"]] += 1
+        r["high"] = sum(1 for f in r["findings"] if f["severity"] == "HIGH" and not f.get("declared"))
+        r["med"] = sum(1 for f in r["findings"] if f["severity"] == "MED" and not f.get("declared"))
     total_high = sum(r["high"] for r in results)
     total_med = sum(r["med"] for r in results)
     dirty = sum(1 for r in results if r["high"] or r["med"])
 
     if args.json:
         print(json.dumps({"repos": len(results), "high": total_high, "med": total_med,
+                          "declared_high": declared["HIGH"], "declared_med": declared["MED"],
                           "dirty_repos": dirty, "results": results}, indent=2))
     else:
         for r in results:
             if r["high"] or r["med"]:
                 print(f"{r['repo']}: {r['high']} HIGH, {r['med']} MED ({r['files']} files)")
                 for f in r["findings"]:
-                    print(f"  [{f['severity']}] {f['code']}: {f['detail']}")
-        print(f"\n{len(results)} repos audited: {dirty} dirty, {total_high} HIGH, {total_med} MED")
+                    mark = " (declared)" if f.get("declared") else ""
+                    print(f"  [{f['severity']}] {f['code']}: {f['detail']}{mark}")
+        print(f"\n{len(results)} repos audited: {dirty} dirty, {total_high} HIGH, {total_med} MED"
+              + (f" (+{declared['HIGH']} HIGH, {declared['MED']} MED declared exceptions)" if exc else ""))
 
     if args.fail_on == "high" and total_high:
         return 1

@@ -102,9 +102,17 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory() as tmp:
         bad = write_repo(Path(tmp), "bad-repo", BAD_INLINE)
+        exc = Path(tmp) / "exceptions.yml"
+        exc.write_text(
+            "exceptions:\n"
+            "  - repo: bad-repo\n"
+            "    codes: [ci-permissions, ci-timeout, ci-secrets-inline, ci-cache, ci-consumption]\n"
+            "    reason: test\n    revisit: never\n")
         with contextlib.redirect_stdout(io.StringIO()) as buf:
             sys.argv = ["ci-audit.py", "--repo", str(bad), "--strict"]
             expect("strict exits 1 on dirty", mod.main() == 1)
+            sys.argv = ["ci-audit.py", "--repo", str(bad), "--strict", "--exceptions", str(exc)]
+            expect("declared exceptions pass strict", mod.main() == 0)
             sys.argv = ["ci-audit.py", "--repo", str(bad), "--fail-on", "high"]
             expect("fail-on high exits 1 when HIGH present", mod.main() == 1)
             sys.argv = ["ci-audit.py", "--repo", str(bad), "--json"]

@@ -1,0 +1,42 @@
+# CI-CORE declared exceptions, read by scripts/ci-audit.py --exceptions.
+#
+# An exception is a finding the estate accepts on purpose (CI-CORE SM rules:
+# declared, dated, owned, revisited). Unlike a comment, this file is machine
+# readable: ci-audit reports declared findings separately and fails only on
+# UNDECLARED ones, so new drift can never hide inside a familiar total.
+#
+# Rules:
+#   - `repo` is the directory name; `codes` are ci-audit finding codes.
+#   - every entry needs `reason` and `revisit` (a date or a trigger).
+#   - remove the entry when the reason stops being true; the finding returns.
+
+exceptions:
+  - repo: clawdius-driver
+    codes: [ci-consumption]
+    reason: "git worktree of clawdius on a feature branch; its ci.yml copy predates the kit migration and the branch is owned by another workflow"
+    revisit: "when the branch merges back to clawdius main (which is migrated)"
+
+  - repo: font-conformance
+    codes: [ci-consumption]
+    reason: "attested hostile-corpus conformance matrix + sibling path-dep ../font-parse; rust-kit has no corpus input"
+    revisit: "when rust-kit gains a corpus input"
+
+  - repo: ironclaw
+    codes: [ci-consumption]
+    reason: "clippy runs a deliberate crate-batching matrix for a very large workspace; a single kit gate regresses wall time"
+    revisit: "when rust-kit gains a matrix input"
+
+  - repo: latent-oracle-data
+    codes: [ci-consumption]
+    reason: "Python-primary data pipeline (setup-python CI); the Cargo.toml is incidental (lo-data crate)"
+    revisit: "if the Rust crate becomes the primary product"
+
+  - repo: ldir
+    codes: [ci-consumption]
+    reason: "OS-matrix gate with system deps (libharfbuzz-dev); rust-kit is Linux-only"
+    revisit: "when rust-kit gains a matrix/OS input"
+
+  - repo: telemetry-init
+    codes: [ci-permissions, ci-timeout]
+    reason: "main is mid-rebase with another session's release work; the fix is committed as ci-core-stragglers backup pending their integration"
+    revisit: "when telemetry-init main integrates the ci-core-stragglers branch"

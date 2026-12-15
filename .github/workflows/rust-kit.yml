@@ -1336,4 +1336,5 @@ jobs:
         shell: bash
         run: |
           python3 "$GITHUB_WORKSPACE/../engineering-standards/scripts/ci-audit.py" \
-            --repo "$GITHUB_WORKSPACE" --fail-on high
+            --repo "$GITHUB_WORKSPACE" --fail-on high \
+            --exceptions "$GITHUB_WORKSPACE/../engineering-standards/ci-audit-exceptions.yml"
