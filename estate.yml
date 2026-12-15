@@ -298,6 +298,15 @@ repos:
       algo-search: 0.2.0
       algo-rng: 0.2.0
       algo-stream: 0.2.1
+  alloc-suite:
+    area: research
+    status: support
+    notes: "Allocator suite replacing the general-purpose allocator per-axis with measurement+proof discipline; alloc-kit adopts its cores at 1.0 (S5.12). Crates alloc-bench/alloc-core/alloc-st, unpublished (crates_planned). Added 2026-12-15 after estate-audit residual sweep."
+    crates_planned:
+      - alloc-bench
+      - alloc-core
+      - alloc-st
+
   game-spec:
     area: research
     status: support
@@ -3015,6 +3024,11 @@ repos:
       last_audit: "2026-10-31"
     _seen:
       last_push: "2026-12-10"
+  mmo-server-challenge:
+    area: app
+    status: support
+    notes: "MMO server challenge app on GitHub (pushed 2026-12-15), not yet checked out locally; no crates published. Added 2026-12-15 after estate-audit residual sweep, existence verified via gh."
+
   chisel-doc:
     area: app
     status: fork
