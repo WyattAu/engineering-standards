@@ -5,7 +5,7 @@
 
 CRATE := .
 
-.PHONY: build test lint fmt fmt-check coverage contract ci
+.PHONY: build test lint fmt fmt-check coverage contract trend ci
 
 build:
 	python3 -m compileall -q scripts
@@ -37,6 +37,11 @@ coverage:
 contract:
 	python3 scripts/check-adr.py --dir docs/adr
 	python3 scripts/check-provenance.py
+
+trend:
+	# Appends one ci-audit line to docs/metrics/ci-audit-history.jsonl.
+	# Local-only by design: the audit needs the estate checked out beside us.
+	python3 scripts/ci-audit.py --exclude-forks --json | python3 scripts/ci-audit-trend.py
 
 ci: build test lint coverage contract
 	@python3 scripts/check-doc-style.py >/dev/null 2>&1 || \
