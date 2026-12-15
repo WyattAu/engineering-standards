@@ -1,6 +1,6 @@
-# Measurement standard (MS-1..MS-12)
+# Measurement standard (MS-1..MS-13)
 
-Status: adopted 2026-12-10 · extends OMNI-CORE's 12 invariants without adding a
+Status: adopted 2026-12-10, MS-13 added 2026-12-15 · extends OMNI-CORE's 12 invariants without adding a
 thirteenth (same mechanism as the estate data envelope and the release profile canon)
 · source of capability truth: `docs/catalog/observability-quant-catalog.md` (governed by
 ADR-0028) · gates: rust-kit inputs (`iai`, `budgets`, `bench-runner`), alloc-kit
@@ -38,6 +38,34 @@ are gating (G), advisory (A), or not applicable (N/A with a reason).
 | MS-10 | **No hand-transcribed numbers**: bench/report output is generated (BudgetReport markdown, estimates.json post-processing) into docs; a copied number without its command is an audit finding. | G | G | G |
 | MS-11 | **Honest negative**: an optimization measured and rejected ships its evidence (the simd-tokenizer AVX2 precedent: harness, numbers, verdict in docs). Rejecting is a deliverable; deleting the evidence is not. | G | G | G |
 | MS-12 | **Sampling adequacy**: telemetry declares its rate against the shortest period it claims to observe (L-18); trace-sampling estimators disclose efficiency against the Cramér-Rao bound (L-19); distribution reads carry their sample-count tier (L-4). | A | G | G |
+| MS-13 | **Bench review**: every bench states (a) input scale and generator, (b) `black_box` discipline, (c) what it is allowed to prove, and (d) a noise floor or a reference to bench-hub's floors. A bench missing any of the four is a review finding, not a number. | G | G | G |
+
+## MS-13: the bench review
+
+A benchmark is evidence for exactly one claim, and the review is what makes
+that claim legible. Every bench target carries, in its file or its doc
+comment:
+
+- **(a) Input scale and generator.** The size(s) benchmarked and how the
+  input is produced (a seeded generator, a committed fixture, a parser over a
+  named corpus). "Some data" is not an input; a bench whose input changes
+  between runs compares nothing.
+- **(b) `black_box` discipline.** Inputs and outputs cross
+  `std::hint::black_box`, so the optimizer cannot delete the work being
+  measured. A bench that constant-folds is measuring the compiler, not the
+  code.
+- **(c) What it is allowed to prove.** One of: complexity (how cost grows
+  with input), micro-op cost (a fixed input, a fixed operation), or tail
+  (a distribution's high percentiles, which needs a sample count that can
+  support the percentile: L-4 and MS-12). A bench cannot prove more than its
+  design supports, and a claim about the wrong class is a finding.
+- **(d) Noise floor.** The smallest delta the bench can distinguish, or an
+  explicit reference to bench-hub's per-source floors (criterion 2%, iai
+  0.5%, `docs/bench-hub.md`). A wall-clock delta below the floor is not a
+  result; it is the floor.
+
+MS-13 is the review half of MS-2: MS-2 asks that the bench runs, MS-13 asks
+that what it reports can be believed.
 
 ## Adoption mechanics
 

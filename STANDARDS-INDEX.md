@@ -24,12 +24,12 @@ printed, never silently passed.
 
 | Metric | Value |
 |---|---|
-| Concerns listed | 63 |
-| With a standard | 55 |
+| Concerns listed | 65 |
+| With a standard | 57 |
 | With a machine check | 49 |
 | Gated | 31 |
 | Advisory | 15 |
-| Declared only | 10 |
+| Declared only | 12 |
 | No standard | 7 |
 
 The enforcement rows (gated + advisory + declared + none) sum to the
@@ -73,7 +73,7 @@ assertion this index exists to prevent.
 | Reproducibility input record | REPRODUCIBILITY.md | 11b | scripts/buildinfo.sh | advisory | 3 crates hash-verified |
 | Release policy and changelog | OMNI-CORE.md | 11 | scripts/release-gate.py | gated | 82/125 have CHANGELOG |
 | Release profile keys (release lto/codegen-units/strip) | OMNI-CORE.md | release profile canon | none | declared | 0 measured (2026-12-09) |
-| Crate measurement ladder (tier, benches, budgets, percentiles, laws) | OMNI-CORE.md | MS-1..MS-12 (docs/MEASUREMENT-STANDARD.md) | ext:dotfiles/.github/workflows/rust-kit.yml | advisory | 268 Rust repos (2026-12-14): benches 86, iai 31, percentile 8, alloc budgets 15 repos, tier declared 64 repos |
+| Crate measurement ladder (tier, benches, budgets, percentiles, laws) | OMNI-CORE.md | MS-1..MS-13 (docs/MEASUREMENT-STANDARD.md) | ext:dotfiles/.github/workflows/rust-kit.yml | advisory | 268 Rust repos (2026-12-14): benches 86, iai 31, percentile 8, alloc budgets 15 repos, tier declared 64 repos |
 
 ## Quality
 
@@ -86,6 +86,8 @@ assertion this index exists to prevent.
 | Fuzzing and property tests | none | none | none | none | 5/125 have fuzz targets |
 | Performance budgets | none | none | none | none | 0 |
 | Cacheline matching and false sharing | docs/CACHELINE-STANDARD.md | CL-1..CL-12 | scripts/check-cacheline-discipline.py | advisory | 2561 findings across 845 Rust files in 66 checkouts (estate tree sample, 2026-12-14); 0 gated |
+| Hugepages and transparent hugepage policy | docs/HUGEPAGES-STANDARD.md | HP-1..HP-10 | none | declared | 0 crates declare a page-size class (2026-12-15) |
+| Async runtime overhead (task size, spawn cost, cancellation) | docs/ASYNC-STANDARD.md | AS-1..AS-10 | none | declared | 0 crates declare an async class (2026-12-15) |
 | Numeric representation, overflow, rounding, tolerance | docs/NUMERIC-STANDARD.md | NS-1..NS-27 | none | declared | 0 gated; 3 exemplars (trade-tester amm-core, type-fixed, double-entry) (2026-12-13) |
 
 ## Documentation
