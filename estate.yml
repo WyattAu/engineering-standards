@@ -7913,7 +7913,7 @@ repos:
     status: support
     notes: "Typed LLM provider interface (ADR-0038, ratified 2026-12-15): one transport seam, one normalized event shape, usage accounting feeding model-router budgets. Typed contract scaffold live; fetch-kit streaming adapter lands January. Consumers per ADR-0040: model-router, clawdius. Semver per ADR-0041. Reserved per ADR-0037 (crates.io free, measured 2026-12-15). Created 2026-12-15."
 
-    crates_planned:
+    crates:
       - llm-kit
 
   eval-kit:
@@ -7921,5 +7921,5 @@ repos:
     status: support
     notes: "Verifier contracts for agent loops (ADR-0038, ratified 2026-12-15): one Verifier seam, deterministic integer verdicts, exact all-passed/pass-at-k gates; empty sets are not green. Pure logic, wasm lane. Consumers per ADR-0040: clawdius evaluator hook, crawlkit analyzer gates. Reserved per ADR-0037 (crates.io free, measured 2026-12-15). Created 2026-12-15."
 
-    crates_planned:
+    crates:
       - eval-kit
