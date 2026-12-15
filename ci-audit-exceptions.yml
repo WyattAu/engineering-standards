@@ -16,6 +16,11 @@ exceptions:
     reason: "git worktree of clawdius on a feature branch; its ci.yml copy predates the kit migration and the branch is owned by another workflow"
     revisit: "when the branch merges back to clawdius main (which is migrated)"
 
+  - repo: fidan
+    codes: [ci-consumption]
+    reason: "re-hosted upstream fork (fidan-lang/fidan): CI mirrors upstream shape with repo-owned LICENSE/NOTICE hash enforcement and a 4-OS matrix incl. macos-15-intel; evaluated 2026-12-15, a kit gate would fork-drift the workflow from upstream"
+    revisit: "if the fork is discontinued, upstream CI is dropped, or the repo becomes estate-authored"
+
   - repo: font-conformance
     codes: [ci-consumption]
     reason: "attested hostile-corpus conformance runner + sibling path-dep ../font-parse; a corpus input was evaluated 2026-12-15 and rejected: the corpus, its attestation and its assertions are repo-owned data, not a generic gate"
@@ -35,6 +40,11 @@ exceptions:
     codes: [ci-consumption]
     reason: "OS-matrix gate with per-OS system deps (apt on Linux, brew on macOS); an os-matrix input was evaluated 2026-12-15 and rejected: the kit's provisioning is Linux-specific and per-OS steps are repo-specific"
     revisit: "only if the estate standardizes a cross-OS provisioning model"
+
+  - repo: pdfcraft
+    codes: [ci-consumption]
+    reason: "OS-matrix gate with storytold/craft-fonts sibling checkout, Linux GUI system deps (egui/winit/rfd) and required render oracles; evaluated 2026-12-15, kit provisioning is Linux-only and these steps are repo-owned (ldir precedent)"
+    revisit: "only if the kit gains a sibling-checkout or per-OS provisioning input"
 
   - repo: telemetry-init
     codes: [ci-permissions, ci-timeout]
