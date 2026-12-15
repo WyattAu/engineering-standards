@@ -82,7 +82,6 @@ repos:
     notes: "Event-driven backtest engine contract: events, pluggable fill/cost/strategy models, proven ledger invariants (cash + position conservation via kani, no look-ahead by construction, byte-equal determinism). Pure logic: wasm lane per IO-lanes. Created 2026-12-13 in the quant-workshop program."
     crates_planned:
       - bt-engine
-    added: "2026-12-13"
   pier:
     area: dx
     status: fork
@@ -4462,12 +4461,10 @@ repos:
       actor-kit: 0.2.7
   engine-core:
     area: conc
-    status: draft
+    status: support
     notes: "IO engine contract: trait, tokens, buffer pool, IO vectors (platform-neutral)."
     crates:
       - estate-engine-core
-    docs:
-      tier: k
 
   executor-kit:
     area: conc
@@ -4479,6 +4476,7 @@ repos:
       - exec-compat
       - exec-macros
       - exec-tls
+      - exec-ops
     docs:
       tier: k
       status: draft
@@ -4490,6 +4488,7 @@ repos:
       exec-compat: 0.1.0
       exec-macros: 0.1.0
       exec-tls: 0.1.0
+      exec-ops: 0.1.0
   http-kit:
     area: conc
     status: support
@@ -4504,12 +4503,10 @@ repos:
       last_push: "2026-12-11"
   redis-kit:
     area: conc
-    status: draft
+    status: support
     notes: "Estate Redis client core: dependency-free RESP2 codec + connection layer (pool next)."
     crates_planned:
       - redis-kit
-    docs:
-      tier: k
 
   sql-kit:
     area: conc
@@ -6131,9 +6128,12 @@ repos:
       - omni-cap
       - omni-heap
       - omni-io
+      - omni-md
+      - omni-md-server
       - omni-ring
       - omni-sbe
       - omni-task
+      - omni-tick
     docs:
       tier: a
       specs: []
@@ -6268,7 +6268,12 @@ repos:
       url: https://obs-kit.wyattau.com/
       status: planned
     notes: "Observability analytics plane (ADR-0027, layer L1): obs-sample (timestamped sample records, fixed-capacity ring views, nearest-rank reads with sample-count tiers, counter deltas, sampling adequacy) with the ADR-0028 law harness. Kit-freeze discipline: one crate fully done before the next. Created 2026-12-13."
-    crates: []
+    crates:
+      - obs-journey
+      - obs-queue
+      - obs-sample
+      - obs-slo
+      - obs-window
 
     _seen:
       last_push: "2026-12-13"
@@ -6281,6 +6286,8 @@ repos:
     notes: "Static security posture plane (ADR-0027, layer L0): sec-graph (typed trust/dependency graphs over math-kit's math-graph CSR: minimum attack path X-2, blast radius X-3, escalation surface X-4, common-cause correlation X-5, interdependent percolation X-7, k-core cascade thresholds X-8) with the ADR-0028 law harness. Created 2026-12-13."
     crates:
       - sec-graph
+      - sec-inventory
+      - sec-reach
 
     _seen:
       last_push: "2026-12-13"
@@ -6293,6 +6300,9 @@ repos:
     notes: "Runtime introspection plane (ADR-0027, ADR-0028): rt-counters (L0: typed monotonic counter readings per catalog P-6/P-7/P-8/P-9/P-10/P-11/P-12/P-13/P-16/P-27, deltas with documented wrap/restart integrity L-9, zero-denominator-safe rates L-1, shard delta and snapshot merge L-2, sample counts L-4) with the ADR-0028 law harness. IO lane wasm (pure logic); procfs readers land in rt-proc (native-only). Kit-freeze discipline: one crate fully done before the next. Created 2026-12-14."
     crates:
       - rt-counters
+      - rt-alloc-meter
+      - rt-perf
+      - rt-proc
 
     _seen:
       last_push: "2026-12-14"

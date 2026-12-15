@@ -15,7 +15,12 @@ convention already accepts repo-name ≠ crate-name: the `money` repo
 publishes `decimal-money` 1.1.2, `enc-kit` publishes `enc-fixed` and
 `enc-sbe`, `executor-kit` publishes `exec-core`/`exec-driver`/
 `exec-compat`, and `math-kit` publishes `math-cat`/`math-graph`
-(estate.yml, 2026-12-15).
+(estate.yml, 2026-12-15). Collision renames already happened three
+times: `http-kit` renamed its crate `estate-http-kit` on 2026-12-11
+after a third party took the `http-kit` name (estate.yml note at the
+`http-kit` entry), `engine-core` publishes as `estate-engine-core` for
+the same reason, and `money` publishes as `decimal-money`.
+`executor-kit` also publishes `exec-macros`, `exec-tls`, and `exec-ops`.
 
 The exposure is real and measured. The name `math-kit` itself is held on
 crates.io by an unrelated 2.0.0 crate with no repository field (live
