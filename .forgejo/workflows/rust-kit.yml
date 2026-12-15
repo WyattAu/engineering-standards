@@ -1,0 +1,1319 @@
+# kit-fj-v1: Forgejo port of .github/workflows/rust-kit.yml@kit-v1.
+# Diffs from the GitHub kit: forgejo/github full action URLs,
+# harden-runner dropped (GitHub-only), rust-cache dropped (GitHub
+# cache API; target-dir caching lands with kit-fj-v2). Contract:
+# ADR-0035, ADR-0031, ADR-0020.
+# WyattAu shared kit CI — the gate matrix.
+# Called from each kit repo:
+#   jobs:
+#     quality:
+#       uses: WyattAu/engineering-standards/.github/workflows/rust-kit.yml@kit-v1
+#       with:
+#         tier: a
+#
+# Tier semantics:
+#   a — pedantic clippy, unwrap/indexing/panic lints, coverage >= 90%
+#   b — coverage >= 80%
+#   c — coverage >= 70% (informational)
+
+name: quality
+
+on:
+  workflow_call:
+    inputs:
+      tier:
+        description: "Standards tier: a | b | c"
+        required: false
+        default: "c"
+        type: string
+      all-features:
+        description: "Run with --all-features"
+        required: false
+        default: true
+        type: boolean
+      loom:
+        description: "Run loom models (--cfg loom)"
+        required: false
+        default: false
+        type: boolean
+      wasm:
+        description: "Add wasm checks: wasm32-unknown-unknown AND wasm32-wasip1 (io-lanes wasm lane requires both)"
+        required: false
+        default: false
+        type: boolean
+      wasm-test:
+        description: "Also RUN wasm tests on WASI p1 via wasmtime (Node/wasm-bindgen-test stays per-repo: needs version-matched wasm-bindgen-cli)"
+        required: false
+        default: false
+        type: boolean
+      xvfb:
+        description: "Install xvfb and wrap the test commands in xvfb-run (GUI crates whose tests open a display)"
+        required: false
+        default: false
+        type: boolean
+      test-env:
+        description: "Env assignment prefix for test commands (e.g. 'AILERON_TESTING=1')"
+        required: false
+        default: ""
+        type: string
+      runs-on:
+        description: "Runner labels override. Resolution: this input > repo variable RUNNER_LABELS > ubuntu-latest (so one kit file serves GitHub-hosted and Forgejo runners)"
+        required: false
+        default: ""
+        type: string
+      wasm-targets:
+        description: "Build the wasm lane for real: cargo build for wasm32-unknown-unknown AND wasm32-wasip1 (advisory first loop; build-only unless wasm-test runs a WASI runner)"
+        required: false
+        default: false
+        type: boolean
+      wasm-package:
+        description: "Restrict the wasm-targets build/tests to one crate (cargo -p <name>); empty = the whole workspace"
+        required: false
+        default: ""
+        type: string
+      miri:
+        description: "Run miri on lib tests (nightly)"
+        required: false
+        default: false
+        type: boolean
+      miri-flags:
+        description: "Extra MIRIFLAGS for the miri job (e.g. -Zmiri-disable-isolation so tests using the filesystem run under miri). Default: none."
+        required: false
+        default: ""
+        type: string
+      bench-regression:
+        description: "Run criterion benches (regression visibility, not gating)"
+        required: false
+        default: false
+        type: boolean
+      iai:
+        description: "Gate on iai-callgrind counter regressions (deterministic; ADR-0022)"
+        required: false
+        default: false
+        type: boolean
+      bench-ingest:
+        description: "Ingest bench output into bench-hub records and compare against the parent commit with noise floors (advisory first loop; needs bench-regression and/or iai). Records upload as run artifacts until a hosted store exists."
+        required: false
+        default: false
+        type: boolean
+      machete:
+        description: "Gate on unused dependencies via cargo-machete (opt-in until tier-A rollout)"
+        required: false
+        default: false
+        type: boolean
+      budgets:
+        description: "Syntax-gate *.budget files via check-budgets.py (roadmap M-5/M-6)"
+        required: false
+        default: false
+        type: boolean
+      build-time-budget:
+        description: "Gate per-crate compile time against budgets/compile-time.toml from cargo build --timings (MS-14; advisory first loop)"
+        required: false
+        default: false
+        type: boolean
+      kani:
+        description: "Model-check cfg(kani) harnesses via cargo kani (roadmap A3; crate REQUIREMENTS.md records the ladder)"
+        required: false
+        default: false
+        type: boolean
+      kani-version:
+        description: "kani-verifier version to install and assert (MUST match the version the local REQUIREMENTS.md verdicts were recorded with)"
+        required: false
+        default: "0.67.0"
+        type: string
+      kani-args:
+        description: "Extra cargo kani args (e.g. '-Z stubbing' where a harness stubs libm, '--jobs 1' under CI memory ceilings)"
+        required: false
+        default: ""
+        type: string
+      bench-runner:
+        description: "Runs-on label for the bench job (route to a pinned-core runner; ADR-0022 M-2)"
+        required: false
+        default: "ubuntu-latest"
+        type: string
+      extra-apt:
+        description: "Space-separated extra apt packages appended to the Linux build-header provisioning in every job that installs system packages (e.g. 'webkit2gtk-4.1-dev libgtk-3-dev libsqlite3-dev libdbus-1-dev')"
+        required: false
+        default: ""
+        type: string
+      embedded:
+        description: "Add thumbv7em-none-eabihf check (no_std / embedded tier)"
+        required: false
+        default: false
+        type: boolean
+      package:
+        description: "Restrict to one crate in a workspace (cargo -p <name>)"
+        required: false
+        default: ""
+        type: string
+      exclude:
+        description: 'JSON array of crates to --exclude, e.g. ["suture-py","suture-node"] (bindings needing python/node)'
+        required: false
+        default: ""
+        type: string
+      coverage-ignore-regex:
+        description: "Regex for cargo-llvm-cov --ignore-filename-regex (exclude process surfaces from the line gate; see template ADR-0005)"
+        required: false
+        default: ""
+        type: string
+      coverage-test-threads:
+        description: "Test threads passed after -- to the instrumented test binaries (default 1: workspaces whose tests share GPU/software adapters serialize; CPU-bound workspaces set 4+ and fit the 1h job cap)"
+        required: false
+        default: "1"
+        type: string
+      coverage-exclude:
+        description: "Space-separated crate names for cargo-llvm-cov --exclude (crates whose tests cannot run on a plain runner, e.g. GPU rendering)"
+        required: false
+        default: ""
+        type: string
+      semver-exclude:
+        description: "Space-separated crate names for cargo-semver-checks --exclude (crates whose rustdoc the tool cannot build, e.g. behind [patch.crates-io] path patches it drops from generated manifests)"
+        required: false
+        default: ""
+        type: string
+      estate-siblings:
+        description: "Space-separated estate sibling repo names to clone beside the caller, so ../<name> path dependencies resolve (e.g. 'mp4-core id3-core')"
+        required: false
+        default: ""
+        type: string
+    secrets:
+      ESTATE_TOKEN:
+        description: "PAT with read access to private estate siblings (only needed when an estate-siblings entry is private)"
+        required: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_REGISTRIES_CRATES_IO_PROTOCOL: sparse
+  PKG_FLAG: ${{ inputs.package != '' && format('-p {0}', inputs.package) || '' }}
+  EXCLUDE_FLAG: ${{ inputs.exclude != '' && format('--exclude {0}', join(fromJSON(inputs.exclude), ' --exclude ')) || '' }}
+  # Caller-declared system packages (extra-apt). Kept in env, never
+  # interpolated into run: text (zizmor template-injection class).
+  EXTRA_APT: ${{ inputs.extra-apt }}
+  # Some caller repos commit a machine-local [build] target-dir (fleet dedup
+  # convention); runners cannot create /home/wyatt/.cache, so override it to
+  # a runner-safe path for every job. Env beats config.toml precedence.
+  CARGO_TARGET_DIR: ${{ github.workspace }}/.cargo-target-ci
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - name: check out estate siblings (when the caller names any)
+        if: ${{ inputs.estate-siblings != '' }}
+        env:
+          ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
+        shell: bash
+        run: |
+          # The estate siblings are public, so an unauthenticated clone
+          # works. If one ever goes private again, this step grows a token
+          # passed through the caller's `secrets: inherit` — `secrets` is
+          # not available in a call's `with:` block.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
+          for sibling in $ESTATE_SIBLINGS; do
+            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+          done
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
+      # composite actions inside a reusable workflow resolve against
+      # the CALLER repo (empirical, three repos, 2026-12-13), so the
+      # kit cannot reference its own .github/actions from here.
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+        with:
+          targets: wasm32-unknown-unknown,wasm32-wasip1
+      - name: provision Linux build headers (ALSA, fontconfig)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          need=0
+          pkg-config --exists alsa || { need=1; }
+          pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
+          if [ "$need" = "1" ]; then
+            sudo apt-get update
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+          fi
+      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
+      - name: check (all-features, locked)
+        if: ${{ inputs.all-features }}
+        run: cargo check --locked --all-features $PKG_FLAG $EXCLUDE_FLAG
+      - name: check (no-default-features, locked)
+        run: cargo check --locked --no-default-features $PKG_FLAG $EXCLUDE_FLAG
+
+  test:
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - name: check out estate siblings (when the caller names any)
+        if: ${{ inputs.estate-siblings != '' }}
+        env:
+          ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
+        shell: bash
+        run: |
+          # The estate siblings are public, so an unauthenticated clone
+          # works. If one ever goes private again, this step grows a token
+          # passed through the caller's `secrets: inherit` — `secrets` is
+          # not available in a call's `with:` block.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
+          for sibling in $ESTATE_SIBLINGS; do
+            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+          done
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
+      # composite actions inside a reusable workflow resolve against
+      # the CALLER repo (empirical, three repos, 2026-12-13), so the
+      # kit cannot reference its own .github/actions from here.
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+      - name: provision Linux build headers (ALSA, fontconfig)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          need=0
+          pkg-config --exists alsa || { need=1; }
+          pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
+          if [ "$need" = "1" ]; then
+            sudo apt-get update
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+          fi
+      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
+      - name: install xvfb (xvfb input)
+        if: ${{ inputs.xvfb }}
+        run: sudo apt-get install -y xvfb
+      - name: install cargo-nextest
+        uses: https://github.com/taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad
+        with:
+          tool: cargo-nextest
+      # nextest: per-test process isolation (kills shared-state order flakiness
+      # at the root) and --retries 1 implements the loop-37 policy -- failed
+      # tests retry once and the retry is reported as flake data, never
+      # silently swallowed. Doctests are NOT covered by nextest and are run
+      # explicitly below so the gate does not shrink.
+      - name: test (all-features, nextest)
+        if: ${{ inputs.all-features }}
+        run: |
+          ${{ inputs.test-env }} ${{ inputs.xvfb && 'xvfb-run -a ' || '' }}cargo test --all-features --no-run $PKG_FLAG
+          ${{ inputs.test-env }} ${{ inputs.xvfb && 'xvfb-run -a ' || '' }}cargo nextest run --all-features --retries 1 $PKG_FLAG $EXCLUDE_FLAG
+      - name: doctests (nextest does not run these)
+        if: ${{ inputs.all-features }}
+        run: cargo test --doc --all-features $PKG_FLAG $EXCLUDE_FLAG
+
+  clippy:
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - name: check out estate siblings (when the caller names any)
+        if: ${{ inputs.estate-siblings != '' }}
+        env:
+          ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
+        shell: bash
+        run: |
+          # The estate siblings are public, so an unauthenticated clone
+          # works. If one ever goes private again, this step grows a token
+          # passed through the caller's `secrets: inherit` — `secrets` is
+          # not available in a call's `with:` block.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
+          for sibling in $ESTATE_SIBLINGS; do
+            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+          done
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
+      # composite actions inside a reusable workflow resolve against
+      # the CALLER repo (empirical, three repos, 2026-12-13), so the
+      # kit cannot reference its own .github/actions from here.
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+      - name: provision Linux build headers (ALSA, fontconfig)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          need=0
+          pkg-config --exists alsa || { need=1; }
+          pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
+          if [ "$need" = "1" ]; then
+            sudo apt-get update
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+          fi
+      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
+      - name: clippy (deny warnings)
+        run: cargo clippy --all-features --all-targets $PKG_FLAG $EXCLUDE_FLAG -- -D warnings
+      - name: clippy (pedantic — tier a)
+        if: ${{ inputs.tier == 'a' }}
+        # Pedantic findings are reported but must be fixed or allowed with
+        # justification at the lint site (never blanket-suppressed).
+        run: |
+          cargo clippy --all-features --all-targets -- -W clippy::pedantic \
+            -W clippy::unwrap_used -W clippy::expect_used \
+            -W clippy::indexing_slicing -W clippy::panic $PKG_FLAG \
+            2>&1 | tee pedantic.log
+          # Gate on NEW pedantic findings is tracked separately; this job
+          # surfaces them. Hard gate: the default-deny lints above already run
+          # under -D warnings in the first step.
+
+  fmt:
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+        with:
+          components: rustfmt
+      - run: cargo fmt --check --all
+
+  deny:
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - name: check out estate siblings (when the caller names any)
+        if: ${{ inputs.estate-siblings != '' }}
+        env:
+          ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
+        shell: bash
+        run: |
+          # The estate siblings are public, so an unauthenticated clone
+          # works. If one ever goes private again, this step grows a token
+          # passed through the caller's `secrets: inherit` — `secrets` is
+          # not available in a call's `with:` block.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
+          for sibling in $ESTATE_SIBLINGS; do
+            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+          done
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+      - name: install cargo-deny
+        run: cargo install --locked cargo-deny || true
+      - name: cargo-deny (advisories / licenses / bans)
+        run: |
+          if [ -f deny.toml ]; then
+            cargo deny check advisories licenses bans
+          else
+            echo "::warning::no deny.toml — adopt templates/deny.toml"
+          fi
+
+  vet:
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - name: check out estate siblings (when the caller names any)
+        if: ${{ inputs.estate-siblings != '' }}
+        env:
+          ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
+        shell: bash
+        run: |
+          # The estate siblings are public, so an unauthenticated clone
+          # works. If one ever goes private again, this step grows a token
+          # passed through the caller's `secrets: inherit` — `secrets` is
+          # not available in a call's `with:` block.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
+          for sibling in $ESTATE_SIBLINGS; do
+            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+          done
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+      # taiki-e install-action can only serve the v0.10.0 GitHub release, which
+      # predates trusted-publisher support: it cannot parse imports.lock
+      # entries for crates published via crates.io trusted publishing
+      # (no user-id exists). Install from crates.io instead — 0.10.2 matches
+      # the dev toolchain and reads all existing imports.lock files.
+      - name: Install cargo-vet
+        run: cargo install --locked cargo-vet --version 0.10.2
+      - name: checkout engineering-standards (public; vet resync checker)
+        uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          repository: WyattAu/engineering-standards
+          ref: main
+          path: .standards
+          persist-credentials: false
+      # A forgotten exemption update is the estate's most frequent CI red: any
+      # dependency change can leave a package uncovered, and cargo-vet reports
+      # it as one line per crate with no hint at the fix. This wraps the same
+      # `cargo vet --locked` invocation (one run, not two -- the script shells
+      # out to cargo vet itself) and, on failure, names the exact packages and
+      # the exact command to fix them. It deliberately does NOT reimplement
+      # cargo-vet's coverage decision: repos with a populated imports.lock get
+      # no exemptions demanded of them, because cargo vet is the only thing
+      # that decides what is covered. See docs/cargo-vet.md.
+      - name: vet (with an actionable report on missing coverage)
+        run: python3 .standards/scripts/resync-vet-exemptions.py --check
+
+  layer:
+    # Estate L0-L3 layer model: dependencies must never point up the stack.
+    # See docs/layers.md in WyattAu/engineering-standards.
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - name: check out estate siblings (when the caller names any)
+        if: ${{ inputs.estate-siblings != '' }}
+        env:
+          ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
+        shell: bash
+        run: |
+          # The layer checker runs cargo metadata over the manifest, which
+          # resolves path dependencies — the siblings must be present.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
+          for sibling in $ESTATE_SIBLINGS; do
+            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+          done
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: checkout engineering-standards (public; checker + estate list)
+        uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          repository: WyattAu/engineering-standards
+          ref: main
+          path: .standards
+          persist-credentials: false
+      - name: estate layer check (no upward deps)
+        run: |
+          python3 .standards/scripts/check-layers.py \
+            --cwd . \
+            --estate-list .standards/scripts/estate-crates.txt
+
+  feature-compat:
+    # Additive cargo features must not gate public API elements: Cargo unifies
+    # features graph-wide, so a feature-gated variant/field/arm breaks hosts
+    # that enable it anywhere in the graph. See docs/feature-compatibility.md.
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - name: check out estate siblings (when the caller names any)
+        if: ${{ inputs.estate-siblings != '' }}
+        env:
+          ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
+        shell: bash
+        run: |
+          # The estate siblings are public, so an unauthenticated clone
+          # works. If one ever goes private again, this step grows a token
+          # passed through the caller's `secrets: inherit` — `secrets` is
+          # not available in a call's `with:` block.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
+          for sibling in $ESTATE_SIBLINGS; do
+            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+          done
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: checkout engineering-standards (public; checker)
+        uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          repository: WyattAu/engineering-standards
+          ref: main
+          path: .standards
+          persist-credentials: false
+      - name: feature-compatibility check
+        run: |
+          python3 .standards/scripts/check-features.py --cwd .
+      - name: checker self-test (guards against false positives)
+        run: python3 .standards/scripts/test-check-features.py
+
+  coverage:
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - name: check out estate siblings (when the caller names any)
+        if: ${{ inputs.estate-siblings != '' }}
+        env:
+          ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
+        shell: bash
+        run: |
+          # The estate siblings are public, so an unauthenticated clone
+          # works. If one ever goes private again, this step grows a token
+          # passed through the caller's `secrets: inherit` — `secrets` is
+          # not available in a call's `with:` block.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
+          for sibling in $ESTATE_SIBLINGS; do
+            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+          done
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
+      # composite actions inside a reusable workflow resolve against
+      # the CALLER repo (empirical, three repos, 2026-12-13), so the
+      # kit cannot reference its own .github/actions from here.
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+      - name: provision Linux build headers (ALSA, fontconfig)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          need=0
+          pkg-config --exists alsa || { need=1; }
+          pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
+          if [ "$need" = "1" ]; then
+            sudo apt-get update
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+          fi
+      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
+      - name: install cargo-llvm-cov
+        run: cargo install --locked cargo-llvm-cov
+      - name: coverage (tier threshold)
+        # Inputs arrive as environment variables, never interpolated into the
+        # script text: `${{ }}` in a `run:` body is executed as shell (zizmor
+        # template-injection, error-class, fixed in loop 30). Arguments are
+        # built as an array so no interpolated text is ever re-split by the
+        # shell.
+        env:
+          TIER: ${{ inputs.tier }}
+          PKG: ${{ inputs.package }}
+          IGNORE_REGEX: ${{ inputs.coverage-ignore-regex }}
+          ALLF: ${{ inputs.all-features }}
+          COVEXCL: ${{ inputs.coverage-exclude }}
+          COVTHREADS: ${{ inputs.coverage-test-threads }}
+        run: |
+          set -euo pipefail
+          case "$TIER" in
+            a) THRESHOLD=90 ;;
+            b) THRESHOLD=80 ;;
+            *) THRESHOLD=70; INFO=1 ;;
+          esac
+          # -j 2: an instrumented rustc invocation holds several times a normal
+          # build's memory, and a whole-workspace run at default parallelism
+          # OOMs a 7 GB runner (33-crate workspaces). Two jobs keep the peak
+          # under the ceiling at the cost of a few minutes; per-package tier-A
+          # gates barely notice.
+          set -- -j 2
+          # Honour the caller's feature choice the same way the check/test jobs
+          # do. The hardcoded --all-features broke real workspaces: optional
+          # features can flip GPU-dependent tests on (ui-egui's kittest wgpu
+          # path needs an adapter plain runners do not have), and the coverage
+          # job then fails on tests that pass in the default-feature test job.
+          [ "$ALLF" = "true" ] && set -- "$@" --all-features
+          # One test thread per binary: GPU-rendering integration tests create
+          # a wgpu adapter each, and parallel creation exhausts the software
+          # adapter on runners (3 of 14 ui-egui content tests failed at
+          # create_render_state while the rest passed). Test binaries still
+          # overlap; only the tests inside one binary serialize.
+          [ -n "${PKG:-}" ] && set -- "$@" -p "$PKG"
+          # Crates whose tests cannot run on a plain runner (GPU rendering):
+          # excluded from the informational workspace number, on the caller's
+          # declaration.
+          if [ -n "${COVEXCL:-}" ]; then
+            # --exclude is only legal alongside --workspace (cargo error).
+            set -- "$@" --workspace
+            for c in $COVEXCL; do set -- "$@" --exclude "$c"; done
+          fi
+          [ -n "${IGNORE_REGEX:-}" ] && set -- "$@" --ignore-filename-regex="$IGNORE_REGEX"
+          # The passthrough stays last: everything after `--` reaches the
+          # test binary, so a flag appended after it silently becomes a
+          # test-binary option (observed as "Unrecognized option: 'p'").
+          # The thread count is an env, not an interpolated flag: the
+          # default (1) serializes for workspaces whose tests fight over
+          # one software GPU adapter; CPU-bound workspaces raise it and
+          # keep the instrumented run inside the job's time cap.
+          case "$COVTHREADS" in
+            ''|*[!0-9]*) COVTHREADS=1 ;;
+          esac
+          set -- "$@" -- --test-threads="$COVTHREADS"
+          if [ "${INFO:-0}" = "1" ]; then
+            cargo llvm-cov --summary-only "$@"
+          else
+            cargo llvm-cov --fail-under-lines "$THRESHOLD" "$@"
+          fi
+
+  semver:
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - name: check out estate siblings (when the caller names any)
+        if: ${{ inputs.estate-siblings != '' }}
+        env:
+          ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
+        shell: bash
+        run: |
+          # The estate siblings are public, so an unauthenticated clone
+          # works. If one ever goes private again, this step grows a token
+          # passed through the caller's `secrets: inherit` — `secrets` is
+          # not available in a call's `with:` block.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
+          for sibling in $ESTATE_SIBLINGS; do
+            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+          done
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # The composite provisions the common Linux build headers
+      # (ALSA, fontconfig): semver-checks builds rustdoc for every
+      # crate, including ones with transitive -sys deps.
+      # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
+      # composite actions inside a reusable workflow resolve against
+      # the CALLER repo (empirical, three repos, 2026-12-13), so the
+      # kit cannot reference its own .github/actions from here.
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+      - name: provision Linux build headers (ALSA, fontconfig)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          need=0
+          pkg-config --exists alsa || { need=1; }
+          pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
+          if [ "$need" = "1" ]; then
+            sudo apt-get update
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+          fi
+      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
+      - name: install cargo-semver-checks
+        run: cargo install --locked cargo-semver-checks
+      - name: semver-checks (gate breaking changes without version bump)
+        env:
+          PKG_FLAG: ${{ inputs.package != '' && format('-p {0}', inputs.package) || '' }}
+          SEMVER_EXCL: ${{ inputs.semver-exclude }}
+        run: |
+          if git describe --tags --abbrev=0 >/dev/null 2>&1; then
+            set -- --baseline-rev "$(git describe --tags --abbrev=0)"
+            [ -n "${PKG_FLAG:-}" ] && set -- "$@" $PKG_FLAG
+            # Crates whose rustdoc the tool cannot build: its generated
+            # manifests drop [patch.crates-io], so a patched dependency
+            # re-resolves to crates.io and the build aborts (see
+            # obi1kenobi/cargo-semver-checks#1777). Excluded on the caller's
+            # declaration; the per-crate gates still check the rest.
+            for c in ${SEMVER_EXCL:-}; do set -- "$@" --exclude "$c"; done
+            cargo semver-checks "$@"
+          else
+            echo "::notice::no tags yet — semver baseline will begin at first release"
+          fi
+
+  loom:
+    if: ${{ inputs.loom }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
+      # composite actions inside a reusable workflow resolve against
+      # the CALLER repo (empirical, three repos, 2026-12-13), so the
+      # kit cannot reference its own .github/actions from here.
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+      - name: provision Linux build headers (ALSA, fontconfig)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          need=0
+          pkg-config --exists alsa || { need=1; }
+          pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
+          if [ "$need" = "1" ]; then
+            sudo apt-get update
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+          fi
+      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
+      - name: loom models
+        run: RUSTFLAGS="--cfg loom" cargo test --release --lib -- --test-threads=1 loom
+
+  miri:
+    if: ${{ inputs.miri }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
+      # composite actions inside a reusable workflow resolve against
+      # the CALLER repo (empirical, three repos, 2026-12-13), so the
+      # kit cannot reference its own .github/actions from here.
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+      - name: provision Linux build headers (ALSA, fontconfig)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          need=0
+          pkg-config --exists alsa || { need=1; }
+          pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
+          if [ "$need" = "1" ]; then
+            sudo apt-get update
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+          fi
+      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
+        with:
+          toolchain: nightly
+          components: miri
+      - name: miri (lib tests)
+        env:
+          MIRIFLAGS: ${{ inputs.miri-flags }}
+        run: cargo +nightly miri test --lib $PKG_FLAG $EXCLUDE_FLAG
+
+  # Model checking (roadmap A3). Exits nonzero on any harness failure;
+  # the installed kani-verifier version is asserted against the pin so
+  # local REQUIREMENTS.md verdicts and CI verdicts are comparable.
+  kani:
+    if: ${{ inputs.kani }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    steps:
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: https://github.com/model-checking/kani-github-action@69d357bade1eb7b32bc3fc3d5c3d173c5bfa5237
+        with:
+          kani-version: ${{ inputs.kani-version }}
+          command: |
+            cargo kani ${{ inputs.kani-args }}
+
+      - name: no-tracked-build-artifacts guard
+        run: |
+          if git ls-files --error-unmatch .cargo/config.toml >/dev/null 2>&1; then
+            echo "::error::committed .cargo/config.toml (accessctl-incident pattern) - untrack it"
+            exit 1
+          fi
+
+  wasm:
+    if: ${{ inputs.wasm }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
+      # composite actions inside a reusable workflow resolve against
+      # the CALLER repo (empirical, three repos, 2026-12-13), so the
+      # kit cannot reference its own .github/actions from here.
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+      - name: provision Linux build headers (ALSA, fontconfig)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          need=0
+          pkg-config --exists alsa || { need=1; }
+          pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
+          if [ "$need" = "1" ]; then
+            sudo apt-get update
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+          fi
+      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
+      - name: wasm32-unknown-unknown check
+        run: cargo check --locked --target wasm32-unknown-unknown --no-default-features $PKG_FLAG $EXCLUDE_FLAG
+      - name: wasm32-wasip1 check (io-lanes wasm lane, WASI p1)
+        run: cargo check --locked --target wasm32-wasip1 --no-default-features $PKG_FLAG $EXCLUDE_FLAG
+      - name: install wasmtime (WASI test runner)
+        if: ${{ inputs.wasm-test }}
+        run: cargo install --locked wasmtime-cli
+      - name: wasm tests (WASI p1, wasmtime)
+        if: ${{ inputs.wasm-test }}
+        env:
+          CARGO_TARGET_WASM32_WASIP1_RUNNER: wasmtime
+        run: cargo test --locked --target wasm32-wasip1 --no-default-features $PKG_FLAG $EXCLUDE_FLAG
+
+  wasm-targets:
+    # io-lanes wasm lane, build proof: both wasm targets must COMPILE (the
+    # wasm job above only checks). Advisory for its first loop (AGENTS.md
+    # rule 3). BUILD-ONLY unless wasm-test is on and the caller has a WASI
+    # runner: io-lanes requires a build-only claim to be labelled as such.
+    if: ${{ inputs.wasm-targets }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+      # CI-CORE C4: toolchain + cache, inlined (no local composite: it
+      # would resolve against the CALLER repo, empirical 2026-12-13).
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+      - name: install wasm targets
+        run: rustup target add wasm32-unknown-unknown wasm32-wasip1
+      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
+      - name: wasm32-unknown-unknown build
+        env:
+          WASM_PKG: ${{ inputs.wasm-package }}
+        run: |
+          set -euo pipefail
+          args=(--locked --target wasm32-unknown-unknown)
+          if [ -n "$WASM_PKG" ]; then args+=(-p "$WASM_PKG"); else args+=(--workspace); fi
+          cargo build "${args[@]}"
+      - name: wasm32-wasip1 build
+        env:
+          WASM_PKG: ${{ inputs.wasm-package }}
+        run: |
+          set -euo pipefail
+          args=(--locked --target wasm32-wasip1)
+          if [ -n "$WASM_PKG" ]; then args+=(-p "$WASM_PKG"); else args+=(--workspace); fi
+          cargo build "${args[@]}"
+      - name: label the claim (build-only)
+        if: ${{ !inputs.wasm-test }}
+        run: |
+          echo "::notice::build-only: both wasm targets compiled; no wasm tests ran (set wasm-test: true where a WASI runner exists)"
+      - name: install wasmtime (WASI test runner)
+        if: ${{ inputs.wasm-test }}
+        run: cargo install --locked wasmtime-cli
+      - name: wasm tests (WASI p1, wasmtime; only where the repo has a runner)
+        if: ${{ inputs.wasm-test }}
+        env:
+          CARGO_TARGET_WASM32_WASIP1_RUNNER: wasmtime
+          WASM_PKG: ${{ inputs.wasm-package }}
+        run: |
+          set -euo pipefail
+          args=(--locked --target wasm32-wasip1)
+          if [ -n "$WASM_PKG" ]; then args+=(-p "$WASM_PKG"); else args+=(--workspace); fi
+          cargo test "${args[@]}"
+
+  embedded:
+    if: ${{ inputs.embedded }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - name: check out estate siblings (when the caller names any)
+        if: ${{ inputs.estate-siblings != '' }}
+        env:
+          ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
+          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
+        shell: bash
+        run: |
+          # The estate siblings are public, so an unauthenticated clone
+          # works. If one ever goes private again, this step grows a token
+          # passed through the caller's `secrets: inherit` — `secrets` is
+          # not available in a call's `with:` block.
+          if [ -n "${ESTATE_TOKEN:-}" ]; then
+            git config --global http.https://github.com/.extraheader \
+              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+          fi
+          for sibling in $ESTATE_SIBLINGS; do
+            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+          done
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
+      # composite actions inside a reusable workflow resolve against
+      # the CALLER repo (empirical, three repos, 2026-12-13), so the
+      # kit cannot reference its own .github/actions from here.
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+      - name: provision Linux build headers (ALSA, fontconfig)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          need=0
+          pkg-config --exists alsa || { need=1; }
+          pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
+          if [ "$need" = "1" ]; then
+            sudo apt-get update
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+          fi
+      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
+      - name: embedded check (thumbv7em-none-eabihf, no-default-features)
+        # no_std tier: the crate must build core-only (extern crate alloc
+        # allowed) for the Cortex-M4F target. Crates that pass this carry
+        # `embedded: true` in their ci.yml call.
+        run: cargo check --locked --target thumbv7em-none-eabihf --no-default-features $PKG_FLAG $EXCLUDE_FLAG
+
+  bench:
+    if: ${{ inputs.bench-regression || inputs.iai }}
+    runs-on: ${{ inputs.bench-runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
+      # composite actions inside a reusable workflow resolve against
+      # the CALLER repo (empirical, three repos, 2026-12-13), so the
+      # kit cannot reference its own .github/actions from here.
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+      - name: provision Linux build headers (ALSA, fontconfig)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          need=0
+          pkg-config --exists alsa || { need=1; }
+          pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
+          if [ "$need" = "1" ]; then
+            sudo apt-get update
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+          fi
+      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
+      - name: install iai-callgrind-runner
+        if: ${{ inputs.iai }}
+        # Pin = the estate machine runner version (0.16.1): iai-callgrind
+        # errors on ANY runner/library version delta, so CI and local must
+        # agree. Bump together with the iai-callgrind locks (num-kit, ds-kit).
+        run: cargo install --locked --version 0.16.1 iai-callgrind-runner
+      - name: budget file syntax gate (M-5/M-6)
+        if: ${{ inputs.budgets }}
+        run: |
+          git clone --depth 1 https://github.com/WyattAu/engineering-standards "$RUNNER_TEMP/.standards-budgets"
+          python3 "$RUNNER_TEMP/.standards-budgets/scripts/check-budgets.py" --cwd .
+      - name: iai benches (counter regressions gate; ADR-0022)
+        if: ${{ inputs.iai }}
+        # Tee keeps the gate: bash runs with -o pipefail, so cargo's exit
+        # status survives the pipe. The captured text is the bench-ingest
+        # job's iai input when bench-ingest is on.
+        run: |
+          set -o pipefail
+          IAI_CALLGRIND_RUNNER="$HOME/.cargo/bin/iai-callgrind-runner" \
+            cargo bench $PKG_FLAG 2>&1 | tee bench-iai.txt
+      - name: criterion benches (wall-clock visibility, never a gate; ADR-0022)
+        if: ${{ inputs.bench-regression }}
+        run: cargo bench $PKG_FLAG $EXCLUDE_FLAG -- --save-baseline ci || true
+      - name: upload bench output (criterion)
+        # Interim store: run artifacts. A hosted results store is a later
+        # step (docs/bench-hub.md).
+        if: ${{ inputs.bench-ingest && inputs.bench-regression }}
+        uses: https://code.forgejo.org/actions/upload-artifact@v4
+        with:
+          name: bench-criterion
+          path: ${{ env.CARGO_TARGET_DIR }}/criterion
+          if-no-files-found: warn
+          retention-days: 7
+      - name: upload bench output (iai)
+        if: ${{ inputs.bench-ingest && inputs.iai }}
+        uses: https://code.forgejo.org/actions/upload-artifact@v4
+        with:
+          name: bench-iai
+          path: bench-iai.txt
+          if-no-files-found: warn
+          retention-days: 7
+
+  bench-ingest:
+    # bench-hub adoption (audit 2026-12-09 wave 2): ingest the bench job's
+    # output, measure the parent commit for a base record, and compare with
+    # explicit noise floors (criterion 2%, iai 0.5%). ADVISORY for one loop
+    # (AGENTS.md rule 3): the comparison is reported, never blocking, until
+    # the floors are measured on the estate runners. Records are run
+    # artifacts until a hosted store exists (docs/bench-hub.md).
+    if: ${{ inputs.bench-ingest && (inputs.bench-regression || inputs.iai) }}
+    needs: bench
+    runs-on: ${{ inputs.bench-runner }}
+    timeout-minutes: 90
+    continue-on-error: true
+    steps:
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2  # the parent commit is checked out for the base record
+
+      # CI-CORE C4: toolchain + provisioning + cache, inlined (see bench).
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+      - name: provision Linux build headers (ALSA, fontconfig)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          need=0
+          pkg-config --exists alsa || { need=1; }
+          pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
+          if [ "$need" = "1" ]; then
+            sudo apt-get update
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+          fi
+      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
+      - name: install iai-callgrind-runner
+        if: ${{ inputs.iai }}
+        # Same pin as the bench job: iai errors on any runner/library delta.
+        run: cargo install --locked --version 0.16.1 iai-callgrind-runner
+      - name: install bench-hub (pinned rev)
+        # Built from source at a pinned rev: bench-hub is not published, and
+        # an unpinned install would drift with bench-hub HEAD. Bump the rev
+        # deliberately with the input contract (docs/bench-hub.md).
+        run: cargo install --locked --git https://github.com/WyattAu/bench-hub --rev 0fd095186158a16aea208e4766cba8fed4883d0c bench-hub
+      - name: download criterion output
+        if: ${{ inputs.bench-regression }}
+        uses: https://code.forgejo.org/actions/download-artifact@v4
+        with:
+          name: bench-criterion
+          path: bench-out/criterion
+      - name: download iai output
+        if: ${{ inputs.iai }}
+        uses: https://code.forgejo.org/actions/download-artifact@v4
+        with:
+          name: bench-iai
+          path: bench-out
+      - name: ingest head record
+        env:
+          HAS_CRITERION: ${{ inputs.bench-regression }}
+          HAS_IAI: ${{ inputs.iai }}
+        run: |
+          set -euo pipefail
+          args=(--repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --results-dir bench-results)
+          if [ "$HAS_CRITERION" = "true" ]; then
+            args+=(--criterion-dir bench-out/criterion)
+          fi
+          if [ "$HAS_IAI" = "true" ]; then
+            # bench-hub owns the iai summary grammar ('bench metric value');
+            # the parent run below reuses the same conversion.
+            bench-hub iai-summary bench-out/bench-iai.txt > bench-out/iai-lines.txt
+            args+=(--iai bench-out/iai-lines.txt)
+          fi
+          bench-hub ingest "${args[@]}"
+      - name: measure parent commit, ingest base, compare
+        env:
+          HAS_CRITERION: ${{ inputs.bench-regression }}
+          HAS_IAI: ${{ inputs.iai }}
+        run: |
+          set -euo pipefail
+          parent="$(git rev-parse HEAD^)"
+          git checkout --detach "$parent"
+          args=(--repo "$GITHUB_REPOSITORY" --commit "$parent" --results-dir bench-results)
+          if [ "$HAS_CRITERION" = "true" ]; then
+            cargo bench $PKG_FLAG -- --save-baseline ci || true
+            args+=(--criterion-dir "$CARGO_TARGET_DIR/criterion")
+          fi
+          if [ "$HAS_IAI" = "true" ]; then
+            IAI_CALLGRIND_RUNNER="$HOME/.cargo/bin/iai-callgrind-runner" \
+              cargo bench $PKG_FLAG 2>&1 | tee bench-out/iai-parent.txt || true
+            bench-hub iai-summary bench-out/iai-parent.txt > bench-out/iai-parent-lines.txt
+            if [ -s bench-out/iai-parent-lines.txt ]; then
+              args+=(--iai bench-out/iai-parent-lines.txt)
+            fi
+          fi
+          if [ "${#args[@]}" -gt 6 ]; then
+            bench-hub ingest "${args[@]}"
+          else
+            echo "::warning::no bench input at the parent commit; ingest skipped"
+          fi
+          safe_repo="${GITHUB_REPOSITORY//\//__}"
+          base_record="bench-results/$safe_repo/$parent.json"
+          head_record="bench-results/$safe_repo/$GITHUB_SHA.json"
+          if [ ! -f "$base_record" ] || [ ! -f "$head_record" ]; then
+            echo "::warning::missing bench-hub record; comparison skipped"
+            exit 0
+          fi
+          set +e
+          bench-hub compare --base "$base_record" --head "$head_record" | tee bench-results/comparison.txt
+          status=${PIPESTATUS[0]}
+          set -e
+          {
+            echo "### bench-hub: parent → head"
+            echo '```'
+            cat bench-results/comparison.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -eq 1 ]; then
+            echo "::warning::bench-hub reported regressions above the noise floor (advisory first loop)"
+            exit 0
+          fi
+          exit "$status"
+      - name: upload bench-hub records
+        if: always()
+        uses: https://code.forgejo.org/actions/upload-artifact@v4
+        with:
+          name: bench-hub-results
+          path: bench-results
+          if-no-files-found: warn
+          retention-days: 30
+
+  build-time:
+    # Compile-time budget (MS-14). Advisory for its first loop (AGENTS.md
+    # rule 3): the budget is a runner-relative number until the estate has a
+    # baseline. The target dir is throwaway because cargo omits fresh units
+    # from the timing report: a warm build would pass without measuring.
+    if: ${{ inputs.build-time-budget }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
+      - name: checkout engineering-standards (public; checker)
+        uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          repository: WyattAu/engineering-standards
+          ref: main
+          path: .standards
+          persist-credentials: false
+      - name: checker self-test (guards against false positives)
+        run: python3 .standards/scripts/test-check-build-time.py
+      - name: compile-time measurement (cold target dir)
+        run: |
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/compile-time-target"
+          cargo build --locked --timings $PKG_FLAG $EXCLUDE_FLAG
+      - name: compile-time budget check (MS-14)
+        run: |
+          python3 .standards/scripts/check-build-time.py --cwd . \
+            --timings "$RUNNER_TEMP/compile-time-target/cargo-timings"
+
+  machete:
+    # Unused-dependency gate (ROADMAP M-8). Opt-in per repo until the
+    # rollout completes; flip to default-on for tier A in ADOPTION.md.
+    if: ${{ inputs.machete }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    steps:
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+      - name: install cargo-machete
+        run: cargo install --locked cargo-machete
+      - name: unused dependencies (gate)
+        run: cargo machete
+
+  features-matrix:
+    # Experimental allowed-fail leg (OMNI-CORE invariant 7 shape, ROADMAP
+    # M-9): every feature builds standalone and minimal versions resolve.
+    # Never blocks: findings here are filed, not masked by retries.
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+      # C6 exception (justified): dual-toolchain install (stable+nightly in one job) does not fit the setup-rust composite.
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+      - name: provision Linux build headers (ALSA, fontconfig)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          need=0
+          pkg-config --exists alsa || { need=1; }
+          pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
+          if [ "$need" = "1" ]; then
+            sudo apt-get update
+            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+          fi
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+        with:
+          toolchain: nightly
+      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
+      - name: install cargo-hack
+        run: cargo install --locked cargo-hack
+      - name: each feature builds standalone
+        run: cargo hack check --each-feature --no-dev-deps $PKG_FLAG $EXCLUDE_FLAG
+      - name: minimal versions resolve
+        run: cargo +nightly hack check --no-dev-deps -Zminimal-versions $PKG_FLAG $EXCLUDE_FLAG
+
+  ci-audit:
+    # CI-CORE contract conformance (CI-CORE.md C7, ADR-0030): permissions,
+    # timeouts, cache, kit pin policy on the CALLER's workflow files.
+    # Graduated 2026-12-13 (HIGH 39 < 50, LOOP.md round 44).
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: fetch the canonical gate script (public repo, shallow)
+        run: |
+          git clone --depth 1 "https://github.com/WyattAu/engineering-standards" \
+            "$GITHUB_WORKSPACE/../engineering-standards"
+      - name: ci-audit (CI-CORE C1-C5)
+        shell: bash
+        run: |
+          python3 "$GITHUB_WORKSPACE/../engineering-standards/scripts/ci-audit.py" \
+            --repo "$GITHUB_WORKSPACE" --fail-on high \
+            --exceptions "$GITHUB_WORKSPACE/../engineering-standards/ci-audit-exceptions.yml"
