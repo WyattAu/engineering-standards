@@ -65,7 +65,7 @@ assertion this index exists to prevent.
 | Update operations (grouping, auto-merge, stale closure) | none | none | none | none | 620 open PRs |
 | Runner hardening (egress policy) | OMNI-CORE.md | 11j | none | declared | 0/125 checkouts |
 | Merge queue discipline | OMNI-CORE.md | 11g | none | declared | 0/125 react to merge_group; no REST endpoint |
-| Branch protection and required checks | OMNI-CORE.md | 10 | scripts/audit-repo-settings.py | advisory | 0/5 sampled (2026-11-09) |
+| Branch protection and required checks | OMNI-CORE.md | 10 | scripts/apply-rulesets.py | advisory | verify with scripts/audit-repo-settings.py; protect-main applied estate-wide via rulesets, tier-a-main on tier-A with merge queue auto-filling on first measured run (alloc-kit verified 2026-12-15; was 0/5, 2026-11-09) |
 | Secret scanning and push protection | OMNI-CORE.md | 10 | scripts/audit-repo-settings.py | advisory | 5/5 and 5/5 (n=5, 2026-11-09) |
 | Dependabot security updates | OMNI-CORE.md | 10 | scripts/audit-repo-settings.py | advisory | 0/5 sampled (2026-11-09) |
 | Provenance and attestation | PROVENANCE.md | PV-1..PV-3 (OMNI-CORE 11c) | scripts/check-provenance.py | advisory | 6/125 checkouts (estate sample) |
