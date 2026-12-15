@@ -2735,6 +2735,23 @@ repos:
       composite now matches the CPU on both paths. THE LESSON: parity gates calibrated on
       opaque-only corpora mask premul/straight encoding drift; the first semi-transparent
       fill in a corpus is the canary - put one in every GPU parity corpus from day one.
+      fill in a corpus is the canary - put one in every GPU parity corpus from day one.
+      TIER-A RULESET UNBLOCK (2026-12-15, engineering-standards c6f2ebd): the tier-a-main
+      ruleset's required_status_checks (docs / doc-gates) blocked ALL direct ledger pushes -
+      the doc-gates job is red on the PRE-EXISTING MD034 + em-dash lint noise in the
+      generated agents-projections and docs (the ruleset landed 2026-12-12-13; the lint
+      noise predates it). RESOLVED at the sources per DOC-STYLE: estate.yml notes prose
+      (31 em-dashes -> colons; the projections inherit their text from these notes),
+      agents-projections regenerated (66 staged, the wrapped site URLs - MD034 count 0),
+      and the 43 prose em-dashes in docs/*.md became colons. check-doc-style exits 0
+      repo-wide. The stale required_status_checks rule itself was dropped per adr-0034's
+      measured conclusion (the merge queue is impossible on user-owned repos; the applier
+      drops the rule) - tier-a-main now guards deletion + non-fast-forward only. The
+      push landed (c6f2ebd) with the S3 slice 2 close + the Forgejo lane note. THE
+      ADR-0023 STANDBY QUESTION: the fresco Forgejo gate (quality.yml on sis-rust) is
+      now the live exercise - its first run verifies the runner, which is what the ADR
+      waits on before option 1 (tier-A standby) can be accepted; the decision deadline
+      is 2027-02-27.
       put one in every GPU parity corpus from day one. S3 SLICE 2 CLOSED + THE FORGEJO LANE
       (2026-12-15, fresco 82d7d6c local-verified: 63 fleet-dash tests, workspace clippy, fmt;
       the GH-hosted gate sits queued on the billing block per the owner's call - Forgejo is
