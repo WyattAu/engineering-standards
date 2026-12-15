@@ -2760,6 +2760,17 @@ repos:
       encode IS the recording cost the ADR asked about; the render + present costs ride the
       existing scene-path pipeline (0/0.00 parity, S2). The scale-lab gate (encode p95 under
       2000 ms debug) pins the regression ceiling.
+      pins the regression ceiling. THE LINT-CLEAN LOOP: the s05 oracle hit five successive
+      lint surfaces (unused painter, the u128 same-type cast, the indexing denies, the n
+      capture) - each fixed - and CI landed green (dc7f800: check/clippy/coverage/
+      features-matrix/vet/deny/fmt/ci-audit all success). L2 IS CLOSED. S3 REMAINING: L1
+      wiring into the workshop render path (the damage plan feeds present_with_damage - the
+      upload-bandwidth win), the browser glass card runtime verification (served-page
+      harness). The GH-hosted gate queue: the billing block holds fresco's GH matrix queued
+      (the Forgejo sis-rust lane is live; the gate content is identical). NOTE (2026-12-15,
+      concurrent sessions on the shared ES working tree): other sessions landed rust-kit
+      runs-on input work (6e47ec2) and build-budget tooling in this window - commits are
+      interleaved by design; each session pushes its own files only.
       fill in a corpus is the canary - put one in every GPU parity corpus from day one.
       TIER-A RULESET UNBLOCK (2026-12-15, engineering-standards c6f2ebd): the tier-a-main
       ruleset's required_status_checks (docs / doc-gates) blocked ALL direct ledger pushes -
