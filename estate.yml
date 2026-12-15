@@ -80,7 +80,7 @@ repos:
     area: data
     status: support
     notes: "Event-driven backtest engine contract: events, pluggable fill/cost/strategy models, proven ledger invariants (cash + position conservation via kani, no look-ahead by construction, byte-equal determinism). Pure logic: wasm lane per IO-lanes. Created 2026-12-13 in the quant-workshop program."
-    crates:
+    crates_planned:
       - bt-engine
     added: "2026-12-13"
   pier:
@@ -132,7 +132,7 @@ repos:
       url: https://bench-hub.wyattau.com/
       status: planned
     notes: "Benchmark result store + regression comparator (roadmap M-12 minimal): estate.data-enveloped records per (repo, commit), noise-floor compare (criterion 2%, iai 0.5%), exit 1 on regression. Created 2026-12-13 during the measurement-adoption wave."
-    crates:
+    crates_planned:
       - bench-hub
 
     _seen:
@@ -4506,7 +4506,7 @@ repos:
     area: conc
     status: draft
     notes: "Estate Redis client core: dependency-free RESP2 codec + connection layer (pool next)."
-    crates:
+    crates_planned:
       - redis-kit
     docs:
       tier: k

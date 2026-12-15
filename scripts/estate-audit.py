@@ -101,10 +101,17 @@ CONSUMERS = (
 UA = "wyatt-estate-audit (+https://github.com/WyattAu/engineering-standards)"
 NET_TIMEOUT = 30
 
-REPO_KEYS = {"area", "status", "notes", "crates", "canonical_of", "fork", "gated",
+REPO_KEYS = {"area", "status", "notes", "crates", "crates_planned", "canonical_of",
+             "fork", "gated",
              "_seen",
              "docs",
              "site"}
+
+# ADR-0037: a foreign-owned crates.io name under a `crates_planned:`
+# reservation lands as debt (advisory) for exactly one loop, then this
+# constant flips to "error" and the gate fails. The flip is the graduation
+# step; do not skip it.
+NAMESPACE_KIND = "debt"
 
 AREAS = {
     "infra",  # CI, templates, dotfiles, infra stacks, images
@@ -646,6 +653,68 @@ def exempt(crate: str) -> str | None:
     return None
 
 
+def make_namespace_resolver(crates: dict):
+    """ADR-0037: classify a not-published-here name against crates.io.
+
+    "owned" never reaches the network (membership in the account's
+    published set is checked first); this classifies the rest. Network
+    trouble yields "unknown", never a punishment — the same leniency the
+    pin-drift check applies, and for the same reason: a gate must not
+    lie about a name because a request timed out.
+    """
+    def resolve(name: str) -> str:
+        try:
+            _get_json(f"https://crates.io/api/v1/crates/{name}")
+            return "foreign"
+        except urllib.error.HTTPError as exc:
+            return "free" if exc.code == 404 else "unknown"
+        except Exception:
+            return "unknown"
+    return resolve
+
+
+def namespace_findings(planned: dict[str, str], declared: dict[str, str],
+                       crates: dict, resolve) -> list[dict]:
+    """ADR-0037: verify reserved names against crates.io ownership.
+
+    planned:  crate -> repo reserving it (manifest `crates_planned:`)
+    declared: crate -> repo publishing it (manifest `crates:`)
+    crates:   packages published under the account (name -> info)
+    resolve:  name -> "free" | "foreign" | "unknown" for non-account names
+
+    Pure function of its arguments; the self-test drives it with fake
+    resolvers and needs no network.
+    """
+    findings: list[dict] = []
+    for crate, repo in sorted(planned.items()):
+        if crate in declared:
+            findings.append({"kind": "error", "subject": crate,
+                "message": f"reserved by {repo} but already published by "
+                           f"{declared[crate]}",
+                "fix": "drop the crates_planned entry"})
+            continue
+        state = "owned" if crate in crates else resolve(crate)
+        if state == "free":
+            continue
+        if state == "owned":
+            findings.append({"kind": "error", "subject": crate,
+                "message": f"reserved by {repo} but already published "
+                           "under the account",
+                "fix": "move it from crates_planned to crates"})
+        elif state == "foreign":
+            findings.append({"kind": NAMESPACE_KIND, "subject": crate,
+                "message": f"reserved by {repo} but the crates.io name is "
+                           "held by another owner",
+                "fix": "rename before first publish "
+                       "(money -> decimal-money is the precedent)"})
+        else:
+            findings.append({"kind": "info", "subject": crate,
+                "message": f"reserved by {repo}; crates.io ownership "
+                           "could not be verified this run",
+                "fix": "re-run online"})
+    return findings
+
+
 def fnmatch(name: str, pattern: str) -> bool:
     if pattern.endswith("*"):
         return name.startswith(pattern[:-1])
@@ -654,7 +723,8 @@ def fnmatch(name: str, pattern: str) -> bool:
 
 def audit(man: Manifest, repos: list[dict], crates: dict, pins_by_repo: dict,
           adoption_data: dict | None = None,
-          tier_strays: list[str] | None = None) -> list[dict]:
+          tier_strays: list[str] | None = None,
+          resolve=None) -> list[dict]:
     findings: list[dict] = []
     gh = {r["name"]: r for r in repos}
     now = dt.datetime.now(dt.UTC)
@@ -706,6 +776,30 @@ def audit(man: Manifest, repos: list[dict], crates: dict, pins_by_repo: dict,
             else:
                 add("error", crate, "published under the account but unclaimed by any repo",
                     "add it to the owning repo's crates list")
+
+    # --- namespace reservations (ADR-0037) ---------------------------------
+    # `crates:` holds published names only (checked above), so the names a
+    # repo intends to publish had no home in the manifest — and no gate.
+    # The one thing crates.io never gives back is a name someone else
+    # registered first, which is how `math-kit` the repo ended up unable to
+    # exist as `math-kit` the crate. `crates_planned:` is the reservation
+    # of record; while online, every reservation is checked against
+    # crates.io. Offline the check says so instead of lying by silence.
+    planned: dict[str, str] = {}  # crate -> repo that reserves it
+    for repo, entry in man.repos.items():
+        for crate in entry.get("crates_planned", []) or []:
+            if crate in planned:
+                add("error", crate,
+                    f"reserved by both {planned[crate]} and {repo}",
+                    "one repo reserves the name")
+            planned[crate] = repo
+    if planned:
+        if resolve is None:
+            add("info", "namespace",
+                f"{len(planned)} reserved name(s) not verified (--offline)",
+                "re-run online to check reservations against crates.io")
+        else:
+            findings.extend(namespace_findings(planned, declared, crates, resolve))
 
     # --- declared sites are reachable --------------------------------------
     # Opt-in: only repos that declare `site:` are checked, and only when they
@@ -1110,6 +1204,7 @@ def main() -> int:
 
     schema_problems = man.problems() + man.pin_problems()
 
+    resolve = None  # namespace checks are online-only (ADR-0037)
     cache = load_cache()
     if args.offline:
         if not cache:
@@ -1122,6 +1217,7 @@ def main() -> int:
             repos = fetch_repos()
             crates = fetch_crates()
             pins_by_repo = {c: fetch_consumer_pins(c) for c in CONSUMERS}
+            resolve = make_namespace_resolver(crates)
         except (urllib.error.URLError, subprocess.CalledProcessError, OSError) as exc:
             if cache:
                 print(f"warn: network failed ({exc}); falling back to cache", file=sys.stderr)
@@ -1146,7 +1242,7 @@ def main() -> int:
     adoption_data = adoption(man, crates, dev_tree, tiers) if dev_tree else None
 
     findings = audit(man, repos, crates, pins_by_repo, adoption_data,
-                     tier_strays)
+                     tier_strays, resolve)
     for p in schema_problems:
         findings.insert(0, {"kind": "error", "subject": "estate.yml",
                             "message": p, "fix": "fix the schema"})

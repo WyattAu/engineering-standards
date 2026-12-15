@@ -60,7 +60,9 @@ written for the next agent, not for the record.
 
 ## Gates owned here
 
-- `estate-audit`: manifest vs GitHub vs crates.io vs consumer pins
+- `estate-audit`: manifest vs GitHub vs crates.io vs consumer pins, plus
+  ADR-0037 namespace reservations (`crates_planned:` names vs foreign
+  crates.io owners; advisory one loop, then gating)
 - `llms.txt links`: no unresolved placeholders in any LLM contract
 - `one pin per action`: one SHA per action across loop-owned repos
 - `REUSE 3.3`: licensing compliance
