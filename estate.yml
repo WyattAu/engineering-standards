@@ -2735,6 +2735,28 @@ repos:
       composite now matches the CPU on both paths. THE LESSON: parity gates calibrated on
       opaque-only corpora mask premul/straight encoding drift; the first semi-transparent
       fill in a corpus is the canary - put one in every GPU parity corpus from day one.
+      put one in every GPU parity corpus from day one. S3 SLICE 2 CLOSED + THE FORGEJO LANE
+      (2026-12-15, fresco 82d7d6c local-verified: 63 fleet-dash tests, workspace clippy, fmt;
+      the GH-hosted gate sits queued on the billing block per the owner's call - Forgejo is
+      the main actions lane now): the semantic panel-component damage pairing landed -
+      PANEL_COMPONENT maps replay->cursor, ladder->dock-geometry-only (the tape does not
+      mutate; the old positional pairing had the ladder riding ticks), blotter->ticks,
+      correlation->sessions, ticket->ticket-state, monitor->sessions. The tick-only plan
+      now pins Regions(monitor, bar, ladder, blotter) and the byte-exactness contract
+      holds (the region-composited render matches the full render byte for byte). The
+      Forgejo quality gate (fresco .forgejo/workflows/quality.yml, e6eda88) mirrors the
+      tier-b rust-kit commands on the self-hosted sis-rust runner with the ALSA +
+      fontconfig provisioning - the first live exercise of the ADR-0023 standby question;
+      if the runner carries the headers or the apt step lands, the gate runs clean and
+      that runner verification is what ADR-0023 was waiting for. THE LESSON (mapping
+      drift): positional panel-slot -> component-slot pairing scrambled three of six
+      panels (ladder rode ticks, blotter rode sessions, heat rode the ticket) - the plan
+      stayed deterministic and the byte-exactness oracle held anyway, but the SEMANTIC
+      pairing (which panel damages on which component) needs the explicit table; a
+      positional index into two differently-ordered arrays is a review finding. S3
+      REMAINING: L1 wiring into the workshop render path (the damage plan feeds
+      present_with_damage regions - the upload-bandwidth win), L2's measurement-driven
+      decision, the browser glass card runtime verification (served-page harness).
       put one in every GPU parity corpus from day one. S3 SLICE 2 IN FLIGHT (2026-12-14/15,
       fresco 3743a31, WIP committed mid-debug): the workshop damage-plan derivation -
       per-component signatures (cursor/ticks/sessions/ticket/dock; the monitor rides
