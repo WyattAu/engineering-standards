@@ -31,6 +31,16 @@ on:
         required: false
         default: false
         type: boolean
+      loom-args:
+        description: "Newline-separated cargo test selections for the loom job, one per line (e.g. '-p ds-mpmc --features loom --test loom_mpmc'); required when loom is true"
+        required: false
+        default: ""
+        type: string
+      loom-max-preemptions:
+        description: "LOOM_MAX_PREEMPTIONS for the loom job (preemption bound for models that keep loom's default Builder); empty keeps loom's default"
+        required: false
+        default: ""
+        type: string
       wasm:
         description: "Add wasm checks: wasm32-unknown-unknown AND wasm32-wasip1 (io-lanes wasm lane requires both)"
         required: false
@@ -779,9 +789,22 @@ jobs:
           fi
 
   loom:
+    # Loom model checking (roadmap Part 3.2). Advisory for its first loop
+    # (AGENTS.md rule 3): a model that has never run in CI proves nothing,
+    # so one loop of green runs carrying real state counts graduates it to
+    # gating (drop continue-on-error).
+    #
+    # RUSTFLAGS="--cfg loom" swaps the crate's atomics for loom's modeled
+    # ones, so ONLY loom targets may be selected: an ordinary test compiled
+    # under the cfg calls loom primitives outside a model execution and
+    # panics. loom-args names the exact selections (one cargo test per
+    # line) instead of a test-name filter, because a filter that matches
+    # zero tests is green having run zero models: the vacuous gate ds-mpmc
+    # lived with for months (loom::vec::Vec absent; fixed in d7d0343).
     if: ${{ inputs.loom }}
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
+    continue-on-error: true
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
         with:
@@ -813,7 +836,25 @@ jobs:
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
       - name: loom models
-        run: RUSTFLAGS="--cfg loom" cargo test --release --lib -- --test-threads=1 loom
+        env:
+          LOOM_ARGS: ${{ inputs.loom-args }}
+          LOOM_MAX_PREEMPTIONS: ${{ inputs.loom-max-preemptions }}
+        run: |
+          set -euo pipefail
+          if [ -z "${LOOM_ARGS//[[:space:]]/}" ]; then
+            echo "::error::loom: true requires loom-args (one cargo test selection per line)"
+            exit 1
+          fi
+          if [ -n "$LOOM_MAX_PREEMPTIONS" ]; then export LOOM_MAX_PREEMPTIONS; else unset LOOM_MAX_PREEMPTIONS; fi
+          # --test-threads=1: loom's runtime is process-global; parallel test
+          # functions would interleave their executions.
+          while IFS= read -r line; do
+            [ -n "${line//[[:space:]]/}" ] || continue
+            read -ra args <<< "$line"
+            echo "::group::loom: ${args[*]}"
+            RUSTFLAGS="--cfg loom" cargo test --release "${args[@]}" -- --test-threads=1
+            echo "::endgroup::"
+          done <<< "$LOOM_ARGS"
 
   miri:
     if: ${{ inputs.miri }}
