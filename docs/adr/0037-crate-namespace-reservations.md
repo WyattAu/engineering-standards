@@ -1,8 +1,8 @@
 # 0037: crate namespace: reservations, squats, and the rename policy
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-15
-- **Deciders**: Wyatt Au (pending)
+- **Deciders**: Wyatt Au (operator instruction, 2026-12-15 session)
 - **Relates to**: ADR-0015 (commits are a gated contract), ADR-0024
   (enc-kit), ADR-0025 (pipe-kit), ADR-0031 (kit release cadence),
   ADR-0038 (llm-kit/eval-kit), ADR-0039 (fleet control plane)

@@ -1,8 +1,8 @@
 # 0041: kit crate semver: 0.x minors break, 1.0 is earned
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-15
-- **Deciders**: Wyatt Au (pending)
+- **Deciders**: Wyatt Au (operator instruction, 2026-12-15 session)
 - **Relates to**: ADR-0031 (kit release cadence, the CI-tag analog),
   ADR-0037 (namespace reservations), ADR-0040 (kit consumer cap),
   estate-audit pin drift, the rust-kit `semver` job

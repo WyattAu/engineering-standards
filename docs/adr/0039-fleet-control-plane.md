@@ -1,8 +1,8 @@
 # 0039: one fleet control plane (fleet-kit + fleetd)
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-15
-- **Deciders**: Wyatt Au (pending)
+- **Deciders**: Wyatt Au (operator instruction, 2026-12-15 session)
 - **Relates to**: worker-kit, eventbusd, ADR-0023 (Forgejo standby),
   ADR-0030 (CI-CORE), ADR-0037 (namespace reservation)
 

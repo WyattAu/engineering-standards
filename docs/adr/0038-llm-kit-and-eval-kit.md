@@ -1,8 +1,8 @@
 # 0038: llm-kit and eval-kit: the typed LLM interface and its verifier
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-15
-- **Deciders**: Wyatt Au (pending)
+- **Deciders**: Wyatt Au (operator instruction, 2026-12-15 session)
 - **Relates to**: ADR-0024 (enc-kit), ADR-0026 (math-kit), ADR-0027
   (observability planes), ADR-0030 (CI-CORE), ADR-0037 (namespace
   reservation), the io-lanes canon

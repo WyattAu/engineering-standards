@@ -1,8 +1,8 @@
 # 0040: no kit without a named first consumer
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-15
-- **Deciders**: Wyatt Au (pending)
+- **Deciders**: Wyatt Au (operator instruction, 2026-12-15 session)
 - **Relates to**: ADR-0024..0030 (kit re-architecture), ADR-0031 (kit
   release cadence), ADR-0037 (namespace reservations), ADR-0038
   (llm-kit/eval-kit), ADR-0039 (fleet control plane), the loop protocol
