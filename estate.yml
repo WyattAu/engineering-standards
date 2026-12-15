@@ -2750,6 +2750,16 @@ repos:
       pre-edit file content after a python edit prints success (verify with grep
       immediately); (2) when a repair spiral starts (three plus edits on one fn), git
       checkout the file and rewrite the fn wholesale with the edit tool.
+      rewrite the fn wholesale with the edit tool. ADR-0007 L2 CLOSED WITH DATA (2026-12-15,
+      fresco ba9b8ae, probe-verified): the workshop composition records into a GpuPainter at
+      54 ms p50 (debug, quiescent) - an order of magnitude under the CPU raster paint of the
+      same composition (S-01 class). The scene path's FULL re-record wins decisively; L2's
+      incremental per-widget scene cache has NO WALL to climb. The ADR-0007 L2 open question
+      is closed with measurements from the quant workshop's dense panels, exactly as the ADR
+      required. THE MEASUREMENT SHAPING: encode-only (no GPU render in the loop) - the
+      encode IS the recording cost the ADR asked about; the render + present costs ride the
+      existing scene-path pipeline (0/0.00 parity, S2). The scale-lab gate (encode p95 under
+      2000 ms debug) pins the regression ceiling.
       fill in a corpus is the canary - put one in every GPU parity corpus from day one.
       TIER-A RULESET UNBLOCK (2026-12-15, engineering-standards c6f2ebd): the tier-a-main
       ruleset's required_status_checks (docs / doc-gates) blocked ALL direct ledger pushes -
