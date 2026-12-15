@@ -2800,6 +2800,17 @@ repos:
       (2026-12-15, fresco 82d7d6c local-verified: 63 fleet-dash tests, workspace clippy, fmt;
       the GH-hosted gate sits queued on the billing block per the owner's call - Forgejo is
       the main actions lane now): the semantic panel-component damage pairing landed -
+      the GH-hosted gate queue: the billing block holds fresco's GH matrix queued
+      (the Forgejo sis-rust lane is live; the gate content is identical). RESOLUTION
+      (2026-12-15, fresco fc9e572, CI success): another session resolved the lane question -
+      the .forgejo mirror is DROPPED (.github is the single source per ADR-0023/0030) and
+      the rust-kit runs-on input resolves via vars.RUNNER_LABELS (self-hosted runners, no
+      GH-hosted billing). The vello_common 0.5 bump MERGED via PR #21 with the vet
+      exemptions from the resync recipe (the PR branch push carried them - the resync
+      against a PR branch updates the PR and re-triggers the gate). fresco main is fully
+      green through the S3 L1 + the damage plan + the L2 measurement; the workshop
+      GPU-present wiring (mixed architecture) and the browser harness are the recorded
+      next arcs.
       PANEL_COMPONENT maps replay->cursor, ladder->dock-geometry-only (the tape does not
       mutate; the old positional pairing had the ladder riding ticks), blotter->ticks,
       correlation->sessions, ticket->ticket-state, monitor->sessions. The tick-only plan
