@@ -19,7 +19,10 @@ for its January plan); versions cluster pre-1.0 (fetch-kit 0.2.4,
 bar-store-kit 0.3.0, shutdown-kit 0.3.3, analytics-kit 0.2.0, most
 Dec-2026 kits at 0.1.0) with exactly one 1.x crate (decimal-money
 1.1.2). What is missing is the policy that says what a bump means, so
-that a caret pin is a promise the estate knows it is making.
+that a caret pin is a promise the estate knows it is making. One
+correction from verification: the `semver` job is a full gate already;
+its step name is "gate breaking changes without version bump", and it
+diffs the tree against the last tag for every crate, 0.x included.
 
 ## Decision
 
@@ -36,10 +39,12 @@ that a caret pin is a promise the estate knows it is making.
 3. **1.0 is earned, not scheduled.** A kit graduates to 1.0 when (a) a
    consumer suite exact-pins it (`core` status) and (b) one full loop
    passes without a breaking change. Post-1.0, breaking changes bump
-   MAJOR, and the rust-kit `semver` job is the mechanical gate.
-   Pre-1.0, the caret contract plus the audit's max-stable drift check
-   police the boundary; cargo-semver-checks runs but breaking deltas
-   surface as findings, not failures.
+   MAJOR. Enforcement is already live for every crate: the rust-kit
+   `semver` job diffs against the last tag via cargo-semver-checks and
+   fails CI on a breaking delta the version does not declare - which
+   is exactly the pre-1.0 rule of Decision 1, mechanically. 1.0
+   graduation changes nothing in CI; it changes what the version
+   number promises.
 4. **Every breaking bump gets a CHANGELOG entry** naming what broke and
    the migration path, mirroring ADR-0031's rule for `kit-v` tag moves.
    The estate's two version systems (workflow tags, crates) say the
@@ -61,6 +66,7 @@ bumps; the drift-and-hold mechanism exists precisely to avoid that).
 - The `1.0 is earned` rule gives ADR-0040's consumer cap a natural
   completion path: kit gains consumer, consumer pins exact, loop
   passes clean, kit is 1.0 and `core`.
-- cargo-semver-checks findings on 0.x crates stay advisory; graduating
-  a kit to 1.0 flips its semver job from advisory to gating, per
-  AGENTS.md contract 3.
+- No new enforcement is needed: the `semver` gate exists and already
+  runs on every rust-kit consumer, so this ADR costs zero CI surface.
+  It makes explicit the promise the existing gate enforces, which is
+  what the skygauge January pins need.
