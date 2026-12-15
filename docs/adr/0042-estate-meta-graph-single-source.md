@@ -31,6 +31,10 @@ estate-registries EP-7: the map is generated, never hand-authored).
 One harvest path (`tools/mk_graph.py`) to maintain. Consumers gain a
 stable schema (`kind`, `ci`, `estate_deps`) and hourly freshness gating
 (the registries build check). The graph generator becomes load-bearing
-estate infrastructure. First consumers to switch in place:
-fleet-capability-sweep's installed-capability dedup and estate-audit's
-inventory.
+estate infrastructure. First consumer switched in place:
+fleet-capability-sweep's installed-capability dedup (2026-12-15).
+
+Clarification for estate-audit (2026-12-15): `estate.yml` is the
+*declaration* of record and the graph is *observation*; estate-audit
+keeps the manifest as its source of truth and gains a graph-vs-manifest
+divergence report (INFO class) instead of any harvest retirement.
