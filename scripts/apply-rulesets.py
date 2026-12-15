@@ -67,7 +67,10 @@ def estate_forks() -> set[str]:
 
 
 def latest_check_names(repo: str) -> list[str]:
-    code, out = gh("api", f"/repos/{OWNER}/{repo}/actions/runs?per_page=1",
+    # Required checks must come from a PULL_REQUEST run: a scheduled
+    # workflow's check can never run on a PR and would block every merge
+    # (measured on OmniRust-template, 2026-12-15: required "update").
+    code, out = gh("api", f"/repos/{OWNER}/{repo}/actions/runs?event=pull_request&per_page=1",
                    "--jq", ".workflow_runs[0].id // empty")
     if code != 0 or not out:
         return []
@@ -91,7 +94,8 @@ def desired_rulesets(repo: str, tier_a: bool, private: bool = False,
             "payload": json.loads((RULESETS / "protect-main.json").read_text())}]
     if tier_a:
         payload = json.loads((RULESETS / "tier-a-main.json").read_text())
-        checks = latest_check_names(repo)
+        # require only the CI-CORE gate check, not every check a PR emits
+        checks = [c for c in latest_check_names(repo) if "ci-audit" in c]
         rules = []
         for rule in payload["rules"]:
             if rule["type"] == "required_status_checks":

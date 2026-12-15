@@ -25,12 +25,12 @@ def types(payload):
 
 
 # with measured checks: required checks filled verbatim, merge queue present
-mod.latest_check_names = lambda repo: ["gate / check", "gate / test"]
+mod.latest_check_names = lambda repo: ["quality / ci-audit", "gate / check"]
 items = mod.desired_rulesets("x", True)
 tier_a = next(i["payload"] for i in items if i["payload"]["name"] == "tier-a-main")
 expect("merge queue present with checks", "merge_queue" in types(tier_a))
 checks = next(r for r in tier_a["rules"] if r["type"] == "required_status_checks")
-expect("checks are the measured names", [c["context"] for c in checks["parameters"]["required_status_checks"]] == ["gate / check", "gate / test"])
+expect("only the CI-CORE gate is required", [c["context"] for c in checks["parameters"]["required_status_checks"]] == ["quality / ci-audit"])
 
 # without measured checks: never invent names, drop merge queue
 mod.latest_check_names = lambda repo: []
@@ -41,7 +41,7 @@ expect("no merge queue without checks", "merge_queue" not in types(tier_a))
 expect("protection always present", "non_fast_forward" in types(tier_a))
 
 # private repo: merge queue withheld
-mod.latest_check_names = lambda repo: ["gate / check"]
+mod.latest_check_names = lambda repo: ["quality / ci-audit"]
 items = mod.desired_rulesets("x", True, private=True)
 tier_a = next(i["payload"] for i in items if i["payload"]["name"] == "tier-a-main")
 expect("no merge queue when private", "merge_queue" not in types(tier_a))
