@@ -101,6 +101,11 @@ on:
         required: false
         default: false
         type: boolean
+      build-time-budget:
+        description: "Gate per-crate compile time against budgets/compile-time.toml from cargo build --timings (MS-14; advisory first loop)"
+        required: false
+        default: false
+        type: boolean
       kani:
         description: "Model-check cfg(kani) harnesses via cargo kani (roadmap A3; crate REQUIREMENTS.md records the ladder)"
         required: false
@@ -1257,6 +1262,42 @@ jobs:
           path: bench-results
           if-no-files-found: warn
           retention-days: 30
+
+  build-time:
+    # Compile-time budget (MS-14). Advisory for its first loop (AGENTS.md
+    # rule 3): the budget is a runner-relative number until the estate has a
+    # baseline. The target dir is throwaway because cargo omits fresh units
+    # from the timing report: a warm build would pass without measuring.
+    if: ${{ inputs.build-time-budget }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - name: checkout engineering-standards (public; checker)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: WyattAu/engineering-standards
+          ref: main
+          path: .standards
+          persist-credentials: false
+      - name: checker self-test (guards against false positives)
+        run: python3 .standards/scripts/test-check-build-time.py
+      - name: compile-time measurement (cold target dir)
+        run: |
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/compile-time-target"
+          cargo build --locked --timings $PKG_FLAG $EXCLUDE_FLAG
+      - name: compile-time budget check (MS-14)
+        run: |
+          python3 .standards/scripts/check-build-time.py --cwd . \
+            --timings "$RUNNER_TEMP/compile-time-target/cargo-timings"
 
   machete:
     # Unused-dependency gate (ROADMAP M-8). Opt-in per repo until the

@@ -1,0 +1,22 @@
+# Compile-time budgets: seconds per crate for a cold debug build (MS-14).
+#
+# Consumed by scripts/check-build-time.py through the rust-kit
+# `build-time-budget` input. The checker reads the newest cargo timings
+# report (`cargo build --timings`) and sums every unit of a package
+# (build script, proc-macro, lib, bins) into one number. A crate fails
+# when it exceeds its budget by more than the checker's tolerance
+# (default 10%).
+#
+# This file is the reference template: every repo that enables the input
+# carries its own copy with its own measured numbers. A budget is set
+# from a recorded baseline, never from a guess: run the build once on the
+# runner class that gates it, read the crate's total from the report,
+# round up, and commit the number with the run in the PR.
+#
+# Grammar: one `"<package-name>" = <seconds>` line per crate under
+# [crates]. Floats are allowed. Unknown tables and non-positive values
+# are usage errors.
+
+[crates]
+# "ds-arena" = 12.0
+# "rt-alloc-meter" = 8.5

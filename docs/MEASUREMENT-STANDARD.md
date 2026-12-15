@@ -1,9 +1,9 @@
-# Measurement standard (MS-1..MS-13)
+# Measurement standard (MS-1..MS-14)
 
-Status: adopted 2026-12-10, MS-13 added 2026-12-15 · extends OMNI-CORE's 12 invariants without adding a
+Status: adopted 2026-12-10, MS-13 and MS-14 added 2026-12-15 · extends OMNI-CORE's 12 invariants without adding a
 thirteenth (same mechanism as the estate data envelope and the release profile canon)
 · source of capability truth: `docs/catalog/observability-quant-catalog.md` (governed by
-ADR-0028) · gates: rust-kit inputs (`iai`, `budgets`, `bench-runner`), alloc-kit
+ADR-0028) · gates: rust-kit inputs (`iai`, `budgets`, `build-time-budget`, `bench-runner`), alloc-kit
 `*.budget` files, percentile-kit `percentile-budgets.toml`, cargo-bloom size diffs.
 
 The rule this standard encodes: **every crate in every repo is measured in every
@@ -39,6 +39,7 @@ are gating (G), advisory (A), or not applicable (N/A with a reason).
 | MS-11 | **Honest negative**: an optimization measured and rejected ships its evidence (the simd-tokenizer AVX2 precedent: harness, numbers, verdict in docs). Rejecting is a deliverable; deleting the evidence is not. | G | G | G |
 | MS-12 | **Sampling adequacy**: telemetry declares its rate against the shortest period it claims to observe (L-18); trace-sampling estimators disclose efficiency against the Cramér-Rao bound (L-19); distribution reads carry their sample-count tier (L-4). | A | G | G |
 | MS-13 | **Bench review**: every bench states (a) input scale and generator, (b) `black_box` discipline, (c) what it is allowed to prove, and (d) a noise floor or a reference to bench-hub's floors. A bench missing any of the four is a review finding, not a number. | G | G | G |
+| MS-14 | **Compile-time budget**: per-crate seconds in `budgets/compile-time.toml`, measured from `cargo build --timings`, enforced by `scripts/check-build-time.py` via the rust-kit `build-time-budget` input. A crate over its budget by more than 10% fails. | A | A | A |
 
 ## MS-13: the bench review
 
@@ -67,6 +68,32 @@ comment:
 MS-13 is the review half of MS-2: MS-2 asks that the bench runs, MS-13 asks
 that what it reports can be believed.
 
+## MS-14: the compile-time budget
+
+sccache accelerates a rebuild; it does not bound what a crate costs to
+compile. A cold build is what every CI runner, every new contributor, and
+every dependency consumer pays, and it grows one convenient generic at a
+time. The budget makes that growth visible per crate.
+
+- **File**: `budgets/compile-time.toml`, one `"<package-name>" = <seconds>`
+  per crate under `[crates]`. A budget is set from a recorded baseline on the
+  runner class that gates it, rounded up, never from a guess, and the PR that
+  sets it cites the run.
+- **Measurement**: `cargo build --timings` in a throwaway target directory,
+  so the report contains real units. Cargo omits fresh units; a warm build
+  produces an empty report and would pass without measuring, which is why the
+  job does not reuse the target cache.
+- **Verdict**: `scripts/check-build-time.py` sums every unit of a package
+  (build script, proc-macro, lib, bin) and fails a crate above
+  `budget * 1.10`. The 10% tolerance is the runner-variance band, not a
+  target to spend.
+- **Profile**: the default debug build. Test and bench compilation is a
+  different number and is not claimed here.
+- **Class**: a resource budget like MS-7 (binary size), not a runtime
+  performance claim: it gates a build artifact on a fixed runner class, and
+  it is advisory for its first loop (the `build-time-budget` input ships
+  `continue-on-error`) until the estate has a baseline.
+
 ## Adoption mechanics
 
 - rust-kit carries the inputs; a repo turns an item from A to G by enabling the input
@@ -80,8 +107,9 @@ that what it reports can be believed.
 
 ## What is deliberately NOT here
 
-- Wall-clock thresholds as gates: `feed`-class evidence is excluded by design (see
+- Wall-clock thresholds as gates for runtime performance: `feed`-class evidence is excluded by design (see
   the quant workshop roadmap's time-gate-free contract). Timing lives in the
   infrastructure plane (benchmark-hub, VictoriaMetrics) with human-owned thresholds.
+  Compile time (MS-14) is a build resource budget, not a runtime claim.
 - Per-crate bespoke checklists: the catalog is the detail source; this standard is the
   binding floor.
