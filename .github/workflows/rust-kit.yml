@@ -66,6 +66,26 @@ on:
         required: false
         default: ""
         type: string
+      install-toolchain:
+        description: "Install the Rust toolchain via dtolnay action. Set false where the runner image already pins rust (Forgejo, ADR-0035)"
+        required: false
+        default: true
+        type: boolean
+      use-cache-action:
+        description: "Use Swatinem/rust-cache (GitHub cache API). Set false on self-hosted runners and pair with target-dir"
+        required: false
+        default: true
+        type: boolean
+      target-dir:
+        description: "CARGO_TARGET_DIR override (e.g. a persistent Forgejo runner volume). Empty = workspace/.cargo-target-ci"
+        required: false
+        default: ""
+        type: string
+      harden-runner:
+        description: "Run step-security/harden-runner (GitHub-hosted VMs only). Set false on Forgejo runners"
+        required: false
+        default: true
+        type: boolean
       wasm-targets:
         description: "Build the wasm lane for real: cargo build for wasm32-unknown-unknown AND wasm32-wasip1 (advisory first loop; build-only unless wasm-test runs a WASI runner)"
         required: false
@@ -197,7 +217,7 @@ env:
   # Some caller repos commit a machine-local [build] target-dir (fleet dedup
   # convention); runners cannot create /home/wyatt/.cache, so override it to
   # a runner-safe path for every job. Env beats config.toml precedence.
-  CARGO_TARGET_DIR: ${{ github.workspace }}/.cargo-target-ci
+  CARGO_TARGET_DIR: ${{ inputs.target-dir != '' && inputs.target-dir || format('{0}/.cargo-target-ci', github.workspace) }}
 
 permissions:
   contents: read
@@ -208,6 +228,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
@@ -237,6 +258,7 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        if: ${{ inputs.install-toolchain }}
         with:
           targets: wasm32-unknown-unknown,wasm32-wasip1
       - name: provision Linux build headers (ALSA, fontconfig)
@@ -256,6 +278,7 @@ jobs:
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        if: ${{ inputs.use-cache-action }}
       - name: check (all-features, locked)
         if: ${{ inputs.all-features }}
         run: cargo check --locked --all-features $PKG_FLAG $EXCLUDE_FLAG
@@ -267,6 +290,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
@@ -296,6 +320,7 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -313,6 +338,7 @@ jobs:
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        if: ${{ inputs.use-cache-action }}
       - name: install xvfb (xvfb input)
         if: ${{ inputs.xvfb }}
         run: sudo apt-get install -y xvfb
@@ -339,6 +365,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
@@ -368,6 +395,7 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -385,6 +413,7 @@ jobs:
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        if: ${{ inputs.use-cache-action }}
       - name: clippy (deny warnings)
         run: cargo clippy --all-features --all-targets $PKG_FLAG $EXCLUDE_FLAG -- -D warnings
       - name: clippy (pedantic — tier a)
@@ -405,6 +434,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -412,6 +442,8 @@ jobs:
           persist-credentials: false
 
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+
+        if: ${{ inputs.install-toolchain }}
         with:
           components: rustfmt
       - run: cargo fmt --check --all
@@ -421,6 +453,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
@@ -446,6 +479,8 @@ jobs:
           persist-credentials: false
 
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+
+        if: ${{ inputs.install-toolchain }}
       - name: install cargo-deny
         run: cargo install --locked cargo-deny || true
       - name: cargo-deny (advisories / licenses / bans)
@@ -461,6 +496,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
@@ -517,6 +553,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
@@ -559,6 +596,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
@@ -600,6 +638,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
@@ -629,6 +668,7 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -646,6 +686,7 @@ jobs:
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        if: ${{ inputs.use-cache-action }}
       - name: install cargo-llvm-cov
         run: cargo install --locked cargo-llvm-cov
       - name: coverage (tier threshold)
@@ -717,6 +758,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
@@ -750,6 +792,7 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -767,6 +810,7 @@ jobs:
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        if: ${{ inputs.use-cache-action }}
       - name: install cargo-semver-checks
         run: cargo install --locked cargo-semver-checks
       - name: semver-checks (gate breaking changes without version bump)
@@ -807,6 +851,7 @@ jobs:
     continue-on-error: true
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -818,6 +863,7 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -835,6 +881,7 @@ jobs:
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        if: ${{ inputs.use-cache-action }}
       - name: loom models
         env:
           LOOM_ARGS: ${{ inputs.loom-args }}
@@ -862,6 +909,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -873,6 +921,7 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -890,6 +939,7 @@ jobs:
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        if: ${{ inputs.use-cache-action }}
         with:
           toolchain: nightly
           components: miri
@@ -907,6 +957,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -932,6 +983,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -943,6 +995,7 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -960,6 +1013,7 @@ jobs:
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        if: ${{ inputs.use-cache-action }}
         with:
           targets: wasm32-unknown-unknown,wasm32-wasip1
       - name: wasm32-unknown-unknown check
@@ -986,6 +1040,7 @@ jobs:
     continue-on-error: true
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -994,9 +1049,11 @@ jobs:
       # CI-CORE C4: toolchain + cache, inlined (no local composite: it
       # would resolve against the CALLER repo, empirical 2026-12-13).
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        if: ${{ inputs.install-toolchain }}
       - name: install wasm targets
         run: rustup target add wasm32-unknown-unknown wasm32-wasip1
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        if: ${{ inputs.use-cache-action }}
         with:
           targets: wasm32-unknown-unknown,wasm32-wasip1
       - name: wasm32-unknown-unknown build
@@ -1039,6 +1096,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
@@ -1068,6 +1126,7 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1085,6 +1144,7 @@ jobs:
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        if: ${{ inputs.use-cache-action }}
         with:
           targets: thumbv7em-none-eabihf
       - name: embedded check (thumbv7em-none-eabihf, no-default-features)
@@ -1099,6 +1159,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -1110,6 +1171,7 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1127,6 +1189,7 @@ jobs:
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        if: ${{ inputs.use-cache-action }}
       - name: install iai-callgrind-runner
         if: ${{ inputs.iai }}
         # Pin = the estate machine runner version (0.16.1): iai-callgrind
@@ -1183,6 +1246,7 @@ jobs:
     continue-on-error: true
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -1192,6 +1256,7 @@ jobs:
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined (see bench).
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1209,6 +1274,7 @@ jobs:
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        if: ${{ inputs.use-cache-action }}
       - name: install iai-callgrind-runner
         if: ${{ inputs.iai }}
         # Same pin as the bench job: iai errors on any runner/library delta.
@@ -1315,13 +1381,16 @@ jobs:
     continue-on-error: true
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        if: ${{ inputs.install-toolchain }}
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        if: ${{ inputs.use-cache-action }}
       - name: checkout engineering-standards (public; checker)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -1348,12 +1417,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        if: ${{ inputs.install-toolchain }}
       - name: install cargo-machete
         run: cargo install --locked cargo-machete
       - name: unused dependencies (gate)
@@ -1368,6 +1439,7 @@ jobs:
     continue-on-error: true
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -1375,6 +1447,7 @@ jobs:
           persist-credentials: false
       # C6 exception (justified): dual-toolchain install (stable+nightly in one job) does not fit the setup-rust composite.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1391,10 +1464,12 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # nightly
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        if: ${{ inputs.install-toolchain }}
         with:
           toolchain: nightly
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        if: ${{ inputs.use-cache-action }}
       - name: install cargo-hack
         run: cargo install --locked cargo-hack
       - name: each feature builds standalone
@@ -1410,6 +1485,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1

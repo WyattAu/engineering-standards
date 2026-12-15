@@ -103,6 +103,14 @@ is the named instance).
 
 ### C6 Meta: the standard-bearer complies
 
+**MUST.** Gate OS is Linux. The kit's gates run on Linux runners only; a
+multi-OS gate is repo-owned exception scope (ADR-0032), never a kit
+input (ADR-0035). Extra-OS runners are provisioned only on a product
+requirement. On Forgejo runners the kit is configured by inputs, never
+by a second file: `install-toolchain: false` + `use-cache-action: false`
++ `target-dir` + `harden-runner: false` is the self-hosted invocation
+(one kit file, both forges).
+
 **MUST.** engineering-standards consumes its own patterns: composite
 actions for repeated setup, a Makefile with the verb set, kit files free
 of inline duplication (measured 2026-12-12: no Makefile, dtolnay pinned
