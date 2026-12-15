@@ -2735,6 +2735,29 @@ repos:
       composite now matches the CPU on both paths. THE LESSON: parity gates calibrated on
       opaque-only corpora mask premul/straight encoding drift; the first semi-transparent
       fill in a corpus is the canary - put one in every GPU parity corpus from day one.
+      put one in every GPU parity corpus from day one. S3 SLICE 2 IN FLIGHT (2026-12-14/15,
+      fresco 3743a31, WIP committed mid-debug): the workshop damage-plan derivation -
+      per-component signatures (cursor/ticks/sessions/ticket/dock; the monitor rides
+      sessions) compared against the CACHED frame's own per-dims signatures (FrameEntry
+      grows comp_sigs - per window, so N windows present one state independently), changed
+      components invalidate their panel rects into a scene-kit DamageTracker (max 8 regions,
+      area threshold 85 percent), coalesced into a FramePlan that render() consumes: None
+      skips, Full repaints, Regions repaints the composition clipped to each damaged region
+      into the seeded previous frame (the strip_damage compositor model). ALSO: scene-kit's
+      merge_overlapping no longer merges TOUCHING rects (zero-area intersection) - the tiled
+      workshop's panels touch and the cascade collapsed every plan to Full; scene-kit 56
+      tests green. KNOWN OPEN (the resume point): the tick-only plan still returns Full
+      where Regions is expected - the invalidated set (ladder/blotter/heat/monitor/bar)
+      measures ~66 percent of the viewport, under the 85 percent threshold, so take_plan
+      should return Regions; the probe tests (workshop_damage.rs probe_plan/probe_rects)
+      print the plan and the manual rects; suspect the invalidated set is larger than
+      computed (a component riding the wrong slot - ladder is comp slot 1 which maps to
+      ticks, semantically the ladder is static) or take_plan's covered-area check needs the
+      same zero-area treatment. The two other damage oracles pass (byte-equal regions +
+      None planning). DEV-TREE FLAP NOTE: this session hit repeated invisible-window
+      write rollbacks on fleet-dash/src/workshop.rs (a python edit printed success, the
+      file later served pre-edit content) - re-verify every file write in this repo with
+      grep immediately after writing.
       put one in every GPU parity corpus from day one. S3 SLICE 1 SHIPPED - ADR-0007 L1
       PARTIAL UPLOADS (2026-12-14, fresco 84339ab, CI green, the oracle in device space):
       GpuPresent::present_with_damage(scene_rgba, damage) writes only the named regions to
