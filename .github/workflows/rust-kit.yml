@@ -227,7 +227,7 @@ jobs:
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -277,7 +277,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         if: ${{ inputs.use-cache-action }}
       - name: check (all-features, locked)
         if: ${{ inputs.all-features }}
@@ -289,7 +289,7 @@ jobs:
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -337,13 +337,13 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         if: ${{ inputs.use-cache-action }}
       - name: install xvfb (xvfb input)
         if: ${{ inputs.xvfb }}
         run: sudo apt-get install -y xvfb
       - name: install cargo-nextest
-        uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
+        uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347  # v2
         with:
           tool: cargo-nextest
       # nextest: per-test process isolation (kills shared-state order flakiness
@@ -364,7 +364,7 @@ jobs:
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -412,7 +412,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         if: ${{ inputs.use-cache-action }}
       - name: clippy (deny warnings)
         run: cargo clippy --all-features --all-targets $PKG_FLAG $EXCLUDE_FLAG -- -D warnings
@@ -433,7 +433,7 @@ jobs:
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -452,7 +452,7 @@ jobs:
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -495,7 +495,7 @@ jobs:
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -552,7 +552,7 @@ jobs:
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -595,7 +595,7 @@ jobs:
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -637,7 +637,7 @@ jobs:
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -685,7 +685,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         if: ${{ inputs.use-cache-action }}
       - name: install cargo-llvm-cov
         run: cargo install --locked cargo-llvm-cov
@@ -757,7 +757,7 @@ jobs:
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -809,7 +809,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         if: ${{ inputs.use-cache-action }}
       - name: install cargo-semver-checks
         run: cargo install --locked cargo-semver-checks
@@ -850,7 +850,7 @@ jobs:
     timeout-minutes: 60
     continue-on-error: true
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -880,7 +880,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         if: ${{ inputs.use-cache-action }}
       - name: loom models
         env:
@@ -908,7 +908,7 @@ jobs:
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -938,7 +938,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         if: ${{ inputs.use-cache-action }}
         with:
           toolchain: nightly
@@ -956,7 +956,7 @@ jobs:
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 45
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -982,7 +982,7 @@ jobs:
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -1012,7 +1012,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         if: ${{ inputs.use-cache-action }}
         with:
           targets: wasm32-unknown-unknown,wasm32-wasip1
@@ -1039,7 +1039,7 @@ jobs:
     timeout-minutes: 60
     continue-on-error: true
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -1052,7 +1052,7 @@ jobs:
         if: ${{ inputs.install-toolchain }}
       - name: install wasm targets
         run: rustup target add wasm32-unknown-unknown wasm32-wasip1
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         if: ${{ inputs.use-cache-action }}
         with:
           targets: wasm32-unknown-unknown,wasm32-wasip1
@@ -1095,7 +1095,7 @@ jobs:
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -1143,7 +1143,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         if: ${{ inputs.use-cache-action }}
         with:
           targets: thumbv7em-none-eabihf
@@ -1158,7 +1158,7 @@ jobs:
     runs-on: ${{ inputs.bench-runner }}
     timeout-minutes: 60
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -1188,7 +1188,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         if: ${{ inputs.use-cache-action }}
       - name: install iai-callgrind-runner
         if: ${{ inputs.iai }}
@@ -1245,7 +1245,7 @@ jobs:
     timeout-minutes: 90
     continue-on-error: true
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -1273,7 +1273,7 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         if: ${{ inputs.use-cache-action }}
       - name: install iai-callgrind-runner
         if: ${{ inputs.iai }}
@@ -1286,13 +1286,13 @@ jobs:
         run: cargo install --locked --git https://github.com/WyattAu/bench-hub --rev 0fd095186158a16aea208e4766cba8fed4883d0c bench-hub
       - name: download criterion output
         if: ${{ inputs.bench-regression }}
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: bench-criterion
           path: bench-out/criterion
       - name: download iai output
         if: ${{ inputs.iai }}
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: bench-iai
           path: bench-out
@@ -1380,7 +1380,7 @@ jobs:
     timeout-minutes: 60
     continue-on-error: true
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -1389,7 +1389,7 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         if: ${{ inputs.use-cache-action }}
       - name: checkout engineering-standards (public; checker)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -1416,7 +1416,7 @@ jobs:
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -1438,7 +1438,7 @@ jobs:
     timeout-minutes: 60
     continue-on-error: true
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
@@ -1468,7 +1468,7 @@ jobs:
         if: ${{ inputs.install-toolchain }}
         with:
           toolchain: nightly
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         if: ${{ inputs.use-cache-action }}
       - name: install cargo-hack
         run: cargo install --locked cargo-hack
@@ -1484,7 +1484,7 @@ jobs:
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         if: ${{ inputs.harden-runner }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
