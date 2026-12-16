@@ -445,6 +445,144 @@ repos:
     notes: "Registry-gap analysis: scrapes international company registries (UK Companies House bulk/API and Brazil CNPJ open data implemented; NL/NZ/US/JP/FR/AU/CA/ES planned; DE/IN/SG compliance-gated), finds NACE-division buckets underrepresented in the UK vs abroad (per-million penetration, multi-registry corroboration), mines business models from gap exemplars, and ranks UK feasibility on 7 weighted rubric metrics (legality .25 requires citations; combined = weighted sum, weights-hash stamped). Rust pipeline + Python scrapers; estate.data manifests on all raw pulls. Lives on the private Forgejo (forgejo.wyattau.com/WyattAu/reggap), not GitHub. Registered on sight 2026-12-11."
     crates: []
 
+  streamformer-mcp:
+    area: dx
+    status: infra
+    notes: "streamformer MCP server; lives on the private Forgejo (forgejo.wyattau.com/wyatt/streamformer-mcp). Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+
+  Ayos:
+    area: app
+    status: client
+    notes: "QuestHive client product (forgejo.wyattau.com/QuestHive/Ayos). Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  BlocMarket_app:
+    area: app
+    status: client
+    notes: "BlocMarket client app (forgejo.wyattau.com/BlocMarket/BlocMarket_app). Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  FlutterFolio:
+    area: app
+    status: client
+    notes: "Flutter portfolio client (forgejo.wyattau.com/wyatt_admin/FlutterFolio). Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  QuestHive:
+    area: app
+    status: client
+    notes: "QuestHive client product (forgejo.wyattau.com/QuestHive/QuestHive). Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  aether-enterprise:
+    area: app
+    status: client
+    notes: "Aether client product (forgejo.wyattau.com/Aether/aether-enterprise). Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  elo-app-beta:
+    area: app
+    status: client
+    notes: "joshkad Elo app beta (forgejo.wyattau.com/joshkad/elo-app-beta). Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  estate-marketing:
+    area: app
+    status: client
+    notes: "Estate marketing site (forgejo.wyattau.com/wyatt_admin/estate-marketing). Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  estate-telegram:
+    area: infra
+    status: client
+    notes: "Estate Telegram ops (forgejo.wyattau.com/wyatt_admin/estate-telegram). Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  estate-watch:
+    area: obsv
+    status: client
+    notes: "Estate watch ops (forgejo.wyattau.com/wyatt_admin/estate-watch). Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  keel-schedules:
+    area: app
+    status: client
+    notes: "Keel schedules app (forgejo.wyattau.com/wyatt_admin/keel-schedules). Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  kilnplatform-site:
+    area: app
+    status: client
+    notes: "Kilnplatform site (forgejo.wyattau.com/wyatt_admin/kilnplatform-site). Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  loops:
+    area: app
+    status: client
+    notes: "Loops app (forgejo.wyattau.com/wyatt_admin/loops). Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  market-intel:
+    area: research
+    status: client
+    notes: "Market intel (forgejo.wyattau.com/wyatt_admin/market-intel). Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  quest-hive-app:
+    area: app
+    status: client
+    notes: "QuestHive client app (forgejo.wyattau.com/QuestHive/quest-hive-app). Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  rankhub_app:
+    area: app
+    status: client
+    notes: "Rankhub client app (forgejo.wyattau.com/Rankhub/rankhub_app). Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  suture-enterprise:
+    area: app
+    status: client
+    notes: "Suture client product (forgejo.wyattau.com/suture/suture-enterprise). Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  ebayphone:
+    area: research
+    status: dormant
+    notes: "Local-only experiment, no origin remote. Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  estate-spread-audit:
+    area: dx
+    status: dormant
+    notes: "Local-only estate spread audit tooling, no origin remote. Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  rmcp-wasm:
+    area: research
+    status: dormant
+    notes: "Local-only wasm port fork of rmcp, no origin remote. Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  sqlx-core-wasm:
+    area: research
+    status: dormant
+    notes: "Local-only wasm port fork of sqlx-core, no origin remote. Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  sqlx-macros-core-wasm:
+    area: research
+    status: dormant
+    notes: "Local-only wasm port fork of sqlx-macros-core, no origin remote. Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  src:
+    area: research
+    status: dormant
+    notes: "Local-only scratch directory, no origin remote. Registered on sight 2026-12-15 (ADR-0043); candidate for deletion."
+    crates: []
+  tachyon-plugins:
+    area: research
+    status: dormant
+    notes: "Local-only Tachyon plugin experiments, no origin remote. Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  tokio-wasm:
+    area: research
+    status: dormant
+    notes: "Local-only wasm port fork of tokio, no origin remote. Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+  fetchkit:
+    area: net
+    status: dormant
+    notes: "Pre-rename checkout of fetch-kit (same README; crates.io name is fetch-kit, GitHub WyattAu/fetchkit remains). Superseded by fetch-kit. Registered on sight 2026-12-15 (ADR-0043)."
+    crates: []
+
+  standards-mcp:
+    area: dx
+    status: support
+    notes: "Standards MCP server (Rust; github.com/WyattAu/standards-mcp). Registered on sight 2026-12-16 (ADR-0043 flow via graph reconcile)."
+    crates: []
+
   osint-kit:
     area: dx
     status: infra
@@ -2743,6 +2881,24 @@ repos:
       composite now matches the CPU on both paths. THE LESSON: parity gates calibrated on
       opaque-only corpora mask premul/straight encoding drift; the first semi-transparent
       fill in a corpus is the canary - put one in every GPU parity corpus from day one.
+      fill in a corpus is the canary - put one in every GPU parity corpus from day one.
+      THE ANDROID GPU-DEFAULT DECISION PACKAGE SHIPPED (2026-12-16, fresco 27892cd,
+      docs/decision-android-gpu-present-default.md): the S1 Android evidence item CLOSES -
+      both devices' softbuffer pacing captured post-fix (Pixel 68.5/73.3 fps, A53
+      35.2/35.3 fps, steady no decay), the softbuffer present cost dominates on-device
+      (3.2-7.7ms the queueBuffer/vsync wait, the ADR-0006 characterization), and the
+      DECISION is presented with options: (1) flip GPU-default now - REJECTED (the
+      on-device GPU-path evidence does not exist; FRESCO_GPU_PRESENT is a native env read
+      and Android app processes do not inherit adb shell env - the capture needs a
+      FORCE_GPU_DEBUG build), (2) capture the GPU-path pacing next build - RECOMMENDED,
+      (3) env-selectable settings toggle - deferred to S5. The A53 input injection is
+      recorded dead at device level for NativeActivity apps (touch/keys/motionevent all
+      silent, window focused, both APK generations): the Play-screen tap is
+      physical-finger-only on that device; boot-game is the automation path. THE FLIP
+      IS A ONE-LINE DEFAULT CHANGE (FORCE_GPU_DEBUG: false -> true) PLUS THE CHANGELOG
+      ENTRY when the GPU-path evidence lands. THE ESTATE FIRST-LESSON APPLIED: the
+      decision memo follows the ADR-0006 evidence tables' shape (both devices x both
+      paths, the samples column) rather than prose.
       put one in every GPU parity corpus from day one. S3 SLICE 2 GREEN (2026-12-15, fresco
       84a9cfc, CI success): the damage-oracle file landed lint-clean (the match-arm panics
       became assert-and-return per the fleet-dash test lint set) - all six damage tests
@@ -7202,14 +7358,6 @@ repos:
     notes: "Physics monorepo: Python packages, Jupyter notebooks and LaTeX papers under one lockfile: the Python counterpart of uofg_r_mono. Private, no published crate: re-classed from support 2026-12-12 (audit 2026-12-05)."
     _seen:
       last_push: "2026-12-07"
-      private: true
-  tmp-push-probe:
-    area: infra
-    notes: "Private automation probe for push-pipeline verification; archived 2026-11-14 (probe served its purpose). No source content, safe to delete after the pipeline stabilises."
-    status: dormant
-    _seen:
-      last_push: "2026-11-05"
-      archived: true
       private: true
   uds-kit:
     area: net
