@@ -355,3 +355,28 @@ Evaluator seam, crates/clawdius-core/src/evolution/evaluator.rs), the
 ADR-0042 first-consumer migration (fleet-capability-sweep reads
 estate.meta.graph.json), and the kiln GitHub-visibility triage carried
 from the estate-audit's one standing error.
+
+Round 46 close (2026-12-16): all three contract items delivered - the
+namespace gate graduated to gating `error`; the clawdius eval-kit
+bridge landed (verdict envelopes + promote gate, feat/load-gate);
+fleet-capability-sweep migrated to the meta-graph and verified green
+end-to-end (2026-12-16.md written from the graph). kiln resolved as a
+Forgejo-only registration; estate-audit stands at zero errors. ADR-0034
+formalized as suspended-by-measurement (merge_queue is org-only; the
+serializer for parallel registry writes stays discipline + lint until
+fleetd or an org transfer).
+
+## Round 47 (contract)
+
+1. fleet-kit scaffold + `crates_planned` reservation (Lane C opens;
+   consumers named per ADR-0040: offload-build.sh cutover, clawdius
+   fleet work, registry-write leases). `fleet-daemon` rides the same
+   reservation wave.
+2. crawlkit analyzer gates consume eval-kit (the third consumer edge).
+3. capability-sweep.sh committed to the dotfiles source by its author
+   (works locally; fleet distribution pending the commit).
+4. Prune sweep scheduled: 175 `support` crates get consumer-or-dormant
+   dispositions, one estate-review pass.
+5. ADR-0042 scope nuance resolved: whether estate-audit's inventory
+   migrates to the graph read, or the auditor's entitlement rule
+   (never trust what you audit) exempts it - one paragraph in 0042.
