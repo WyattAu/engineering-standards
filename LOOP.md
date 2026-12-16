@@ -341,3 +341,17 @@ immediately. Contract for Round 46: the namespace gate graduates from
 debt to error; llm-kit's fetch-kit adapter and eval-kit's
 conformance-kit fixtures land as the January MVP increments;
 fleet-capability-sweep becomes ADR-0042's first consumer migration.
+
+## Round 46 (2026-12-16)
+
+Round 45's contract delivered: llm-kit's fetch-kit adapter and
+eval-kit's conformance-kit fixtures landed (both kits published 0.1.0
+to crates.io, reservations claimed), and the estate-audit namespace
+gate graduated from advisory `debt` to gating `error` this round's
+opening act. model-router became llm-kit's first consumer edge
+(`record_llm_usage`: one budget ledger, two doors). Round 46 contract:
+the clawdius evaluator bridge (eval-kit Verifier behind clawdius's
+Evaluator seam, crates/clawdius-core/src/evolution/evaluator.rs), the
+ADR-0042 first-consumer migration (fleet-capability-sweep reads
+estate.meta.graph.json), and the kiln GitHub-visibility triage carried
+from the estate-audit's one standing error.

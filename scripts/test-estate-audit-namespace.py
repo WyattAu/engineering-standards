@@ -6,10 +6,10 @@ first: the estate's `math-kit` repo cannot exist as a `math-kit` crate
 because another owner holds the name. `crates_planned:` is the
 reservation of record, and `namespace_findings` is the check that keeps
 a reservation honest. These tests drive the pure function with fake
-resolvers — no network — and pin the advisory contract: foreign-owned
-reservations land as `debt` (advisory) for exactly one loop. When
-NAMESPACE_KIND graduates to "error" (the ADR-0037 flip), the constant
-and `test_advisory_contract_is_pinned` change together, on purpose.
+resolvers — no network — and pin the graduated contract: foreign-owned
+reservations fail the gate (`error`) as of Round 46's opening,
+2026-12-16, per ADR-0037. Lowering the severity back is an ADR plus a
+same-commit change to `test_graduation_is_recorded`.
 """
 
 import importlib.util
@@ -107,12 +107,14 @@ class ResolverClassifier(unittest.TestCase):
 
 
 class AdvisoryContract(unittest.TestCase):
-    def test_advisory_contract_is_pinned(self):
+    def test_graduation_is_recorded(self):
         # Contract 3 (AGENTS.md): new jobs land advisory for exactly one
-        # loop, then graduate. This assertion is the graduation tripwire:
-        # flipping NAMESPACE_KIND to "error" must update ADR-0037's
-        # status note and this test in the same commit.
-        self.assertEqual(estate_audit.NAMESPACE_KIND, "debt")
+        # loop, then graduate. The namespace gate landed advisory in
+        # Round 45 and graduated to "error" at Round 46's opening
+        # (2026-12-16) per ADR-0037. This assertion pins the graduated
+        # state: lowering NAMESPACE_KIND back to "debt" requires an ADR
+        # and changes this test in the same commit.
+        self.assertEqual(estate_audit.NAMESPACE_KIND, "error")
 
 
 if __name__ == "__main__":

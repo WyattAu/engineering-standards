@@ -108,5 +108,6 @@ third-party); doing nothing (publish-time discovery - the exact failure
   reservation the gate flagged (expected) or a brand loss to reassess.
 - `check-adr.py` numbering stays dense from 0037 onward; a withdrawn
   draft may leave a hole, which the gate reports without failing.
-- The debt→error graduation for foreign hits is dated to the next LOOP
-  iteration; until then the gate advises, per contract 3.
+- The debt→error graduation for foreign hits landed at Round 46's
+  opening (2026-12-16), after the Round 45 advisory cycle ran with zero
+  findings across eight online reservation verifications.

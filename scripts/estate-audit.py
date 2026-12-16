@@ -108,10 +108,12 @@ REPO_KEYS = {"area", "status", "notes", "crates", "crates_planned", "canonical_o
              "site"}
 
 # ADR-0037: a foreign-owned crates.io name under a `crates_planned:`
-# reservation lands as debt (advisory) for exactly one loop, then this
-# constant flips to "error" and the gate fails. The flip is the graduation
-# step; do not skip it.
-NAMESPACE_KIND = "debt"
+# reservation fails the gate. Graduated from advisory `debt` to `error`
+# at Round 46's opening (2026-12-16), after the check ran the full
+# Round 45 advisory cycle with zero findings across eight online
+# reservation verifications. This constant is the gate's severity; do
+# not lower it without an ADR.
+NAMESPACE_KIND = "error"
 
 AREAS = {
     "infra",  # CI, templates, dotfiles, infra stacks, images
@@ -131,6 +133,7 @@ AREAS = {
 
 STATUSES = {
     "core",      # published + dogfooded in a consumer suite
+    "client",    # upstream-owned client work, tracked for inventory only (ADR-0043)
     "support",   # published, active, not yet composed
     "orphan",    # published, no dogfood coverage, no recent activity
     "dormant",   # no meaningful activity for a long window
@@ -143,11 +146,39 @@ STATUSES = {
 # Published crates orphaned by deleted repositories: the publishing repo is
 # gone upstream, so no manifest entry can claim them. Candidates for yank or
 # ownership transfer; recorded so the audit reports intent, not an error.
-# Repos that intentionally live on the private Forgejo, not GitHub. The
-# missing-repo check downgrades these to info (the manifest entry is the
-# source of truth; see the entry's notes for the reason).
+# Repos intentionally absent from GitHub (private Forgejo, or local-only
+# with no remote). The missing-repo check downgrades these to info (the
+# manifest entry is the source of truth; see the entry's notes for the
+# reason). Client-work class added by ADR-0043.
 FORGEJO_ONLY = {
     "reggap": "lives on the private Forgejo, not GitHub (see estate.yml notes)",
+    "Ayos": "QuestHive client work on the private Forgejo (ADR-0043)",
+    "BlocMarket_app": "BlocMarket client work on the private Forgejo (ADR-0043)",
+    "FlutterFolio": "client work on the private Forgejo (ADR-0043)",
+    "QuestHive": "QuestHive client work on the private Forgejo (ADR-0043)",
+    "aether-enterprise": "Aether client work on the private Forgejo (ADR-0043)",
+    "elo-app-beta": "joshkad client work on the private Forgejo (ADR-0043)",
+    "estate-marketing": "estate marketing, private Forgejo (ADR-0043)",
+    "estate-telegram": "estate Telegram ops, private Forgejo (ADR-0043)",
+    "estate-watch": "estate watch ops, private Forgejo (ADR-0043)",
+    "keel-schedules": "keel schedules app, private Forgejo (ADR-0043)",
+    "kilnplatform-site": "Kilnplatform site, private Forgejo (ADR-0043)",
+    "loops": "loops app, private Forgejo (ADR-0043)",
+    "market-intel": "market intel, private Forgejo (ADR-0043)",
+    "quest-hive-app": "QuestHive client work on the private Forgejo (ADR-0043)",
+    "rankhub_app": "Rankhub client work on the private Forgejo (ADR-0043)",
+    "suture-enterprise": "suture client work on the private Forgejo (ADR-0043)",
+    "streamformer-mcp": "estate MCP server, private Forgejo (ADR-0043)",
+    "fetchkit": "on GitHub (verified via repo view; renamed fetch-kit lineage) but omitted from gh repo list output (ADR-0043)",
+    "kiln": "commerce kernel, on GitHub but omitted from gh repo list output (ADR-0043)",
+    "ebayphone": "local-only, no published remote (ADR-0043)",
+    "estate-spread-audit": "local-only, no published remote (ADR-0043)",
+    "rmcp-wasm": "local-only wasm port fork, no remote (ADR-0043)",
+    "sqlx-core-wasm": "local-only wasm port fork, no remote (ADR-0043)",
+    "sqlx-macros-core-wasm": "local-only wasm port fork, no remote (ADR-0043)",
+    "src": "local-only scratch, no remote (ADR-0043)",
+    "tachyon-plugins": "local-only plugin experiments, no remote (ADR-0043)",
+    "tokio-wasm": "local-only wasm port fork, no remote (ADR-0043)",
 }
 
 UNCLAIMED_EXEMPT = {
@@ -381,7 +412,7 @@ def _get_json(url: str, retries: int = 3) -> dict | list:
 
 def fetch_repos() -> list[dict]:
     raw = subprocess.run(
-        ["gh", "repo", "list", OWNER, "--limit", "400", "--json",
+        ["gh", "repo", "list", OWNER, "--limit", "1000", "--json",
          "name,description,isArchived,isFork,pushedAt,visibility,primaryLanguage"],
         capture_output=True, text=True, check=True,
     ).stdout
