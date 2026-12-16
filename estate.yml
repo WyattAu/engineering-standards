@@ -76,6 +76,11 @@ crates_io_user_id: 404181
 
 repos:
 
+  tmp-push-probe:
+    area: infra
+    status: dormant
+    notes: "Throwaway push-probe repo, archived (not part of the catalog). Registered 2026-12-16 to clear estate-audit's missing-manifest ERROR after the gh list widened to 400 repos."
+
   bt-engine:
     area: data
     status: support
