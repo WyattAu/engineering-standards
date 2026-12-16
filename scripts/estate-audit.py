@@ -187,6 +187,13 @@ UNCLAIMED_EXEMPT = {
     "omni-tick": "publishing repo deleted; omni markdown tools pending yank-or-transfer decision",
 }
 
+# GitHub repos intentionally absent from estate.yml (retired, probe-only,
+# or otherwise not estate inventory). The reverse missing-from-manifest
+# check downgrades these to info: the audit reports intent, not an error.
+EXCLUDED = {
+    "tmp-push-probe": "archived 2026-11-14; push-pipeline probe served its purpose; removed from manifest (ADR-0043 rollout)",
+}
+
 # Published crates that are never dogfooded by design, with the reason. Keeps
 # the coverage report honest instead of shouting about every lepto.
 COVERAGE_EXEMPT = {
@@ -782,6 +789,10 @@ def audit(man: Manifest, repos: list[dict], crates: dict, pins_by_repo: dict,
                     "manifest repo not visible to this token (private, or gone)",
                     "run the audit with a PAT (`gh auth login`) to verify private repos")
     for name in gh:
+        if name in EXCLUDED:
+            add("info", name, "intentionally absent from estate.yml",
+                EXCLUDED[name])
+            continue
         if name not in man.repos:
             add("error", name, "repo is missing from estate.yml",
                 "add an entry with area+status, or mark it excluded")

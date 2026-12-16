@@ -1,8 +1,9 @@
 # 0043: estate.yml tracks client work and local-only experiments
 
-- **Status**: Proposed
-- **Date**: 2026-12-15
-- **Deciders**: Wyatt Au (pending)
+- **Status**: Accepted (operator directive, proceed-all 2026-12-15;
+  implemented same day via the existing FORGEJO_ONLY downgrade -
+  simpler than host-aware fetch_repos, same exit-1 contract; the
+  `host:` field is deferred until Forgejo repos need live validation)
 - **Relates to**: ADR-0042 (meta-graph single source),
   `scripts/estate-graph-reconcile.py` (the divergence report this
   classifies), estate.yml manifest schema
