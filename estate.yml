@@ -2887,6 +2887,22 @@ repos:
       opaque-only corpora mask premul/straight encoding drift; the first semi-transparent
       fill in a corpus is the canary - put one in every GPU parity corpus from day one.
       fill in a corpus is the canary - put one in every GPU parity corpus from day one.
+      THE GPU-PATH PLAY-SCREEN EVIDENCE CAPTURED (2026-12-15/16, fresco 40c70cc, the A53,
+      the option-2 capture build boot-game + force-gpu-debug): the play screen rendered
+      LIVE through the GPU swapchain (present path: gpu; the screencap shows the fountain
+      cluster + the ring targets + the paddle), and the GPU-path pacing rows are: fps p50
+      60.4 p95 61.4 (steady 60+, NO decay), paint p50 4737us p95 5473us, present p50
+      10818us p95 13445us, balls 0-24. THE HEADLINE: the GPU path is 72 PERCENT FASTER
+      than the softbuffer on the A53 (60.4 vs 35.2 fps) and HOLDS 60+ - the softbuffer's
+      queueBuffer/vsync wait (7.7ms p50) was the cap and the GPU swapchain presents past
+      it. The paint cost is higher on the GPU path (4737 vs 2516us - the vello scene
+      encode adds CPU work) but the present-side saving dominates. THE FLIP EVIDENCE IS
+      NOW IN HAND for the A53; the Pixel GPU-path capture awaits the Pixel's USB return
+      (the Pixel's softbuffer was already 68.5 fps - the flip calculus differs per
+      device). The decision memo (docs/decision-android-gpu-present-default.md) carries
+      both devices x both paths; the flip is a one-line default change plus the
+      changelog entry when the owner ratifies.
+      fill in a corpus is the canary - put one in every GPU parity corpus from day one.
       THE ANDROID GPU-DEFAULT DECISION PACKAGE SHIPPED (2026-12-16, fresco 27892cd,
       docs/decision-android-gpu-present-default.md): the S1 Android evidence item CLOSES -
       both devices' softbuffer pacing captured post-fix (Pixel 68.5/73.3 fps, A53
