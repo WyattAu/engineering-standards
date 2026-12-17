@@ -955,10 +955,10 @@ jobs:
       - name: wasm32-wasip1 check (io-lanes wasm lane, WASI p1)
         run: cargo check --locked --target wasm32-wasip1 --no-default-features $PKG_FLAG $EXCLUDE_FLAG
       - name: install wasmtime (WASI test runner)
-        if: ${{ inputs.wasm-test == 'true' }}
+        if: ${{ inputs.wasm-test }}
         run: cargo install --locked wasmtime-cli
       - name: wasm tests (WASI p1, wasmtime)
-        if: ${{ inputs.wasm-test == 'true' }}
+        if: ${{ inputs.wasm-test }}
         env:
           CARGO_TARGET_WASM32_WASIP1_RUNNER: wasmtime
         run: cargo test --locked --target wasm32-wasip1 --no-default-features $PKG_FLAG $EXCLUDE_FLAG
@@ -968,7 +968,7 @@ jobs:
     # wasm job above only checks). Advisory for its first loop (AGENTS.md
     # rule 3). BUILD-ONLY unless wasm-test is on and the caller has a WASI
     # runner: io-lanes requires a build-only claim to be labelled as such.
-    if: ${{ inputs.wasm-targets == 'true' }}
+    if: ${{ inputs.wasm-targets }}
     runs-on: ${{ inputs.runs-on || 'kit-rust' }}
     timeout-minutes: 60
     continue-on-error: true
@@ -1010,10 +1010,10 @@ jobs:
         run: |
           echo "::notice::build-only: both wasm targets compiled; no wasm tests ran (set wasm-test: true where a WASI runner exists)"
       - name: install wasmtime (WASI test runner)
-        if: ${{ inputs.wasm-test == 'true' }}
+        if: ${{ inputs.wasm-test }}
         run: cargo install --locked wasmtime-cli
       - name: wasm tests (WASI p1, wasmtime; only where the repo has a runner)
-        if: ${{ inputs.wasm-test == 'true' }}
+        if: ${{ inputs.wasm-test }}
         env:
           CARGO_TARGET_WASM32_WASIP1_RUNNER: wasmtime
           WASM_PKG: ${{ inputs.wasm-package }}
