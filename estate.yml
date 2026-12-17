@@ -8077,6 +8077,15 @@ repos:
     status: support
     notes: "Canon for the estate registry layer: extraction policy (EP-1..EP-8), incident registry, term ontology (one home per term), estate meta-graph, and the concept-lint. Adopts OMNI-CORE + STANDARDS-MODEL; estate.data envelopes throughout. Gates: build.sh --check in the hourly sys-check, concept-lint weekly. Registered 2026-12-15 (audit missing-repo gate)."
 
+  fleet-kit:
+    area: obsv
+    status: support
+    notes: "Fleet control-plane contract (ADR-0039, ratified 2026-12-15): registry-write leases (the incident-27 structural fix, clock as an explicit argument), job specs with address-based results. Transport arrives with eventbusd; fleet-daemon is the hosting01 tenant. Consumers per ADR-0040: offload-build.sh cutover, clawdius fleet work, registry-write leases. Names reserved per ADR-0037 (fleet-kit + fleet-daemon, measured free 2026-12-15). Created 2026-12-17 (Round 47)."
+
+    crates_planned:
+      - fleet-kit
+      - fleet-daemon
+
   llm-kit:
     area: app
     status: support
