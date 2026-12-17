@@ -245,15 +245,18 @@ jobs:
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
             # Self-hosted workspaces persist between runs; a stale
             # checkout from a failed job must not block the clone.
             rm -rf "$GITHUB_WORKSPACE/../$sibling"
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -317,15 +320,18 @@ jobs:
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
             # Self-hosted workspaces persist between runs; a stale
             # checkout from a failed job must not block the clone.
             rm -rf "$GITHUB_WORKSPACE/../$sibling"
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -402,15 +408,18 @@ jobs:
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
             # Self-hosted workspaces persist between runs; a stale
             # checkout from a failed job must not block the clone.
             rm -rf "$GITHUB_WORKSPACE/../$sibling"
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -500,15 +509,18 @@ jobs:
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
             # Self-hosted workspaces persist between runs; a stale
             # checkout from a failed job must not block the clone.
             rm -rf "$GITHUB_WORKSPACE/../$sibling"
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -549,15 +561,18 @@ jobs:
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
             # Self-hosted workspaces persist between runs; a stale
             # checkout from a failed job must not block the clone.
             rm -rf "$GITHUB_WORKSPACE/../$sibling"
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -607,15 +622,18 @@ jobs:
         run: |
           # The layer checker runs cargo metadata over the manifest, which
           # resolves path dependencies — the siblings must be present.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
             # Self-hosted workspaces persist between runs; a stale
             # checkout from a failed job must not block the clone.
             rm -rf "$GITHUB_WORKSPACE/../$sibling"
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -658,15 +676,18 @@ jobs:
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
             # Self-hosted workspaces persist between runs; a stale
             # checkout from a failed job must not block the clone.
             rm -rf "$GITHUB_WORKSPACE/../$sibling"
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -706,15 +727,18 @@ jobs:
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
             # Self-hosted workspaces persist between runs; a stale
             # checkout from a failed job must not block the clone.
             rm -rf "$GITHUB_WORKSPACE/../$sibling"
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -836,15 +860,18 @@ jobs:
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
             # Self-hosted workspaces persist between runs; a stale
             # checkout from a failed job must not block the clone.
             rm -rf "$GITHUB_WORKSPACE/../$sibling"
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -1196,15 +1223,18 @@ jobs:
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
             # Self-hosted workspaces persist between runs; a stale
             # checkout from a failed job must not block the clone.
             rm -rf "$GITHUB_WORKSPACE/../$sibling"
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
