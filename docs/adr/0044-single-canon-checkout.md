@@ -1,8 +1,8 @@
 # 0044: One canon checkout per canon, at the ghq root
 
-- **Status**: Proposed
+- **Status**: Accepted (2026-12-17, operator approval "proceed all, i approve")
 - **Date**: 2026-12-15
-- **Deciders**: Wyatt Au (pending)
+- **Deciders**: Wyatt Au, 2026-12-17
 - **Relates to**: EP-6 (term-in-two-homes is a defect), EP-7 (meta-graph as estate-fact source, ADR-0042), fleet-rules (dev-tree flapping), inc-zone-move-ip-purge-incomplete
 
 ## Context
