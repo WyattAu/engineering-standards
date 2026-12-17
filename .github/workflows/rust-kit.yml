@@ -384,7 +384,15 @@ jobs:
           ${{ inputs.test-env }} ${{ inputs.xvfb && 'xvfb-run -a ' || '' }}cargo nextest run --all-features --retries 1 --no-tests=warn $PKG_FLAG $EXCLUDE_FLAG
       - name: doctests (nextest does not run these)
         if: ${{ inputs.all-features }}
-        run: cargo test --doc --all-features $PKG_FLAG $EXCLUDE_FLAG
+        shell: bash
+        run: |
+          # Bin-only packages have no doc-test surface; cargo test
+          # --doc exits 101 on them (osint-kit, 2026-12-17).
+          if cargo metadata --no-deps --format-version 1 2>/dev/null | grep -q '"kinds":\["lib"\]'; then
+            cargo test --doc --all-features $PKG_FLAG $EXCLUDE_FLAG
+          else
+            echo "no lib target: doctests skipped"
+          fi
 
   clippy:
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
