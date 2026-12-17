@@ -238,6 +238,9 @@ jobs:
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
+          # Self-hosted runners launched as systemd services carry no
+          # HOME; git config --global needs one (2026-12-17, sis-rust).
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
@@ -300,6 +303,9 @@ jobs:
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
+          # Self-hosted runners launched as systemd services carry no
+          # HOME; git config --global needs one (2026-12-17, sis-rust).
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
@@ -375,6 +381,9 @@ jobs:
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
+          # Self-hosted runners launched as systemd services carry no
+          # HOME; git config --global needs one (2026-12-17, sis-rust).
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
@@ -463,6 +472,9 @@ jobs:
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
+          # Self-hosted runners launched as systemd services carry no
+          # HOME; git config --global needs one (2026-12-17, sis-rust).
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
@@ -506,6 +518,9 @@ jobs:
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
+          # Self-hosted runners launched as systemd services carry no
+          # HOME; git config --global needs one (2026-12-17, sis-rust).
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
@@ -606,6 +621,9 @@ jobs:
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
+          # Self-hosted runners launched as systemd services carry no
+          # HOME; git config --global needs one (2026-12-17, sis-rust).
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
@@ -648,6 +666,9 @@ jobs:
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
+          # Self-hosted runners launched as systemd services carry no
+          # HOME; git config --global needs one (2026-12-17, sis-rust).
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
@@ -768,6 +789,9 @@ jobs:
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
+          # Self-hosted runners launched as systemd services carry no
+          # HOME; git config --global needs one (2026-12-17, sis-rust).
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
@@ -1106,6 +1130,9 @@ jobs:
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
+          # Self-hosted runners launched as systemd services carry no
+          # HOME; git config --global needs one (2026-12-17, sis-rust).
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
