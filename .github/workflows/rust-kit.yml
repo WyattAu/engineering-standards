@@ -278,10 +278,14 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
@@ -344,10 +348,14 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
@@ -425,10 +433,14 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
@@ -725,10 +737,14 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
@@ -855,10 +871,14 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
@@ -926,10 +946,14 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
@@ -984,10 +1008,14 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
@@ -1058,10 +1086,14 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
@@ -1195,10 +1227,14 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
@@ -1240,10 +1276,14 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
@@ -1325,10 +1365,14 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
@@ -1516,10 +1560,14 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
