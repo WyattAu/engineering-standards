@@ -522,10 +522,10 @@ jobs:
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
           repository: wyatt_admin/engineering-standards
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           ref: kit-fj-v1
           path: .standards
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       # A forgotten exemption update is the estate's most frequent CI red: any
       # dependency change can leave a package uncovered, and cargo-vet reports
       # it as one line per crate with no hint at the fix. This wraps the same
@@ -570,10 +570,10 @@ jobs:
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
           repository: wyatt_admin/engineering-standards
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           ref: kit-fj-v1
           path: .standards
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: python deps for gate scripts (externally-managed python)
         run: python3 -m pip install --quiet --break-system-packages pyyaml || python3 -m pip install --quiet pyyaml || true
       - name: rustup bootstrap (retrying; kit-fj interim, G2)
@@ -623,10 +623,10 @@ jobs:
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
           repository: wyatt_admin/engineering-standards
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           ref: kit-fj-v1
           path: .standards
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: feature-compatibility check
         run: |
           python3 .standards/scripts/check-features.py --cwd .
@@ -780,8 +780,8 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           fetch-depth: 0
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # The composite provisions the common Linux build headers
       # (ALSA, fontconfig): semver-checks builds rustdoc for every
@@ -920,8 +920,8 @@ jobs:
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
         with:
           toolchain: nightly
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           components: miri
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: miri (lib tests)
         env:
           MIRIFLAGS: ${{ inputs.miri-flags }}
@@ -943,9 +943,9 @@ jobs:
       - uses: https://github.com/model-checking/kani-github-action@69d357bade1eb7b32bc3fc3d5c3d173c5bfa5237
         with:
           kani-version: ${{ inputs.kani-version }}
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           command: |
             cargo kani ${{ inputs.kani-args }}
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       - name: no-tracked-build-artifacts guard
         run: |
@@ -1203,19 +1203,19 @@ jobs:
         uses: https://code.forgejo.org/actions/upload-artifact@v4
         with:
           name: bench-criterion
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           path: ${{ env.CARGO_TARGET_DIR }}/criterion
           if-no-files-found: warn
           retention-days: 7
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: upload bench output (iai)
         if: ${{ inputs.bench-ingest && inputs.iai }}
         uses: https://code.forgejo.org/actions/upload-artifact@v4
         with:
           name: bench-iai
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           path: bench-iai.txt
           if-no-files-found: warn
           retention-days: 7
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
   bench-ingest:
     # bench-hub adoption (audit 2026-12-09 wave 2): ingest the bench job's
@@ -1233,8 +1233,8 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           fetch-depth: 2  # the parent commit is checked out for the base record
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined (see bench).
       - name: rustup bootstrap (retrying; kit-fj interim, G2)
@@ -1276,15 +1276,15 @@ jobs:
         uses: https://code.forgejo.org/actions/download-artifact@v4
         with:
           name: bench-criterion
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           path: bench-out/criterion
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: download iai output
         if: ${{ inputs.iai }}
         uses: https://code.forgejo.org/actions/download-artifact@v4
         with:
           name: bench-iai
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           path: bench-out
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: ingest head record
         env:
           HAS_CRITERION: ${{ inputs.bench-regression }}
@@ -1355,10 +1355,10 @@ jobs:
         uses: https://code.forgejo.org/actions/upload-artifact@v4
         with:
           name: bench-hub-results
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           path: bench-results
           if-no-files-found: warn
           retention-days: 30
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
   build-time:
     # Compile-time budget (MS-14). Advisory for its first loop (AGENTS.md
@@ -1387,10 +1387,10 @@ jobs:
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
           repository: wyatt_admin/engineering-standards
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           ref: kit-fj-v1
           path: .standards
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: checker self-test (guards against false positives)
         run: python3 .standards/scripts/test-check-build-time.py
       - name: compile-time measurement (cold target dir)
