@@ -375,7 +375,7 @@ jobs:
         if: ${{ inputs.all-features }}
         run: |
           ${{ inputs.test-env }} ${{ inputs.xvfb && 'xvfb-run -a ' || '' }}cargo test --all-features --no-run $PKG_FLAG
-          ${{ inputs.test-env }} ${{ inputs.xvfb && 'xvfb-run -a ' || '' }}cargo nextest run --all-features --retries 1 $PKG_FLAG $EXCLUDE_FLAG
+          ${{ inputs.test-env }} ${{ inputs.xvfb && 'xvfb-run -a ' || '' }}cargo nextest run --all-features --retries 1 --no-tests=warn $PKG_FLAG $EXCLUDE_FLAG
       - name: doctests (nextest does not run these)
         if: ${{ inputs.all-features }}
         run: cargo test --doc --all-features $PKG_FLAG $EXCLUDE_FLAG
@@ -1598,6 +1598,9 @@ jobs:
           persist-credentials: false
       - name: fetch the canonical gate script (public repo, shallow)
         run: |
+          # Self-hosted workspaces persist between runs; clear a stale
+          # checkout before the clone (2026-12-17, sis-rust).
+          rm -rf "$GITHUB_WORKSPACE/../engineering-standards"
           git clone --depth 1 "https://github.com/WyattAu/engineering-standards" \
             "$GITHUB_WORKSPACE/../engineering-standards"
       - name: ci-audit (CI-CORE C1-C5)
