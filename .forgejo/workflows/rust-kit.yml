@@ -388,6 +388,8 @@ jobs:
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
+      - name: rustup component add clippy (image ships without it)
+        run: rustup component add clippy
       - name: clippy (deny warnings)
         run: cargo clippy --all-features --all-targets $PKG_FLAG $EXCLUDE_FLAG -- -D warnings
       - name: clippy (pedantic — tier a)
@@ -502,8 +504,8 @@ jobs:
       - name: checkout engineering-standards (public; vet resync checker)
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
-          repository: WyattAu/engineering-standards
-          ref: main
+          repository: wyatt_admin/engineering-standards
+          ref: kit-fj-v1
           path: .standards
           persist-credentials: false
       # A forgotten exemption update is the estate's most frequent CI red: any
@@ -515,6 +517,8 @@ jobs:
       # cargo-vet's coverage decision: repos with a populated imports.lock get
       # no exemptions demanded of them, because cargo vet is the only thing
       # that decides what is covered. See docs/cargo-vet.md.
+      - name: python deps for gate scripts (externally-managed python)
+        run: python3 -m pip install --quiet --break-system-packages pyyaml || python3 -m pip install --quiet pyyaml || true
       - name: vet (with an actionable report on missing coverage)
         run: python3 .standards/scripts/resync-vet-exemptions.py --check
 
@@ -546,10 +550,12 @@ jobs:
       - name: checkout engineering-standards (public; checker + estate list)
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
-          repository: WyattAu/engineering-standards
-          ref: main
+          repository: wyatt_admin/engineering-standards
+          ref: kit-fj-v1
           path: .standards
           persist-credentials: false
+      - name: python deps for gate scripts (externally-managed python)
+        run: python3 -m pip install --quiet --break-system-packages pyyaml || python3 -m pip install --quiet pyyaml || true
       - name: estate layer check (no upward deps)
         run: |
           python3 .standards/scripts/check-layers.py \
@@ -587,8 +593,8 @@ jobs:
       - name: checkout engineering-standards (public; checker)
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
-          repository: WyattAu/engineering-standards
-          ref: main
+          repository: wyatt_admin/engineering-standards
+          ref: kit-fj-v1
           path: .standards
           persist-credentials: false
       - name: feature-compatibility check
@@ -1331,8 +1337,8 @@ jobs:
       - name: checkout engineering-standards (public; checker)
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
-          repository: WyattAu/engineering-standards
-          ref: main
+          repository: wyatt_admin/engineering-standards
+          ref: kit-fj-v1
           path: .standards
           persist-credentials: false
       - name: checker self-test (guards against false positives)
@@ -1435,8 +1441,10 @@ jobs:
           persist-credentials: false
       - name: fetch the canonical gate script (public repo, shallow)
         run: |
-          git clone --depth 1 "https://github.com/WyattAu/engineering-standards" \
+          git clone --depth 1 -b kit-fj-v1 "https://forgejo.wyattau.com/wyatt_admin/engineering-standards" \
             "$GITHUB_WORKSPACE/../engineering-standards"
+      - name: python deps for gate scripts (externally-managed python)
+        run: python3 -m pip install --quiet --break-system-packages pyyaml || python3 -m pip install --quiet pyyaml || true
       - name: ci-audit (CI-CORE C1-C5)
         shell: bash
         run: |
