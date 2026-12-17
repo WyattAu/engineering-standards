@@ -499,6 +499,14 @@ jobs:
       # entries for crates published via crates.io trusted publishing
       # (no user-id exists). Install from crates.io instead — 0.10.2 matches
       # the dev toolchain and reads all existing imports.lock files.
+      - name: rustup bootstrap (retrying; kit-fj interim, G2)
+        shell: bash
+        run: |
+          command -v rustup >/dev/null 2>&1 || {
+            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          }
+      - run: rustup toolchain install stable --profile minimal
       - name: Install cargo-vet
         run: cargo install --locked cargo-vet --version 0.10.2
       - name: checkout engineering-standards (public; vet resync checker)
@@ -556,6 +564,14 @@ jobs:
           persist-credentials: false
       - name: python deps for gate scripts (externally-managed python)
         run: python3 -m pip install --quiet --break-system-packages pyyaml || python3 -m pip install --quiet pyyaml || true
+      - name: rustup bootstrap (retrying; kit-fj interim, G2)
+        shell: bash
+        run: |
+          command -v rustup >/dev/null 2>&1 || {
+            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          }
+      - run: rustup toolchain install stable --profile minimal
       - name: estate layer check (no upward deps)
         run: |
           python3 .standards/scripts/check-layers.py \
