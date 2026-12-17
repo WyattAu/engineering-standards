@@ -8088,30 +8088,6 @@ repos:
   eval-kit:
     area: dx
     status: support
-    notes: "Verifier contracts for agent loops (ADR-0038, ratified 2026-12-15): one Verifier seam, deterministic integer verdicts, exact all-passed/pass-at-k gates; empty sets are not green. Pure logic, wasm lane. Consumers per ADR-0040: clawdius evaluator hook, crawlkit analyzer gates. Reserved per ADR-0037 (crates.io free, measured 2026-12-15). Created 2026-12-15."
-      THE SIS-RUST SELF-HOSTED GITHUB RUNNER IS LIVE (2026-12-17, hosting01,
-      actions.runner.WyattAu-osint-kit.sis-rust-hosting01.service, labels
-      sis-rust,hosting01, repo-scoped to osint-kit): private-repo CI now runs on
-      self-hosted minutes (the billing block is bypassed), FIXING the
-      inc-gh-private-repo-minutes-blocked item. THE BRING-UP CHAIN TOOK FIVE
-      PUSHES, each gap GH-hosted never exposes: (1) no GH runner existed with
-      the sis-rust label - jobs queued forever (RUNNER_LABELS routing pointed
-      at nothing), (2) secrets.ESTATE_TOKEN inside the reusable rust-kit
-      workflow resolves ONLY from the caller's secrets: inherit - osint-kit's
-      ci.yml now passes it, the repo secret alone did nothing, (3) the
-      systemd-launched service carries no HOME - the provisioning steps export
-      HOME="${HOME:-$GITHUB_WORKSPACE}", (4) self-hosted workspaces persist
-      between runs - the sibling clone now rm -rf's stale checkouts first, (5)
-      root-launched runners have no sudo - apt provisioning is root-aware
-      (SUDO="" when uid 0). ALL FIVE LANDED IN THE KIT (rust-kit.yml, kit-v1
-      moved to 2bf8552) so every future self-hosted repo inherits the fixes;
-      the whole chain is recorded as inc-selfhosted-runner-env-gaps
-      (estate-registries 47 records). The GH lane stays non-authoritative;
-      Forgejo remains primary - this runner exists so PRIVATE-repo repos are
-      not second-class on the GH side. NOTE: the runner carries the caller's
-      ESTATE_TOKEN via git http.extraheader written to root's global gitconfig
-      - it persists on the machine across jobs (acceptable within the same
-      trust boundary; flagged for rotation discipline).
-
+    notes: "Verifier contracts for agent loops (ADR-0038, ratified 2026-12-15): one Verifier seam, deterministic integer verdicts, exact all-passed/pass-at-k gates; empty sets are not green. Pure logic, wasm lane. Consumers per ADR-0040: clawdius evaluator hook, crawlkit analyzer gates. Reserved per ADR-0037 (crates.io free, measured 2026-12-15). Created 2026-12-15. THE SIS-RUST SELF-HOSTED GITHUB RUNNER IS LIVE (2026-12-17, hosting01, labels sis-rust,hosting01, repo-scoped to osint-kit): private-repo CI now runs on self-hosted minutes, fixing the gh-private-repo-minutes item. THE SIS-RUST SELF-HOSTED GITHUB RUNNER IS LIVE (2026-12-17, hosting01, actions.runner.WyattAu-osint-kit.sis-rust-hosting01.service, labels sis-rust,hosting01, repo-scoped to osint-kit): private-repo CI now runs on self-hosted minutes (the billing block is bypassed), FIXING the inc-gh-private-repo-minutes-blocked item. THE BRING-UP CHAIN TOOK FIVE PUSHES, each gap GH-hosted never exposes: (1) no GH runner existed with the sis-rust label - jobs queued forever (RUNNER_LABELS routing pointed at nothing), (2) secrets.ESTATE_TOKEN inside the reusable rust-kit workflow resolves ONLY from the caller's secrets: inherit - osint-kit's ci.yml now passes it, the repo secret alone did nothing, (3) the systemd-launched service carries no HOME - the provisioning steps export HOME=${HOME:-$GITHUB_WORKSPACE}, (4) self-hosted workspaces persist between runs - the sibling clone now rm-rf's stale checkouts first, (5) root-launched runners have no sudo - apt provisioning is root-aware (SUDO empty when uid 0). ALL FIVE LANDED IN THE KIT (rust-kit.yml, kit-v1 moved to 2bf8552) so every future self-hosted repo inherits the fixes; the whole chain is recorded as inc-selfhosted-runner-env-gaps (estate-registries 47 records). The GH lane stays non-authoritative; Forgejo remains primary - this runner exists so PRIVATE-repo repos are not second-class on the GH side. NOTE: the runner carries the caller's ESTATE_TOKEN via git http.extraheader written to root's global gitconfig - it persists on the machine across jobs (acceptable within the same trust boundary; flagged for rotation discipline). "
     crates:
       - eval-kit
