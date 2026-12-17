@@ -250,6 +250,9 @@ jobs:
               "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
           fi
           for sibling in $ESTATE_SIBLINGS; do
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -315,6 +318,9 @@ jobs:
               "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
           fi
           for sibling in $ESTATE_SIBLINGS; do
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -393,6 +399,9 @@ jobs:
               "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
           fi
           for sibling in $ESTATE_SIBLINGS; do
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -484,6 +493,9 @@ jobs:
               "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
           fi
           for sibling in $ESTATE_SIBLINGS; do
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -530,6 +542,9 @@ jobs:
               "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
           fi
           for sibling in $ESTATE_SIBLINGS; do
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -585,6 +600,9 @@ jobs:
               "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
           fi
           for sibling in $ESTATE_SIBLINGS; do
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -633,6 +651,9 @@ jobs:
               "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
           fi
           for sibling in $ESTATE_SIBLINGS; do
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -678,6 +699,9 @@ jobs:
               "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
           fi
           for sibling in $ESTATE_SIBLINGS; do
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -801,6 +825,9 @@ jobs:
               "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
           fi
           for sibling in $ESTATE_SIBLINGS; do
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -1142,6 +1169,9 @@ jobs:
               "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
           fi
           for sibling in $ESTATE_SIBLINGS; do
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
             git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
