@@ -12,7 +12,7 @@ discovered instance: `spec-standards` existed at the ghq root
 (`~/dev/src/github.com/WyattAu/spec-standards`) **and** at a second home
 (`~/dev/src/spec-standards`). `standards-dist/build.sh` pins projections
 from the second home (`SPEC_CANON=${SPEC_CANON:-$HOME/dev/src/spec-standards}`)
-but verifies against `ls-remote origin/main` — so the second home sat at
+but verifies against `ls-remote origin/main` - so the second home sat at
 `23ea909` while origin was at `d5ac884`, and `build.sh --check` reported
 STALE (SC-11) even after a correct rebuild flow. The drift was invisible
 until a gate compared the copies (2026-12-15).
@@ -38,7 +38,7 @@ invisible one.
    (zone-B IP, spec pin, pika mount) each cost a debugging session; the
    class is now measured, not hypothetical.
 
-## Decision (proposed)
+## Decision
 
 1. `standards-dist/build.sh` changes `SPEC_CANON` default to
    `~/dev/src/github.com/WyattAu/spec-standards` (ENV override preserved).
@@ -47,7 +47,7 @@ invisible one.
    ~/.config/opencode/ ~/dev/src/github.com/WyattAu/*/build.sh` and
    equivalents); re-point to ghq paths.
 3. `~/dev/src/spec-standards` is archived (moved aside, then deleted after
-   one clean week) — deletion, not symlink: a symlink recreates a second
+   one clean week) - deletion, not symlink: a symlink recreates a second
    name for the same data without a gate.
 4. New canons are cloned only at the ghq root; the registries meta-graph
    (ADR-0042) records the one path per canon.
@@ -57,7 +57,7 @@ invisible one.
 The duplicated-checkout drift class closes mechanically: with one home
 per canon, `git pull` at the ghq path is the only refresh action, and
 every `--check` gate compares against the same bytes. Cost: any tooling
-hard-coded to second homes breaks visibly at migration (acceptable —
+hard-coded to second homes breaks visibly at migration (acceptable -
 that is the drift surfacing, which is the point). The meta-graph remains
 the authoritative *index*; the ghq checkout remains the authoritative
 *bytes*.

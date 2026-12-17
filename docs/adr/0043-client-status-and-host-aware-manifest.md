@@ -1,6 +1,7 @@
 # 0043: estate.yml tracks client work and local-only experiments
 
 - **Status**: Accepted (operator directive, proceed-all 2026-12-15;
+- **Date**: 2026-12-15
   implemented same day via the existing FORGEJO_ONLY downgrade -
   simpler than host-aware fetch_repos, same exit-1 contract; the
   `host:` field is deferred until Forgejo repos need live validation)
@@ -31,7 +32,7 @@ for upstream-owned client work, and `fetch_repos` validates against
 GitHub, which cannot see Forgejo-hosted repos - registering them as-is
 would fail the audit (exit 1, missing repo).
 
-## Decision (proposed)
+## Decision
 
 1. `STATUSES` gains `client`: upstream-owned client work tracked for
    inventory, never published as estate crates.
