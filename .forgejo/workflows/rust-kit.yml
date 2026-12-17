@@ -218,8 +218,8 @@ jobs:
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
       # composite actions inside a reusable workflow resolve against
@@ -234,8 +234,8 @@ jobs:
           }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           targets: wasm32-unknown-unknown,wasm32-wasip1
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -283,8 +283,8 @@ jobs:
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
       # composite actions inside a reusable workflow resolve against
@@ -321,8 +321,8 @@ jobs:
       - name: install cargo-nextest
         uses: https://github.com/taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           tool: cargo-nextest
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       # nextest: per-test process isolation (kills shared-state order flakiness
       # at the root) and --retries 1 implements the loop-37 policy -- failed
       # tests retry once and the retry is reported as flake data, never
@@ -361,8 +361,8 @@ jobs:
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
       # composite actions inside a reusable workflow resolve against
@@ -416,8 +416,8 @@ jobs:
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       - name: rustup bootstrap (retrying; kit-fj interim, G2)
         shell: bash
@@ -428,8 +428,8 @@ jobs:
           }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           components: rustfmt
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - run: cargo fmt --check --all
 
   deny:
@@ -456,8 +456,8 @@ jobs:
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       - name: rustup bootstrap (retrying; kit-fj interim, G2)
         shell: bash
@@ -501,8 +501,8 @@ jobs:
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       # taiki-e install-action can only serve the v0.10.0 GitHub release, which
       # predates trusted-publisher support: it cannot parse imports.lock
       # entries for crates published via crates.io trusted publishing
@@ -521,8 +521,8 @@ jobs:
       - name: checkout engineering-standards (public; vet resync checker)
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           repository: wyatt_admin/engineering-standards
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           ref: kit-fj-v1
           path: .standards
           persist-credentials: false
@@ -564,13 +564,13 @@ jobs:
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: checkout engineering-standards (public; checker + estate list)
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           repository: wyatt_admin/engineering-standards
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           ref: kit-fj-v1
           path: .standards
           persist-credentials: false
@@ -617,13 +617,13 @@ jobs:
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: checkout engineering-standards (public; checker)
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           repository: wyatt_admin/engineering-standards
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           ref: kit-fj-v1
           path: .standards
           persist-credentials: false
@@ -657,8 +657,8 @@ jobs:
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
       # composite actions inside a reusable workflow resolve against
@@ -779,8 +779,8 @@ jobs:
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           fetch-depth: 0
 
       # The composite provisions the common Linux build headers
@@ -843,8 +843,8 @@ jobs:
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
       # composite actions inside a reusable workflow resolve against
@@ -885,8 +885,8 @@ jobs:
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
       # composite actions inside a reusable workflow resolve against
@@ -917,9 +917,10 @@ jobs:
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
-        with:
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+        with:
           toolchain: nightly
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           components: miri
       - name: miri (lib tests)
         env:
@@ -936,13 +937,13 @@ jobs:
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       - uses: https://github.com/model-checking/kani-github-action@69d357bade1eb7b32bc3fc3d5c3d173c5bfa5237
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           kani-version: ${{ inputs.kani-version }}
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           command: |
             cargo kani ${{ inputs.kani-args }}
 
@@ -960,8 +961,8 @@ jobs:
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
       # composite actions inside a reusable workflow resolve against
@@ -1019,8 +1020,8 @@ jobs:
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       # CI-CORE C4: toolchain + cache, inlined (no local composite: it
       # would resolve against the CALLER repo, empirical 2026-12-13).
       - name: rustup bootstrap (retrying; kit-fj interim, G2)
@@ -1093,8 +1094,8 @@ jobs:
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
       # composite actions inside a reusable workflow resolve against
@@ -1140,8 +1141,8 @@ jobs:
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
       # composite actions inside a reusable workflow resolve against
@@ -1201,8 +1202,8 @@ jobs:
         if: ${{ inputs.bench-ingest && inputs.bench-regression }}
         uses: https://code.forgejo.org/actions/upload-artifact@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           name: bench-criterion
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           path: ${{ env.CARGO_TARGET_DIR }}/criterion
           if-no-files-found: warn
           retention-days: 7
@@ -1210,8 +1211,8 @@ jobs:
         if: ${{ inputs.bench-ingest && inputs.iai }}
         uses: https://code.forgejo.org/actions/upload-artifact@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           name: bench-iai
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           path: bench-iai.txt
           if-no-files-found: warn
           retention-days: 7
@@ -1231,8 +1232,8 @@ jobs:
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           fetch-depth: 2  # the parent commit is checked out for the base record
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined (see bench).
@@ -1274,15 +1275,15 @@ jobs:
         if: ${{ inputs.bench-regression }}
         uses: https://code.forgejo.org/actions/download-artifact@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           name: bench-criterion
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           path: bench-out/criterion
       - name: download iai output
         if: ${{ inputs.iai }}
         uses: https://code.forgejo.org/actions/download-artifact@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           name: bench-iai
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           path: bench-out
       - name: ingest head record
         env:
@@ -1353,8 +1354,8 @@ jobs:
         if: always()
         uses: https://code.forgejo.org/actions/upload-artifact@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           name: bench-hub-results
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           path: bench-results
           if-no-files-found: warn
           retention-days: 30
@@ -1371,8 +1372,8 @@ jobs:
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: rustup bootstrap (retrying; kit-fj interim, G2)
         shell: bash
         run: |
@@ -1385,8 +1386,8 @@ jobs:
       - name: checkout engineering-standards (public; checker)
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           repository: wyatt_admin/engineering-standards
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           ref: kit-fj-v1
           path: .standards
           persist-credentials: false
@@ -1410,8 +1411,8 @@ jobs:
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: rustup bootstrap (retrying; kit-fj interim, G2)
         shell: bash
         run: |
@@ -1435,8 +1436,8 @@ jobs:
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       # C6 exception (justified): dual-toolchain install (stable+nightly in one job) does not fit the setup-rust composite.
       - name: rustup bootstrap (retrying; kit-fj interim, G2)
         shell: bash
@@ -1471,8 +1472,8 @@ jobs:
           }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           toolchain: nightly
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
       - name: install cargo-hack
         run: cargo install --locked cargo-hack
@@ -1490,8 +1491,8 @@ jobs:
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
           persist-credentials: false
+      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: fetch the canonical gate script (public repo, shallow)
         run: |
           git clone --depth 1 -b kit-fj-v1 "https://forgejo.wyattau.com/wyatt_admin/engineering-standards" \
