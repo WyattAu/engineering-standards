@@ -61,3 +61,11 @@ expiry comment and a filed release task on the upstream. Worked
 example: kestrel `reqwest-legacy` (0.12) pending the oauth-toolkit
 0.13-compatible release, filed 2026-12-18; `tls.rs:39` carries the
 matching explicit-provider comment.
+
+**DS-6 - Toolchain pin uniformity.** Estate repositories and
+fleet-enrolled compile nodes (the M710q distcc board, hosting01, CI
+images) pin the same toolchain channel and version. The toolchain is
+part of the compile-cache key: a drifted node is a permanent sccache
+miss and an artifact-compatibility hazard. Oracle: the toolchain sync
+check gates fleet enrollment (ADR-0036 in os-core). Worked example:
+the board's rust 1.100 exact-match requirement.

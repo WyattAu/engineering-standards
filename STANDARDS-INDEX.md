@@ -91,7 +91,7 @@ assertion this index exists to prevent.
 | Arena and slab allocation (lifetime, substrate, accounting) | docs/ARENA-STANDARD.md | AR-1..AR-21 | none | declared | 0 crates declare an allocation-lifetime class (2026-12-15) |
 | Async runtime overhead (task size, spawn cost, cancellation) | docs/ASYNC-STANDARD.md | AS-1..AS-10 | none | declared | 0 crates declare an async class (2026-12-15) |
 | Numeric representation, overflow, rounding, tolerance | docs/NUMERIC-STANDARD.md | NS-1..NS-27 | none | declared | 0 gated; 3 exemplars (trade-tester amm-core, type-fixed, double-entry) (2026-12-13) |
-| Dependency version discipline (carets, one major per family, canon matrix, hakari, no dual-version shims) | docs/DEPS-STANDARD.md | DS-1..DS-5 | scripts/check-dep-splits.py | advisory | baseline 2026-12-18: 98 split families across 3,373 manifests (post-campaign; the axum/reqwest/thiserror trio retired by the Dec 2026 unification campaign); 0 gated |
+| Dependency version discipline (carets, one major per family, canon matrix, hakari, no dual-version shims, toolchain pin) | docs/DEPS-STANDARD.md | DS-1..DS-6 | scripts/check-dep-splits.py | advisory | baseline 2026-12-18: 98 split families across 3,373 manifests (post-campaign; the axum/reqwest/thiserror trio retired by the Dec 2026 unification campaign); 0 gated |
 
 ## Documentation
 
