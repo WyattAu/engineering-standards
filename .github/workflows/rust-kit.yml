@@ -218,6 +218,11 @@ env:
   # convention); runners cannot create /home/wyatt/.cache, so override it to
   # a runner-safe path for every job. Env beats config.toml precedence.
   CARGO_TARGET_DIR: ${{ inputs.target-dir != '' && inputs.target-dir || format('{0}/.cargo-target-ci', github.workspace) }}
+  # Compile cache: sccache with the GitHub Actions backend (per-repo scope).
+  # The mozilla-actions/sccache-action step installs the binary; these env
+  # vars activate it as the rustc wrapper for every cargo step in every job.
+  SCCACHE_GHA_ENABLED: "true"
+  RUSTC_WRAPPER: sccache
 
 permissions:
   contents: read
@@ -270,6 +275,7 @@ jobs:
         if: ${{ inputs.install-toolchain }}
         with:
           targets: wasm32-unknown-unknown,wasm32-wasip1
+      - uses: mozilla-actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1114,6 +1120,7 @@ jobs:
         if: ${{ inputs.install-toolchain }}
         with:
           targets: wasm32-unknown-unknown,wasm32-wasip1
+      - uses: mozilla-actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
