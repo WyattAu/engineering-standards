@@ -1,6 +1,9 @@
 # Dependency response: the runbook (Part 8 O-2)
 
 Status: ADOPTED (2026-12-04). Owner: WyattAu estate ops.
+Companion: `dependency-major-bump-playbook.md` for estate-initiated
+major migrations (the inverse of this runbook: we move the fleet,
+upstream doesn't move us).
 Scope: every estate Rust repo. Detection: the weekly deps-health sweep
 (`.github/workflows/deps-health.yml`) plus the per-PR audit/deny/vet gates.
 This document encodes the responses that were previously improvised under
