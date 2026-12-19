@@ -6,6 +6,19 @@ Material change means version bump + ADR + entry here
 (`STANDARDS-MODEL.md` SM-7, SPEC-CORE §5, AGENTS.md rule 6). A version bump
 lands in the header of every document that changed.
 
+## 0.10.2 - 2026-12-19
+
+- `.github/workflows/rust-kit.yml`: targets and components now reach the
+  rustup install (dtolnay/rust-toolchain) instead of Swatinem/rust-cache,
+  which declares no such inputs and silently ignored them. Fixes the wasm
+  legs (wasm32-unknown-unknown, wasm32-wasip1), the embedded leg
+  (thumbv7em-none-eabihf) and the miri leg (nightly + the miri
+  component). Evidence: validkit hit E0463 (can't find crate `core`) on
+  the embedded target and "cargo-miri not installed" on the miri target
+  (triage 2026-12-19). `kit-v1` moves to this release per ADR-0031:
+  backwards compatible, same jobs and input names. Consumers can drop
+  repo-local workarounds once their kit pin carries this release.
+
 ## 0.10.1 - 2026-12-13
 
 - `.github/workflows/rust-kit.yml`: two new optional inputs, so `kit-v1`

@@ -1030,8 +1030,13 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
+      # The miri leg runs on nightly, so the toolchain step (not
+      # rust-cache, which has no such inputs) installs nightly + miri.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
+        with:
+          toolchain: nightly
+          components: miri
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1054,9 +1059,6 @@ jobs:
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
-        with:
-          toolchain: nightly
-          components: miri
       - name: miri (lib tests)
         env:
           MIRIFLAGS: ${{ inputs.miri-flags }}
@@ -1110,6 +1112,8 @@ jobs:
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
+        with:
+          targets: wasm32-unknown-unknown,wasm32-wasip1
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1132,8 +1136,6 @@ jobs:
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
-        with:
-          targets: wasm32-unknown-unknown,wasm32-wasip1
       - name: wasm32-unknown-unknown check
         run: cargo check --locked --target wasm32-unknown-unknown --no-default-features $PKG_FLAG $EXCLUDE_FLAG
       - name: wasm32-wasip1 check (io-lanes wasm lane, WASI p1)
@@ -1168,12 +1170,13 @@ jobs:
       # would resolve against the CALLER repo, empirical 2026-12-13).
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
-      - name: install wasm targets
+        with:
+          targets: wasm32-unknown-unknown,wasm32-wasip1
+      - name: install wasm targets (runner-pinned rust, no toolchain step)
+        if: ${{ !inputs.install-toolchain }}
         run: rustup target add wasm32-unknown-unknown wasm32-wasip1
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
-        with:
-          targets: wasm32-unknown-unknown,wasm32-wasip1
       - name: wasm32-unknown-unknown build
         env:
           WASM_PKG: ${{ inputs.wasm-package }}
@@ -1254,6 +1257,8 @@ jobs:
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
+        with:
+          targets: thumbv7em-none-eabihf
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1276,8 +1281,6 @@ jobs:
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
-        with:
-          targets: thumbv7em-none-eabihf
       - name: embedded check (thumbv7em-none-eabihf, no-default-features)
         # no_std tier: the crate must build core-only (extern crate alloc
         # allowed) for the Cortex-M4F target. Crates that pass this carry
