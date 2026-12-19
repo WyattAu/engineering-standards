@@ -219,16 +219,13 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
         with:
           targets: wasm32-unknown-unknown,wasm32-wasip1
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -277,13 +274,11 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -305,10 +300,8 @@ jobs:
         if: ${{ inputs.xvfb }}
         run: sudo apt-get install -y xvfb
       - name: install cargo-nextest
-        uses: https://github.com/taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad
         with:
           tool: cargo-nextest
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       # nextest: per-test process isolation (kills shared-state order flakiness
       # at the root) and --retries 1 implements the loop-37 policy -- failed
       # tests retry once and the retry is reported as flake data, never
@@ -348,13 +341,11 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -372,8 +363,6 @@ jobs:
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
-      - name: rustup component add clippy (image ships without it)
-        run: rustup component add clippy
       - name: clippy (deny warnings)
         run: cargo clippy --all-features --all-targets $PKG_FLAG $EXCLUDE_FLAG -- -D warnings
       - name: clippy (pedantic — tier a)
@@ -396,12 +385,9 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
         with:
           components: rustfmt
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - run: cargo fmt --check --all
 
   deny:
@@ -429,9 +415,7 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: install cargo-deny
         run: cargo install --locked cargo-deny || true
       - name: cargo-deny (advisories / licenses / bans)
@@ -467,7 +451,6 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       # taiki-e install-action can only serve the v0.10.0 GitHub release, which
       # predates trusted-publisher support: it cannot parse imports.lock
       # entries for crates published via crates.io trusted publishing
@@ -483,7 +466,6 @@ jobs:
           ref: kit-fj-v1
           path: .standards
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       # A forgotten exemption update is the estate's most frequent CI red: any
       # dependency change can leave a package uncovered, and cargo-vet reports
       # it as one line per crate with no hint at the fix. This wraps the same
@@ -523,7 +505,6 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: checkout engineering-standards (public; checker + estate list)
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
@@ -531,7 +512,6 @@ jobs:
           ref: kit-fj-v1
           path: .standards
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: python deps for gate scripts (externally-managed python)
         run: python3 -m pip install --quiet --break-system-packages pyyaml || python3 -m pip install --quiet pyyaml || true
       - run: curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal && rustup toolchain install stable --profile minimal
@@ -569,7 +549,6 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: checkout engineering-standards (public; checker)
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
@@ -577,7 +556,6 @@ jobs:
           ref: kit-fj-v1
           path: .standards
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: feature-compatibility check
         run: |
           python3 .standards/scripts/check-features.py --cwd .
@@ -609,13 +587,11 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -725,7 +701,6 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # The composite provisions the common Linux build headers
       # (ALSA, fontconfig): semver-checks builds rustdoc for every
@@ -734,7 +709,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -781,13 +755,11 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -816,13 +788,11 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -840,11 +810,9 @@ jobs:
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
       # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
         with:
           toolchain: nightly
           components: miri
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: miri (lib tests)
         env:
           MIRIFLAGS: ${{ inputs.miri-flags }}
@@ -861,14 +829,12 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       - uses: https://github.com/model-checking/kani-github-action@69d357bade1eb7b32bc3fc3d5c3d173c5bfa5237
         with:
           kani-version: ${{ inputs.kani-version }}
           command: |
             cargo kani ${{ inputs.kani-args }}
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       - name: no-tracked-build-artifacts guard
         run: |
@@ -885,13 +851,11 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -910,7 +874,6 @@ jobs:
           fi
       # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
       - name: install wasm targets (rust-cache used to do this)
-        run: rustup target add wasm32-unknown-unknown wasm32-wasip1
       - name: wasm32-unknown-unknown check
         run: cargo check --locked --target wasm32-unknown-unknown --no-default-features $PKG_FLAG $EXCLUDE_FLAG
       - name: wasm32-wasip1 check (io-lanes wasm lane, WASI p1)
@@ -937,12 +900,9 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       # CI-CORE C4: toolchain + cache, inlined (no local composite: it
       # would resolve against the CALLER repo, empirical 2026-12-13).
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: install wasm targets
-        run: rustup target add wasm32-unknown-unknown wasm32-wasip1
       # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
       - name: wasm32-unknown-unknown build
         env:
@@ -1004,13 +964,11 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1029,7 +987,6 @@ jobs:
           fi
       # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
       - name: install embedded target (rust-cache used to do this)
-        run: rustup target add thumbv7em-none-eabihf
       - name: embedded check (thumbv7em-none-eabihf, no-default-features)
         # no_std tier: the crate must build core-only (extern crate alloc
         # allowed) for the Cortex-M4F target. Crates that pass this carry
@@ -1044,13 +1001,11 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1101,7 +1056,6 @@ jobs:
           path: ${{ env.CARGO_TARGET_DIR }}/criterion
           if-no-files-found: warn
           retention-days: 7
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: upload bench output (iai)
         if: ${{ inputs.bench-ingest && inputs.iai }}
         uses: https://code.forgejo.org/actions/upload-artifact@v4
@@ -1110,7 +1064,6 @@ jobs:
           path: bench-iai.txt
           if-no-files-found: warn
           retention-days: 7
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
   bench-ingest:
     # bench-hub adoption (audit 2026-12-09 wave 2): ingest the bench job's
@@ -1129,10 +1082,8 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2  # the parent commit is checked out for the base record
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined (see bench).
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1165,14 +1116,12 @@ jobs:
         with:
           name: bench-criterion
           path: bench-out/criterion
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: download iai output
         if: ${{ inputs.iai }}
         uses: https://code.forgejo.org/actions/download-artifact@v4
         with:
           name: bench-iai
           path: bench-out
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: ingest head record
         env:
           HAS_CRITERION: ${{ inputs.bench-regression }}
@@ -1246,7 +1195,6 @@ jobs:
           path: bench-results
           if-no-files-found: warn
           retention-days: 30
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
   build-time:
     # Compile-time budget (MS-14). Advisory for its first loop (AGENTS.md
@@ -1261,8 +1209,6 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
       - name: checkout engineering-standards (public; checker)
         uses: https://code.forgejo.org/actions/checkout@v4
@@ -1271,7 +1217,6 @@ jobs:
           ref: kit-fj-v1
           path: .standards
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: checker self-test (guards against false positives)
         run: python3 .standards/scripts/test-check-build-time.py
       - name: compile-time measurement (cold target dir)
@@ -1293,8 +1238,6 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: install cargo-machete
         run: cargo install --locked cargo-machete
       - name: unused dependencies (gate)
@@ -1311,9 +1254,7 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       # C6 exception (justified): dual-toolchain install (stable+nightly in one job) does not fit the setup-rust composite.
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1330,10 +1271,8 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
         with:
           toolchain: nightly
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
       - name: install cargo-hack
         run: cargo install --locked cargo-hack
@@ -1352,7 +1291,6 @@ jobs:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: fetch the canonical gate script (public repo, shallow)
         run: |
           git clone --depth 1 -b kit-fj-v1 "https://forgejo.wyattau.com/wyatt_admin/engineering-standards" \
