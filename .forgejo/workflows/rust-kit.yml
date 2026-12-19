@@ -225,13 +225,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
         with:
           targets: wasm32-unknown-unknown,wasm32-wasip1
@@ -290,13 +283,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -368,13 +354,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -419,13 +398,6 @@ jobs:
           persist-credentials: false
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
         with:
           components: rustfmt
@@ -459,13 +431,6 @@ jobs:
           persist-credentials: false
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: install cargo-deny
         run: cargo install --locked cargo-deny || true
@@ -508,14 +473,7 @@ jobs:
       # entries for crates published via crates.io trusted publishing
       # (no user-id exists). Install from crates.io instead — 0.10.2 matches
       # the dev toolchain and reads all existing imports.lock files.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - run: rustup toolchain install stable --profile minimal
+      - run: curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal && rustup toolchain install stable --profile minimal
       - name: Install cargo-vet
         run: cargo install --locked cargo-vet --version 0.10.2
       - name: checkout engineering-standards (public; vet resync checker)
@@ -576,14 +534,7 @@ jobs:
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: python deps for gate scripts (externally-managed python)
         run: python3 -m pip install --quiet --break-system-packages pyyaml || python3 -m pip install --quiet pyyaml || true
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - run: rustup toolchain install stable --profile minimal
+      - run: curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal && rustup toolchain install stable --profile minimal
       - name: estate layer check (no upward deps)
         run: |
           python3 .standards/scripts/check-layers.py \
@@ -664,13 +615,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -790,13 +734,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -850,13 +787,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -892,13 +822,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -968,13 +891,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -1024,13 +940,6 @@ jobs:
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       # CI-CORE C4: toolchain + cache, inlined (no local composite: it
       # would resolve against the CALLER repo, empirical 2026-12-13).
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: install wasm targets
         run: rustup target add wasm32-unknown-unknown wasm32-wasip1
@@ -1101,13 +1010,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -1148,13 +1050,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -1237,13 +1132,6 @@ jobs:
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined (see bench).
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -1374,13 +1262,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
       - name: checkout engineering-standards (public; checker)
@@ -1413,13 +1294,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: install cargo-machete
         run: cargo install --locked cargo-machete
@@ -1439,13 +1313,6 @@ jobs:
           persist-credentials: false
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       # C6 exception (justified): dual-toolchain install (stable+nightly in one job) does not fit the setup-rust composite.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -1463,13 +1330,6 @@ jobs:
             pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
       - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
         with:
           toolchain: nightly
