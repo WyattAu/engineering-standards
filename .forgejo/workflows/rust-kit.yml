@@ -894,12 +894,12 @@ jobs:
     # line) instead of a test-name filter, because a filter that matches
     # zero tests is green having run zero models: the vacuous gate ds-mpmc
     # lived with for months (loom::vec::Vec absent; fixed in d7d0343).
-    if: ${{ inputs.loom }}
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     continue-on-error: true
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
+        if: ${{ inputs.loom }}
         with:
           persist-credentials: false
 
@@ -908,7 +908,7 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - name: provision Linux build headers (ALSA, fontconfig)
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && ${{ inputs.loom }}
         shell: bash
         run: |
           need=0
@@ -928,6 +928,7 @@ jobs:
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - name: loom models
+        if: ${{ inputs.loom }}
         env:
           LOOM_ARGS: ${{ inputs.loom-args }}
           LOOM_MAX_PREEMPTIONS: ${{ inputs.loom-max-preemptions }}
@@ -949,11 +950,11 @@ jobs:
           done <<< "$LOOM_ARGS"
 
   miri:
-    if: ${{ inputs.miri }}
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
+        if: ${{ inputs.miri }}
         with:
           persist-credentials: false
 
@@ -964,12 +965,12 @@ jobs:
       # The miri leg runs on nightly, so the toolchain step (not
       # rust-cache, which has no such inputs) installs nightly + miri.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
-        if: ${{ inputs.install-toolchain }}
+        if: ${{ inputs.install-toolchain }} && ${{ inputs.miri }}
         with:
           toolchain: nightly
           components: miri
       - name: provision Linux build headers (ALSA, fontconfig)
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && ${{ inputs.miri }}
         shell: bash
         run: |
           need=0
@@ -989,6 +990,7 @@ jobs:
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - name: miri (lib tests)
+        if: ${{ inputs.miri }}
         env:
           MIRIFLAGS: ${{ inputs.miri-flags }}
         run: cargo +nightly miri test --lib $PKG_FLAG $EXCLUDE_FLAG
@@ -997,21 +999,23 @@ jobs:
   # the installed kani-verifier version is asserted against the pin so
   # local REQUIREMENTS.md verdicts and CI verdicts are comparable.
   kani:
-    if: ${{ inputs.kani }}
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 45
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
+        if: ${{ inputs.kani }}
         with:
           persist-credentials: false
 
       - uses: model-checking/kani-github-action@69d357bade1eb7b32bc3fc3d5c3d173c5bfa5237  # v1
+        if: ${{ inputs.kani }}
         with:
           kani-version: ${{ inputs.kani-version }}
           command: |
             cargo kani ${{ inputs.kani-args }}
 
       - name: no-tracked-build-artifacts guard
+        if: ${{ inputs.kani }}
         run: |
           if git ls-files --error-unmatch .cargo/config.toml >/dev/null 2>&1; then
             echo "::error::committed .cargo/config.toml (accessctl-incident pattern) - untrack it"
@@ -1019,11 +1023,11 @@ jobs:
           fi
 
   wasm:
-    if: ${{ inputs.wasm }}
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
+        if: ${{ inputs.wasm }}
         with:
           persist-credentials: false
 
@@ -1032,8 +1036,9 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - uses: mozilla-actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
+        if: ${{ inputs.wasm }}
       - name: provision Linux build headers (ALSA, fontconfig)
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && ${{ inputs.wasm }}
         shell: bash
         run: |
           need=0
@@ -1053,14 +1058,16 @@ jobs:
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - name: wasm32-unknown-unknown check
+        if: ${{ inputs.wasm }}
         run: cargo check --locked --target wasm32-unknown-unknown --no-default-features $PKG_FLAG $EXCLUDE_FLAG
       - name: wasm32-wasip1 check (io-lanes wasm lane, WASI p1)
+        if: ${{ inputs.wasm }}
         run: cargo check --locked --target wasm32-wasip1 --no-default-features $PKG_FLAG $EXCLUDE_FLAG
       - name: install wasmtime (WASI test runner)
-        if: ${{ inputs.wasm-test }}
+        if: ${{ inputs.wasm-test }} && ${{ inputs.wasm }}
         run: cargo install --locked wasmtime-cli
       - name: wasm tests (WASI p1, wasmtime)
-        if: ${{ inputs.wasm-test }}
+        if: ${{ inputs.wasm-test }} && ${{ inputs.wasm }}
         env:
           CARGO_TARGET_WASM32_WASIP1_RUNNER: wasmtime
         run: cargo test --locked --target wasm32-wasip1 --no-default-features $PKG_FLAG $EXCLUDE_FLAG
@@ -1070,20 +1077,21 @@ jobs:
     # wasm job above only checks). Advisory for its first loop (AGENTS.md
     # rule 3). BUILD-ONLY unless wasm-test is on and the caller has a WASI
     # runner: io-lanes requires a build-only claim to be labelled as such.
-    if: ${{ inputs.wasm-targets }}
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     continue-on-error: true
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
+        if: ${{ inputs.wasm-targets }}
         with:
           persist-credentials: false
       # CI-CORE C4: toolchain + cache, inlined (no local composite: it
       # would resolve against the CALLER repo, empirical 2026-12-13).
       - name: install wasm targets (runner-pinned rust, no toolchain step)
-        if: ${{ !inputs.install-toolchain }}
+        if: ${{ !inputs.install-toolchain }} && ${{ inputs.wasm-targets }}
         run: rustup target add wasm32-unknown-unknown wasm32-wasip1
       - name: wasm32-unknown-unknown build
+        if: ${{ inputs.wasm-targets }}
         env:
           WASM_PKG: ${{ inputs.wasm-package }}
         run: |
@@ -1092,6 +1100,7 @@ jobs:
           if [ -n "$WASM_PKG" ]; then args+=(-p "$WASM_PKG"); else args+=(--workspace); fi
           cargo build "${args[@]}"
       - name: wasm32-wasip1 build
+        if: ${{ inputs.wasm-targets }}
         env:
           WASM_PKG: ${{ inputs.wasm-package }}
         run: |
@@ -1100,14 +1109,14 @@ jobs:
           if [ -n "$WASM_PKG" ]; then args+=(-p "$WASM_PKG"); else args+=(--workspace); fi
           cargo build "${args[@]}"
       - name: label the claim (build-only)
-        if: ${{ !inputs.wasm-test }}
+        if: ${{ !inputs.wasm-test }} && ${{ inputs.wasm-targets }}
         run: |
           echo "::notice::build-only: both wasm targets compiled; no wasm tests ran (set wasm-test: true where a WASI runner exists)"
       - name: install wasmtime (WASI test runner)
-        if: ${{ inputs.wasm-test }}
+        if: ${{ inputs.wasm-test }} && ${{ inputs.wasm-targets }}
         run: cargo install --locked wasmtime-cli
       - name: wasm tests (WASI p1, wasmtime; only where the repo has a runner)
-        if: ${{ inputs.wasm-test }}
+        if: ${{ inputs.wasm-test }} && ${{ inputs.wasm-targets }}
         env:
           CARGO_TARGET_WASM32_WASIP1_RUNNER: wasmtime
           WASM_PKG: ${{ inputs.wasm-package }}
@@ -1118,12 +1127,11 @@ jobs:
           cargo test "${args[@]}"
 
   embedded:
-    if: ${{ inputs.embedded }}
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - name: check out estate siblings (when the caller names any)
-        if: ${{ inputs.estate-siblings != '' }}
+        if: ${{ inputs.estate-siblings != '' }} && ${{ inputs.embedded }}
         env:
           ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
@@ -1150,6 +1158,7 @@ jobs:
             git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
+        if: ${{ inputs.embedded }}
         with:
           persist-credentials: false
 
@@ -1158,7 +1167,7 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - name: provision Linux build headers (ALSA, fontconfig)
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && ${{ inputs.embedded }}
         shell: bash
         run: |
           need=0
@@ -1178,17 +1187,18 @@ jobs:
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - name: embedded check (thumbv7em-none-eabihf, no-default-features)
+        if: ${{ inputs.embedded }}
         # no_std tier: the crate must build core-only (extern crate alloc
         # allowed) for the Cortex-M4F target. Crates that pass this carry
         # `embedded: true` in their ci.yml call.
         run: cargo check --locked --target thumbv7em-none-eabihf --no-default-features $PKG_FLAG $EXCLUDE_FLAG
 
   bench:
-    if: ${{ inputs.bench-regression || inputs.iai }}
     runs-on: ${{ inputs.bench-runner }}
     timeout-minutes: 60
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
+        if: ${{ inputs.bench-regression }}
         with:
           persist-credentials: false
 
@@ -1197,7 +1207,7 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - name: provision Linux build headers (ALSA, fontconfig)
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && ${{ inputs.bench-regression }}
         shell: bash
         run: |
           need=0
@@ -1217,18 +1227,18 @@ jobs:
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - name: install iai-callgrind-runner
-        if: ${{ inputs.iai }}
+        if: ${{ inputs.iai }} && ${{ inputs.bench-regression }}
         # Pin = the estate machine runner version (0.16.1): iai-callgrind
         # errors on ANY runner/library version delta, so CI and local must
         # agree. Bump together with the iai-callgrind locks (num-kit, ds-kit).
         run: cargo install --locked --version 0.16.1 iai-callgrind-runner
       - name: budget file syntax gate (M-5/M-6)
-        if: ${{ inputs.budgets }}
+        if: ${{ inputs.budgets }} && ${{ inputs.bench-regression }}
         run: |
           git clone --depth 1 https://github.com/WyattAu/engineering-standards "$RUNNER_TEMP/.standards-budgets"
           python3 "$RUNNER_TEMP/.standards-budgets/scripts/check-budgets.py" --cwd .
       - name: iai benches (counter regressions gate; ADR-0022)
-        if: ${{ inputs.iai }}
+        if: ${{ inputs.iai }} && ${{ inputs.bench-regression }}
         # Tee keeps the gate: bash runs with -o pipefail, so cargo's exit
         # status survives the pipe. The captured text is the bench-ingest
         # job's iai input when bench-ingest is on.
@@ -1237,12 +1247,12 @@ jobs:
           IAI_CALLGRIND_RUNNER="$HOME/.cargo/bin/iai-callgrind-runner" \
             cargo bench $PKG_FLAG 2>&1 | tee bench-iai.txt
       - name: criterion benches (wall-clock visibility, never a gate; ADR-0022)
-        if: ${{ inputs.bench-regression }}
+        if: ${{ inputs.bench-regression }} && ${{ inputs.bench-regression }}
         run: cargo bench $PKG_FLAG $EXCLUDE_FLAG -- --save-baseline ci || true
       - name: upload bench output (criterion)
         # Interim store: run artifacts. A hosted results store is a later
         # step (docs/bench-hub.md).
-        if: ${{ inputs.bench-ingest && inputs.bench-regression }}
+        if: ${{ inputs.bench-ingest && inputs.bench-regression }} && ${{ inputs.bench-regression }}
         uses: https://code.forgejo.org/actions/upload-artifact@v4
         with:
           name: bench-criterion
@@ -1250,7 +1260,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: upload bench output (iai)
-        if: ${{ inputs.bench-ingest && inputs.iai }}
+        if: ${{ inputs.bench-ingest && inputs.iai }} && ${{ inputs.bench-regression }}
         uses: https://code.forgejo.org/actions/upload-artifact@v4
         with:
           name: bench-iai
@@ -1265,20 +1275,20 @@ jobs:
     # (AGENTS.md rule 3): the comparison is reported, never blocking, until
     # the floors are measured on the estate runners. Records are run
     # artifacts until a hosted store exists (docs/bench-hub.md).
-    if: ${{ inputs.bench-ingest && (inputs.bench-regression || inputs.iai) }}
     needs: bench
     runs-on: ${{ inputs.bench-runner }}
     timeout-minutes: 90
     continue-on-error: true
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
+        if: ${{ inputs.bench-ingest }}
         with:
           persist-credentials: false
           fetch-depth: 2  # the parent commit is checked out for the base record
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined (see bench).
       - name: provision Linux build headers (ALSA, fontconfig)
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && ${{ inputs.bench-ingest }}
         shell: bash
         run: |
           need=0
@@ -1298,27 +1308,29 @@ jobs:
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - name: install iai-callgrind-runner
-        if: ${{ inputs.iai }}
+        if: ${{ inputs.iai }} && ${{ inputs.bench-ingest }}
         # Same pin as the bench job: iai errors on any runner/library delta.
         run: cargo install --locked --version 0.16.1 iai-callgrind-runner
       - name: install bench-hub (pinned rev)
+        if: ${{ inputs.bench-ingest }}
         # Built from source at a pinned rev: bench-hub is not published, and
         # an unpinned install would drift with bench-hub HEAD. Bump the rev
         # deliberately with the input contract (docs/bench-hub.md).
         run: cargo install --locked --git https://github.com/WyattAu/bench-hub --rev 0fd095186158a16aea208e4766cba8fed4883d0c bench-hub
       - name: download criterion output
-        if: ${{ inputs.bench-regression }}
+        if: ${{ inputs.bench-regression }} && ${{ inputs.bench-ingest }}
         uses: https://code.forgejo.org/actions/download-artifact@v4
         with:
           name: bench-criterion
           path: bench-out/criterion
       - name: download iai output
-        if: ${{ inputs.iai }}
+        if: ${{ inputs.iai }} && ${{ inputs.bench-ingest }}
         uses: https://code.forgejo.org/actions/download-artifact@v4
         with:
           name: bench-iai
           path: bench-out
       - name: ingest head record
+        if: ${{ inputs.bench-ingest }}
         env:
           HAS_CRITERION: ${{ inputs.bench-regression }}
           HAS_IAI: ${{ inputs.iai }}
@@ -1336,6 +1348,7 @@ jobs:
           fi
           bench-hub ingest "${args[@]}"
       - name: measure parent commit, ingest base, compare
+        if: ${{ inputs.bench-ingest }}
         env:
           HAS_CRITERION: ${{ inputs.bench-regression }}
           HAS_IAI: ${{ inputs.iai }}
@@ -1397,15 +1410,16 @@ jobs:
     # rule 3): the budget is a runner-relative number until the estate has a
     # baseline. The target dir is throwaway because cargo omits fresh units
     # from the timing report: a warm build would pass without measuring.
-    if: ${{ inputs.build-time-budget }}
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     continue-on-error: true
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
+        if: ${{ inputs.build-time-budget }}
         with:
           persist-credentials: false
       - name: checkout engineering-standards (public; checker)
+        if: ${{ inputs.build-time-budget }}
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
           repository: WyattAu/engineering-standards
@@ -1413,12 +1427,15 @@ jobs:
           path: .standards
           persist-credentials: false
       - name: checker self-test (guards against false positives)
+        if: ${{ inputs.build-time-budget }}
         run: python3 .standards/scripts/test-check-build-time.py
       - name: compile-time measurement (cold target dir)
+        if: ${{ inputs.build-time-budget }}
         run: |
           export CARGO_TARGET_DIR="$RUNNER_TEMP/compile-time-target"
           cargo build --locked --timings $PKG_FLAG $EXCLUDE_FLAG
       - name: compile-time budget check (MS-14)
+        if: ${{ inputs.build-time-budget }}
         run: |
           python3 .standards/scripts/check-build-time.py --cwd . \
             --timings "$RUNNER_TEMP/compile-time-target/cargo-timings"
@@ -1426,16 +1443,18 @@ jobs:
   machete:
     # Unused-dependency gate (ROADMAP M-8). Opt-in per repo until the
     # rollout completes; flip to default-on for tier A in ADOPTION.md.
-    if: ${{ inputs.machete }}
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
+        if: ${{ inputs.machete }}
         with:
           persist-credentials: false
       - name: install cargo-machete
+        if: ${{ inputs.machete }}
         run: cargo install --locked cargo-machete
       - name: unused dependencies (gate)
+        if: ${{ inputs.machete }}
         run: cargo machete
 
   features-matrix:
