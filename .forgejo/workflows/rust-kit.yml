@@ -1,8 +1,8 @@
 # kit-fj-v1 (forgejo): ported from .github/workflows/rust-kit.yml@kit-v1
 # by the estate-image transformer: whole-step keep/drop (no line
-# splicing), harden-runner/rust-cache/taiki/dtolnay-stable dropped,
-# toolchain baked into the estate kit-rust image, checkout/artifacts
-# on code.forgejo.org. Contract: ADR-0035, kit-fj-v1.
+# splicing), harden-runner/rust-cache/taiki/dtolnay-stable/rustup-
+# bootstrap dropped, toolchain baked into the estate kit-rust image,
+# checkout/artifacts on code.forgejo.org. Contract: ADR-0035, kit-fj-v1.
 # WyattAu shared kit CI — the gate matrix.
 # Called from each kit repo:
 #   jobs:
@@ -223,6 +223,11 @@ env:
   # convention); runners cannot create /home/wyatt/.cache, so override it to
   # a runner-safe path for every job. Env beats config.toml precedence.
   CARGO_TARGET_DIR: ${{ inputs.target-dir != '' && inputs.target-dir || format('{0}/.cargo-target-ci', github.workspace) }}
+  # Compile cache: sccache with the GitHub Actions backend (per-repo scope).
+  # The mozilla-actions/sccache-action step installs the binary; these env
+  # vars activate it as the rustc wrapper for every cargo step in every job.
+  SCCACHE_GHA_ENABLED: "true"
+  RUSTC_WRAPPER: sccache
 
 permissions:
   contents: read
@@ -267,6 +272,7 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
+      - uses: mozilla-actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1025,6 +1031,7 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
+      - uses: mozilla-actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
