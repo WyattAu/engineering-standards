@@ -4664,6 +4664,15 @@ repos:
     _seen:
       last_push: "2026-12-09"
       actor-kit: 0.2.7
+  archive-kit:
+    area: conc
+    status: draft
+    notes: "Estate zero-copy archive format: versioned envelope, mandatory validation, portable endianness."
+    crates:
+      - archive-kit
+    docs:
+      tier: k
+
   engine-core:
     area: conc
     status: support
