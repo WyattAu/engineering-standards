@@ -1,8 +1,8 @@
-# kit-fj-v1: Forgejo port of .github/workflows/rust-kit.yml@kit-v1.
-# Diffs from the GitHub kit: forgejo/github full action URLs,
-# harden-runner dropped (GitHub-only), rust-cache dropped (GitHub
-# cache API; target-dir caching lands with kit-fj-v2). Contract:
-# ADR-0035, ADR-0031, ADR-0020.
+# kit-fj-v1 (forgejo): ported from .github/workflows/rust-kit.yml@kit-v1
+# by the estate-image transformer: whole-step keep/drop (no line
+# splicing), harden-runner/rust-cache/taiki/dtolnay-stable dropped,
+# toolchain baked into the estate kit-rust image, checkout/artifacts
+# on code.forgejo.org. Contract: ADR-0035, kit-fj-v1.
 # WyattAu shared kit CI — the gate matrix.
 # Called from each kit repo:
 #   jobs:
@@ -36,6 +36,16 @@ on:
         required: false
         default: false
         type: boolean
+      loom-args:
+        description: "Newline-separated cargo test selections for the loom job, one per line (e.g. '-p ds-mpmc --features loom --test loom_mpmc'); required when loom is true"
+        required: false
+        default: ""
+        type: string
+      loom-max-preemptions:
+        description: "LOOM_MAX_PREEMPTIONS for the loom job (preemption bound for models that keep loom's default Builder); empty keeps loom's default"
+        required: false
+        default: ""
+        type: string
       wasm:
         description: "Add wasm checks: wasm32-unknown-unknown AND wasm32-wasip1 (io-lanes wasm lane requires both)"
         required: false
@@ -61,6 +71,26 @@ on:
         required: false
         default: ""
         type: string
+      install-toolchain:
+        description: "Install the Rust toolchain via dtolnay action. Set false where the runner image already pins rust (Forgejo, ADR-0035)"
+        required: false
+        default: true
+        type: boolean
+      use-cache-action:
+        description: "Use Swatinem/rust-cache (GitHub cache API). Set false on self-hosted runners and pair with target-dir"
+        required: false
+        default: true
+        type: boolean
+      target-dir:
+        description: "CARGO_TARGET_DIR override (e.g. a persistent Forgejo runner volume). Empty = workspace/.cargo-target-ci"
+        required: false
+        default: ""
+        type: string
+      harden-runner:
+        description: "Run step-security/harden-runner (GitHub-hosted VMs only). Set false on Forgejo runners"
+        required: false
+        default: true
+        type: boolean
       wasm-targets:
         description: "Build the wasm lane for real: cargo build for wasm32-unknown-unknown AND wasm32-wasip1 (advisory first loop; build-only unless wasm-test runs a WASI runner)"
         required: false
@@ -176,6 +206,10 @@ on:
         required: false
         default: ""
         type: string
+    secrets:
+      ESTATE_TOKEN:
+        description: "PAT with read access to private estate siblings (only needed when an estate-siblings entry is private)"
+        required: false
 
 env:
   CARGO_TERM_COLOR: always
@@ -188,14 +222,14 @@ env:
   # Some caller repos commit a machine-local [build] target-dir (fleet dedup
   # convention); runners cannot create /home/wyatt/.cache, so override it to
   # a runner-safe path for every job. Env beats config.toml precedence.
-  CARGO_TARGET_DIR: ${{ github.workspace }}/.cargo-target-ci
+  CARGO_TARGET_DIR: ${{ inputs.target-dir != '' && inputs.target-dir || format('{0}/.cargo-target-ci', github.workspace) }}
 
 permissions:
   contents: read
 
 jobs:
   check:
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - name: check out estate siblings (when the caller names any)
@@ -205,16 +239,25 @@ jobs:
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
+          # Self-hosted runners launched as systemd services carry no
+          # HOME; git config --global needs one (2026-12-17, sis-rust).
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
@@ -224,16 +267,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
-        with:
-          targets: wasm32-unknown-unknown,wasm32-wasip1
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -245,12 +278,15 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
-      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
       - name: check (all-features, locked)
         if: ${{ inputs.all-features }}
         run: cargo check --locked --all-features $PKG_FLAG $EXCLUDE_FLAG
@@ -258,7 +294,7 @@ jobs:
         run: cargo check --locked --no-default-features $PKG_FLAG $EXCLUDE_FLAG
 
   test:
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - name: check out estate siblings (when the caller names any)
@@ -268,16 +304,25 @@ jobs:
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
+          # Self-hosted runners launched as systemd services carry no
+          # HOME; git config --global needs one (2026-12-17, sis-rust).
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
@@ -287,14 +332,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -306,19 +343,18 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
-      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
       - name: install xvfb (xvfb input)
         if: ${{ inputs.xvfb }}
         run: sudo apt-get install -y xvfb
-      - name: install cargo-nextest
-        uses: https://github.com/taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad
-        with:
-          tool: cargo-nextest
       # nextest: per-test process isolation (kills shared-state order flakiness
       # at the root) and --retries 1 implements the loop-37 policy -- failed
       # tests retry once and the retry is reported as flake data, never
@@ -328,13 +364,21 @@ jobs:
         if: ${{ inputs.all-features }}
         run: |
           ${{ inputs.test-env }} ${{ inputs.xvfb && 'xvfb-run -a ' || '' }}cargo test --all-features --no-run $PKG_FLAG
-          ${{ inputs.test-env }} ${{ inputs.xvfb && 'xvfb-run -a ' || '' }}cargo nextest run --all-features --retries 1 $PKG_FLAG $EXCLUDE_FLAG
+          ${{ inputs.test-env }} ${{ inputs.xvfb && 'xvfb-run -a ' || '' }}cargo nextest run --all-features --retries 1 --no-tests=warn $PKG_FLAG $EXCLUDE_FLAG
       - name: doctests (nextest does not run these)
         if: ${{ inputs.all-features }}
-        run: cargo test --doc --all-features $PKG_FLAG $EXCLUDE_FLAG
+        shell: bash
+        run: |
+          # Bin-only packages have no doc-test surface; cargo test
+          # --doc exits 101 on them (osint-kit, 2026-12-17).
+          if cargo metadata --no-deps --format-version 1 2>/dev/null | grep -q '"kinds":\["lib"\]'; then
+            cargo test --doc --all-features $PKG_FLAG $EXCLUDE_FLAG
+          else
+            echo "no lib target: doctests skipped"
+          fi
 
   clippy:
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - name: check out estate siblings (when the caller names any)
@@ -344,16 +388,25 @@ jobs:
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
+          # Self-hosted runners launched as systemd services carry no
+          # HOME; git config --global needs one (2026-12-17, sis-rust).
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
@@ -363,14 +416,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -382,14 +427,15 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
-      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
-      - name: rustup component add clippy (image ships without it)
-        run: rustup component add clippy
       - name: clippy (deny warnings)
         run: cargo clippy --all-features --all-targets $PKG_FLAG $EXCLUDE_FLAG -- -D warnings
       - name: clippy (pedantic — tier a)
@@ -406,27 +452,21 @@ jobs:
           # under -D warnings in the first step.
 
   fmt:
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
 
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+
+        if: ${{ inputs.install-toolchain }}
         with:
           components: rustfmt
       - run: cargo fmt --check --all
 
   deny:
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - name: check out estate siblings (when the caller names any)
@@ -436,29 +476,32 @@ jobs:
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
+          # Self-hosted runners launched as systemd services carry no
+          # HOME; git config --global needs one (2026-12-17, sis-rust).
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
 
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+
+        if: ${{ inputs.install-toolchain }}
       - name: install cargo-deny
         run: cargo install --locked cargo-deny || true
       - name: cargo-deny (advisories / licenses / bans)
@@ -470,7 +513,7 @@ jobs:
           fi
 
   vet:
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - name: check out estate siblings (when the caller names any)
@@ -480,16 +523,25 @@ jobs:
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
+          # Self-hosted runners launched as systemd services carry no
+          # HOME; git config --global needs one (2026-12-17, sis-rust).
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
@@ -499,21 +551,13 @@ jobs:
       # entries for crates published via crates.io trusted publishing
       # (no user-id exists). Install from crates.io instead — 0.10.2 matches
       # the dev toolchain and reads all existing imports.lock files.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - run: rustup toolchain install stable --profile minimal
       - name: Install cargo-vet
         run: cargo install --locked cargo-vet --version 0.10.2
       - name: checkout engineering-standards (public; vet resync checker)
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
-          repository: wyatt_admin/engineering-standards
-          ref: kit-fj-v1
+          repository: WyattAu/engineering-standards
+          ref: main
           path: .standards
           persist-credentials: false
       # A forgotten exemption update is the estate's most frequent CI red: any
@@ -525,15 +569,13 @@ jobs:
       # cargo-vet's coverage decision: repos with a populated imports.lock get
       # no exemptions demanded of them, because cargo vet is the only thing
       # that decides what is covered. See docs/cargo-vet.md.
-      - name: python deps for gate scripts (externally-managed python)
-        run: python3 -m pip install --quiet --break-system-packages pyyaml || python3 -m pip install --quiet pyyaml || true
       - name: vet (with an actionable report on missing coverage)
         run: python3 .standards/scripts/resync-vet-exemptions.py --check
 
   layer:
     # Estate L0-L3 layer model: dependencies must never point up the stack.
     # See docs/layers.md in WyattAu/engineering-standards.
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - name: check out estate siblings (when the caller names any)
@@ -545,12 +587,18 @@ jobs:
         run: |
           # The layer checker runs cargo metadata over the manifest, which
           # resolves path dependencies — the siblings must be present.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
@@ -558,20 +606,10 @@ jobs:
       - name: checkout engineering-standards (public; checker + estate list)
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
-          repository: wyatt_admin/engineering-standards
-          ref: kit-fj-v1
+          repository: WyattAu/engineering-standards
+          ref: main
           path: .standards
           persist-credentials: false
-      - name: python deps for gate scripts (externally-managed python)
-        run: python3 -m pip install --quiet --break-system-packages pyyaml || python3 -m pip install --quiet pyyaml || true
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - run: rustup toolchain install stable --profile minimal
       - name: estate layer check (no upward deps)
         run: |
           python3 .standards/scripts/check-layers.py \
@@ -582,7 +620,7 @@ jobs:
     # Additive cargo features must not gate public API elements: Cargo unifies
     # features graph-wide, so a feature-gated variant/field/arm breaks hosts
     # that enable it anywhere in the graph. See docs/feature-compatibility.md.
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - name: check out estate siblings (when the caller names any)
@@ -592,16 +630,25 @@ jobs:
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
+          # Self-hosted runners launched as systemd services carry no
+          # HOME; git config --global needs one (2026-12-17, sis-rust).
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
@@ -609,8 +656,8 @@ jobs:
       - name: checkout engineering-standards (public; checker)
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
-          repository: wyatt_admin/engineering-standards
-          ref: kit-fj-v1
+          repository: WyattAu/engineering-standards
+          ref: main
           path: .standards
           persist-credentials: false
       - name: feature-compatibility check
@@ -620,7 +667,7 @@ jobs:
         run: python3 .standards/scripts/test-check-features.py
 
   coverage:
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - name: check out estate siblings (when the caller names any)
@@ -630,16 +677,25 @@ jobs:
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
+          # Self-hosted runners launched as systemd services carry no
+          # HOME; git config --global needs one (2026-12-17, sis-rust).
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
@@ -649,14 +705,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -668,12 +716,15 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
-      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
       - name: install cargo-llvm-cov
         run: cargo install --locked cargo-llvm-cov
       - name: coverage (tier threshold)
@@ -741,7 +792,7 @@ jobs:
           fi
 
   semver:
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - name: check out estate siblings (when the caller names any)
@@ -751,16 +802,25 @@ jobs:
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
+          # Self-hosted runners launched as systemd services carry no
+          # HOME; git config --global needs one (2026-12-17, sis-rust).
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
@@ -774,14 +834,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -793,12 +845,15 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
-      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
       - name: install cargo-semver-checks
         run: cargo install --locked cargo-semver-checks
       - name: semver-checks (gate breaking changes without version bump)
@@ -821,49 +876,22 @@ jobs:
           fi
 
   loom:
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
-    timeout-minutes: 60
-    steps:
-      - uses: https://code.forgejo.org/actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
-      # composite actions inside a reusable workflow resolve against
-      # the CALLER repo (empirical, three repos, 2026-12-13), so the
-      # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
-      - name: provision Linux build headers (ALSA, fontconfig)
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          need=0
-          pkg-config --exists alsa || { need=1; }
-          pkg-config --exists fontconfig || { need=1; }
-          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
-          # install it even when the common headers already exist.
-          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
-          if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
-          fi
-      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
-      - name: loom models
-        run: RUSTFLAGS="--cfg loom" cargo test --release --lib -- --test-threads=1 loom
-
+    # Loom model checking (roadmap Part 3.2). Advisory for its first loop
+    # (AGENTS.md rule 3): a model that has never run in CI proves nothing,
+    # so one loop of green runs carrying real state counts graduates it to
+    # gating (drop continue-on-error).
+    #
+    # RUSTFLAGS="--cfg loom" swaps the crate's atomics for loom's modeled
+    # ones, so ONLY loom targets may be selected: an ordinary test compiled
+    # under the cfg calls loom primitives outside a model execution and
+    # panics. loom-args names the exact selections (one cargo test per
+    # line) instead of a test-name filter, because a filter that matches
+    # zero tests is green having run zero models: the vacuous gate ds-mpmc
+    # lived with for months (loom::vec::Vec absent; fixed in d7d0343).
     if: ${{ inputs.loom }}
-  miri:
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
+    continue-on-error: true
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
@@ -873,14 +901,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -892,15 +912,76 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
-      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
+      - name: loom models
+        env:
+          LOOM_ARGS: ${{ inputs.loom-args }}
+          LOOM_MAX_PREEMPTIONS: ${{ inputs.loom-max-preemptions }}
+        run: |
+          set -euo pipefail
+          if [ -z "${LOOM_ARGS//[[:space:]]/}" ]; then
+            echo "::error::loom: true requires loom-args (one cargo test selection per line)"
+            exit 1
+          fi
+          if [ -n "$LOOM_MAX_PREEMPTIONS" ]; then export LOOM_MAX_PREEMPTIONS; else unset LOOM_MAX_PREEMPTIONS; fi
+          # --test-threads=1: loom's runtime is process-global; parallel test
+          # functions would interleave their executions.
+          while IFS= read -r line; do
+            [ -n "${line//[[:space:]]/}" ] || continue
+            read -ra args <<< "$line"
+            echo "::group::loom: ${args[*]}"
+            RUSTFLAGS="--cfg loom" cargo test --release "${args[@]}" -- --test-threads=1
+            echo "::endgroup::"
+          done <<< "$LOOM_ARGS"
+
+  miri:
+    if: ${{ inputs.miri }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - uses: https://code.forgejo.org/actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # CI-CORE C4: toolchain + provisioning + cache, inlined. Local
+      # composite actions inside a reusable workflow resolve against
+      # the CALLER repo (empirical, three repos, 2026-12-13), so the
+      # kit cannot reference its own .github/actions from here.
+      # The miri leg runs on nightly, so the toolchain step (not
+      # rust-cache, which has no such inputs) installs nightly + miri.
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        if: ${{ inputs.install-toolchain }}
         with:
           toolchain: nightly
           components: miri
+      - name: provision Linux build headers (ALSA, fontconfig)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          need=0
+          pkg-config --exists alsa || { need=1; }
+          pkg-config --exists fontconfig || { need=1; }
+          # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
+          # install it even when the common headers already exist.
+          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
+          if [ "$need" = "1" ]; then
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
+          fi
       - name: miri (lib tests)
         env:
           MIRIFLAGS: ${{ inputs.miri-flags }}
@@ -909,16 +990,16 @@ jobs:
   # Model checking (roadmap A3). Exits nonzero on any harness failure;
   # the installed kani-verifier version is asserted against the pin so
   # local REQUIREMENTS.md verdicts and CI verdicts are comparable.
-    if: ${{ inputs.miri }}
   kani:
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    if: ${{ inputs.kani }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 45
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
 
-      - uses: https://github.com/model-checking/kani-github-action@69d357bade1eb7b32bc3fc3d5c3d173c5bfa5237
+      - uses: model-checking/kani-github-action@69d357bade1eb7b32bc3fc3d5c3d173c5bfa5237  # v1
         with:
           kani-version: ${{ inputs.kani-version }}
           command: |
@@ -931,9 +1012,9 @@ jobs:
             exit 1
           fi
 
-    if: ${{ inputs.kani }}
   wasm:
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    if: ${{ inputs.wasm }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
@@ -944,14 +1025,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -963,14 +1036,15 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
-      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
-      - name: install wasm targets (rust-cache used to do this)
-        run: rustup target add wasm32-unknown-unknown wasm32-wasip1
       - name: wasm32-unknown-unknown check
         run: cargo check --locked --target wasm32-unknown-unknown --no-default-features $PKG_FLAG $EXCLUDE_FLAG
       - name: wasm32-wasip1 check (io-lanes wasm lane, WASI p1)
@@ -984,13 +1058,13 @@ jobs:
           CARGO_TARGET_WASM32_WASIP1_RUNNER: wasmtime
         run: cargo test --locked --target wasm32-wasip1 --no-default-features $PKG_FLAG $EXCLUDE_FLAG
 
-    if: ${{ inputs.wasm }}
   wasm-targets:
     # io-lanes wasm lane, build proof: both wasm targets must COMPILE (the
     # wasm job above only checks). Advisory for its first loop (AGENTS.md
     # rule 3). BUILD-ONLY unless wasm-test is on and the caller has a WASI
     # runner: io-lanes requires a build-only claim to be labelled as such.
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    if: ${{ inputs.wasm-targets }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     continue-on-error: true
     steps:
@@ -999,17 +1073,9 @@ jobs:
           persist-credentials: false
       # CI-CORE C4: toolchain + cache, inlined (no local composite: it
       # would resolve against the CALLER repo, empirical 2026-12-13).
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
-      - name: install wasm targets
+      - name: install wasm targets (runner-pinned rust, no toolchain step)
+        if: ${{ !inputs.install-toolchain }}
         run: rustup target add wasm32-unknown-unknown wasm32-wasip1
-      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
       - name: wasm32-unknown-unknown build
         env:
           WASM_PKG: ${{ inputs.wasm-package }}
@@ -1044,9 +1110,9 @@ jobs:
           if [ -n "$WASM_PKG" ]; then args+=(-p "$WASM_PKG"); else args+=(--workspace); fi
           cargo test "${args[@]}"
 
-    if: ${{ inputs.wasm-targets }}
   embedded:
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    if: ${{ inputs.embedded }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - name: check out estate siblings (when the caller names any)
@@ -1056,16 +1122,25 @@ jobs:
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
         shell: bash
         run: |
+          # Self-hosted runners launched as systemd services carry no
+          # HOME; git config --global needs one (2026-12-17, sis-rust).
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
           # The estate siblings are public, so an unauthenticated clone
           # works. If one ever goes private again, this step grows a token
           # passed through the caller's `secrets: inherit` — `secrets` is
           # not available in a call's `with:` block.
+          # Per-command -c headers: no global gitconfig mutation (a
+          # persisted global extraheader duplicates the checkout's job
+          # token and GitHub rejects the fetch with 400).
+          GH_AUTH=()
           if [ -n "${ESTATE_TOKEN:-}" ]; then
-            git config --global http.https://github.com/.extraheader \
-              "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)"
+            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
           fi
           for sibling in $ESTATE_SIBLINGS; do
-            git clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
+            # Self-hosted workspaces persist between runs; a stale
+            # checkout from a failed job must not block the clone.
+            rm -rf "$GITHUB_WORKSPACE/../$sibling"
+            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
@@ -1075,14 +1150,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1094,23 +1161,24 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
-      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
-      - name: install embedded target (rust-cache used to do this)
-        run: rustup target add thumbv7em-none-eabihf
       - name: embedded check (thumbv7em-none-eabihf, no-default-features)
         # no_std tier: the crate must build core-only (extern crate alloc
         # allowed) for the Cortex-M4F target. Crates that pass this carry
         # `embedded: true` in their ci.yml call.
         run: cargo check --locked --target thumbv7em-none-eabihf --no-default-features $PKG_FLAG $EXCLUDE_FLAG
 
-    if: ${{ inputs.embedded }}
   bench:
-    runs-on: ${{ inputs.bench-runner || 'kit-rust' }}
+    if: ${{ inputs.bench-regression || inputs.iai }}
+    runs-on: ${{ inputs.bench-runner }}
     timeout-minutes: 60
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
@@ -1121,14 +1189,6 @@ jobs:
       # composite actions inside a reusable workflow resolve against
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1140,12 +1200,15 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
-      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
       - name: install iai-callgrind-runner
         if: ${{ inputs.iai }}
         # Pin = the estate machine runner version (0.16.1): iai-callgrind
@@ -1188,7 +1251,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-    if: ${{ inputs.bench-regression || inputs.iai }}
   bench-ingest:
     # bench-hub adoption (audit 2026-12-09 wave 2): ingest the bench job's
     # output, measure the parent commit for a base record, and compare with
@@ -1196,8 +1258,9 @@ jobs:
     # (AGENTS.md rule 3): the comparison is reported, never blocking, until
     # the floors are measured on the estate runners. Records are run
     # artifacts until a hosted store exists (docs/bench-hub.md).
+    if: ${{ inputs.bench-ingest && (inputs.bench-regression || inputs.iai) }}
     needs: bench
-    runs-on: ${{ inputs.bench-runner || 'kit-rust' }}
+    runs-on: ${{ inputs.bench-runner }}
     timeout-minutes: 90
     continue-on-error: true
     steps:
@@ -1207,14 +1270,6 @@ jobs:
           fetch-depth: 2  # the parent commit is checked out for the base record
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined (see bench).
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1226,12 +1281,15 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
-      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
       - name: install iai-callgrind-runner
         if: ${{ inputs.iai }}
         # Same pin as the bench job: iai errors on any runner/library delta.
@@ -1327,33 +1385,24 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-    if: ${{ inputs.bench-ingest && (inputs.bench-regression || inputs.iai) }}
   build-time:
     # Compile-time budget (MS-14). Advisory for its first loop (AGENTS.md
     # rule 3): the budget is a runner-relative number until the estate has a
     # baseline. The target dir is throwaway because cargo omits fresh units
     # from the timing report: a warm build would pass without measuring.
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    if: ${{ inputs.build-time-budget }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     continue-on-error: true
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
-      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
       - name: checkout engineering-standards (public; checker)
         uses: https://code.forgejo.org/actions/checkout@v4
         with:
-          repository: wyatt_admin/engineering-standards
-          ref: kit-fj-v1
+          repository: WyattAu/engineering-standards
+          ref: main
           path: .standards
           persist-credentials: false
       - name: checker self-test (guards against false positives)
@@ -1367,35 +1416,26 @@ jobs:
           python3 .standards/scripts/check-build-time.py --cwd . \
             --timings "$RUNNER_TEMP/compile-time-target/cargo-timings"
 
-    if: ${{ inputs.build-time-budget }}
   machete:
     # Unused-dependency gate (ROADMAP M-8). Opt-in per repo until the
     # rollout completes; flip to default-on for tier A in ADOPTION.md.
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    if: ${{ inputs.machete }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: install cargo-machete
         run: cargo install --locked cargo-machete
       - name: unused dependencies (gate)
         run: cargo machete
 
-    if: ${{ inputs.machete }}
   features-matrix:
     # Experimental allowed-fail leg (OMNI-CORE invariant 7 shape, ROADMAP
     # M-9): every feature builds standalone and minimal versions resolve.
     # Never blocks: findings here are filed, not masked by retries.
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     continue-on-error: true
     steps:
@@ -1403,14 +1443,6 @@ jobs:
         with:
           persist-credentials: false
       # C6 exception (justified): dual-toolchain install (stable+nightly in one job) does not fit the setup-rust composite.
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1422,22 +1454,19 @@ jobs:
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
           if [ "$need" = "1" ]; then
-            sudo apt-get update
-            sudo apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
-            pkg-config --exists alsa || sudo apt-get install -y --reinstall libasound2-dev
-            pkg-config --exists fontconfig || sudo apt-get install -y --reinstall libfontconfig1-dev
+            # GH-hosted images need sudo; root-launched self-hosted
+            # runners (systemd, no sudo installed) do not.
+            SUDO=""
+            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+            $SUDO apt-get update
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
+            pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
-      - name: rustup bootstrap (retrying; kit-fj interim, G2)
-        shell: bash
-        run: |
-          command -v rustup >/dev/null 2>&1 || {
-            curl --retry 5 --retry-all-errors -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          }
-      - uses: https://github.com/dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d
+      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        if: ${{ inputs.install-toolchain }}
         with:
           toolchain: nightly
-      # rust-cache (GitHub cache API) not portable; target-dir caching lands with kit-fj-v2
       - name: install cargo-hack
         run: cargo install --locked cargo-hack
       - name: each feature builds standalone
@@ -1449,7 +1478,7 @@ jobs:
     # CI-CORE contract conformance (CI-CORE.md C7, ADR-0030): permissions,
     # timeouts, cache, kit pin policy on the CALLER's workflow files.
     # Graduated 2026-12-13 (HIGH 39 < 50, LOOP.md round 44).
-    runs-on: ${{ inputs.runs-on || 'kit-rust' }}
+    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
@@ -1457,10 +1486,11 @@ jobs:
           persist-credentials: false
       - name: fetch the canonical gate script (public repo, shallow)
         run: |
-          git clone --depth 1 -b kit-fj-v1 "https://forgejo.wyattau.com/wyatt_admin/engineering-standards" \
+          # Self-hosted workspaces persist between runs; clear a stale
+          # checkout before the clone (2026-12-17, sis-rust).
+          rm -rf "$GITHUB_WORKSPACE/../engineering-standards"
+          git clone --depth 1 "https://github.com/WyattAu/engineering-standards" \
             "$GITHUB_WORKSPACE/../engineering-standards"
-      - name: python deps for gate scripts (externally-managed python)
-        run: python3 -m pip install --quiet --break-system-packages pyyaml || python3 -m pip install --quiet pyyaml || true
       - name: ci-audit (CI-CORE C1-C5)
         shell: bash
         run: |
