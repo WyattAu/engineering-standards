@@ -1,4 +1,4 @@
-# 0036: self-hosted runner scope, routing by repo variable, one workflow source
+# 0045: self-hosted runner scope, routing by repo variable, one workflow source
 
 - **Status**: Proposed
 - **Date**: 2026-12-15
