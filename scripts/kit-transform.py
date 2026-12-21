@@ -77,7 +77,10 @@ def validate(path):
                 errors.append(f'workflow_call inputs missing type (forgejo schema): {bad}')
         except Exception:
             pass
-    ls = text.splitlines(True)
+    ls = text.splitlines(True)    for n, l in enumerate(ls, 1):
+        if l.count('${{') != l.count('}}'):
+            errors.append(f'unbalanced expression braces at line {n}')
+
     for i, l in enumerate(ls):
         if l.rstrip('\n') == '        with:':
             j = i - 1
