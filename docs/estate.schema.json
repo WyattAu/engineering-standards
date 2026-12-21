@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "estate.yml registry",
+  "description": "Structural schema for the estate registry of record. Validated by scripts/check-estate-schema.py (stdlib subset validator). Unknown keys are tolerated on entries (additionalProperties) so the registry can grow; known keys are type-checked.",
+  "type": "object",
+  "required": [
+    "repos"
+  ],
+  "properties": {
+    "schema": {
+      "type": "integer"
+    },
+    "updated": {
+      "type": "string"
+    },
+    "owner": {
+      "type": "string"
+    },
+    "crates_io_user_id": {
+      "type": "integer"
+    },
+    "repos": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "area",
+          "status"
+        ],
+        "properties": {
+          "area": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "crates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "crates_planned": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "canonical_of": {
+            "type": [
+              "string",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "gated": {
+            "type": "boolean"
+          },
+          "docs": {
+            "type": "object"
+          },
+          "site": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          },
+          "_seen": {
+            "type": "object",
+            "properties": {
+              "last_push": {
+                "type": "string"
+              },
+              "fork": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
