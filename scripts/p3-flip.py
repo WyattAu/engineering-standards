@@ -25,7 +25,7 @@ def kit_inputs():
     return set(((on.get('workflow_call') or {}).get('inputs') or {}).keys())
 
 def scan():
-    rows = []
+    rows_by_repo = {}
     for wf in glob.glob(f'{EST}/*/.github/workflows/*.yml'):
         try:
             text = open(wf).read()
@@ -48,7 +48,11 @@ def scan():
                 withmap = dict(j.get('with') or {})
                 secrets = j.get('secrets') == 'inherit'
                 tier = str(withmap.get('tier', 'a'))
-        rows.append((tier or 'a', repo, withmap, secrets, err))
+        prev = rows_by_repo.get(repo)
+        # canonical caller wins: an existing parse beats an error; quality.yml beats others
+        if prev is None or (prev[4] and not err) or ('quality.yml' in wf and not prev[5].endswith('quality.yml')):
+            rows_by_repo[repo] = (tier or 'a', repo, withmap, secrets, err, wf)
+    rows = [r[:5] for r in rows_by_repo.values()]
     rows.sort(key=lambda r: (TIER_ORDER.get(r[0], 9), r[1]))
     return rows
 
