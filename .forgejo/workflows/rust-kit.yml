@@ -75,6 +75,7 @@ on:
         required: false
         default: "auto"
         type: string
+        type: string
       install-toolchain:
         description: "Install the Rust toolchain via dtolnay action. Set false where the runner image already pins rust (Forgejo, ADR-0035)"
         required: false
