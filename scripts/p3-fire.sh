@@ -50,6 +50,10 @@ fired=0; failed=0
 for repo in "${repos[@]}"; do
   d=~/"dev/src/github.com/WyattAu/$repo"
   [ -d "$d" ] || { echo "  SKIP $repo (no local clone)"; continue; }
+  # forgejo 17: inputs do not reach job-level runs-on expansion; the repo
+  # variable RUNNER_LABELS routes to the kit runners (ADR-0036 cohort note)
+  vcode=$(curl -s -m 15 -o /dev/null -w '%{http_code}' -X PUT -H "Authorization: token $TOK" -H "Content-Type: application/json" -d '{"value":"kit-rust"}' "http://$FTHOST/api/v1/repos/wyatt_admin/$repo/actions/variables/RUNNER_LABELS")
+  [ "$vcode" = "204" ] || curl -s -m 15 -o /dev/null -X POST -H "Authorization: token $TOK" -H "Content-Type: application/json" -d '{"value":"kit-rust"}' "http://$FTHOST/api/v1/repos/wyatt_admin/$repo/actions/variables/RUNNER_LABELS"
   mkdir -p "$d/.forgejo/workflows"
   cp "$WAVES/tier-$TIER/$repo.quality.yml" "$d/.forgejo/workflows/quality.yml"
   git -C "$d" add .forgejo && git -C "$d" commit -q -m "ci: forgejo caller on kit-fj-v2 (P3 tier-$TIER wave)" || true
