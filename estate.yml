@@ -4715,6 +4715,15 @@ repos:
       last_audit: "2026-12-10"
     _seen:
       last_push: "2026-12-11"
+  publish-kit:
+    area: dx
+    status: draft
+    notes: "Estate release orchestration: dependency-ordered publishing, rate-limit choreography, preflight."
+    crates:
+      - publish-kit
+    docs:
+      tier: k
+
   redis-kit:
     area: conc
     status: support
