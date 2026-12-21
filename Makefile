@@ -24,6 +24,7 @@ lint:
 	python3 scripts/check-llms-links.py llms.txt
 	python3 scripts/estate-yaml-lint.py estate.yml
 	python3 scripts/check-estate-schema.py
+	python3 scripts/check-gate-help.py
 	@for f in .github/workflows/*.yml; do python3 scripts/estate-yaml-lint.py "$$f" || exit 1; done
 
 survey:
