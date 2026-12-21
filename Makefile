@@ -5,7 +5,7 @@
 
 CRATE := .
 
-.PHONY: build test lint fmt fmt-check coverage contract trend ci
+.PHONY: build test lint fmt fmt-check coverage contract trend survey ci
 
 build:
 	python3 -m compileall -q scripts
@@ -24,6 +24,13 @@ lint:
 	python3 scripts/check-llms-links.py llms.txt
 	python3 scripts/estate-yaml-lint.py estate.yml
 	@for f in .github/workflows/*.yml; do python3 scripts/estate-yaml-lint.py "$$f" || exit 1; done
+
+survey:
+	# Estate-level analysis reports (each prints its own numbers).
+	python3 scripts/gate-roi.py
+	python3 scripts/check-cron-collisions.py --threshold 8 || true
+	python3 scripts/check-crate-duplication.py || true
+	python3 scripts/check-target-mount.py
 
 fmt:
 	python3 scripts/sweep-doc-style.py --write docs *.md

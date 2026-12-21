@@ -24,11 +24,11 @@ printed, never silently passed.
 
 | Metric | Value |
 |---|---|
-| Concerns listed | 67 |
-| With a standard | 59 |
-| With a machine check | 49 |
+| Concerns listed | 68 |
+| With a standard | 60 |
+| With a machine check | 50 |
 | Gated | 31 |
-| Advisory | 15 |
+| Advisory | 16 |
 | Declared only | 14 |
 | No standard | 7 |
 
