@@ -1,0 +1,26 @@
+# Incident -> gate map (#46). Every invariant that appears in an
+# estate-registries incident MUST appear here, mapped either to a gate that
+# would catch the recurrence or to an explicit no-gate verdict with a reason.
+# check-incident-gates.py fails on an unmapped invariant, so a new class of
+# incident cannot accumulate without someone deciding how it is prevented.
+
+invariants:
+  inv-target-hygiene:
+    gate: engineering-standards/scripts/check-target-mount.py
+    note: "real dir at ~/.cache/cargo-target is a regression; /tmp target reaping is janitor policy"
+
+  inv-config-single-source:
+    gate: engineering-standards/scripts/estate-yaml-lint.py
+    note: "one config per concern; duplicate-key lint plus the opencode-config nix check"
+
+  inv-envelope:
+    gate: estate-registries/tools/validate.py
+    note: "every persisted JSON validates its estate.data envelope kind"
+
+  inv-fleet-sync:
+    no_gate: "fleet state spans hosts and live services; a static gate would assert credentials and reachability it cannot prove (AGENTS.md rule 7: gates must be able to lie)"
+    mitigation: "sys-check hourly + the incident records themselves; drift is detected, not prevented"
+
+  inv-tooling-reality:
+    no_gate: "the invariant is 'verify the tool against reality', which is a practice, not a checkable artifact; each incident's derived rule names its own check where one exists"
+    mitigation: "PITFALLS.md recipes + actionlint/parse gates on every workflow edit"

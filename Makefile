@@ -32,6 +32,7 @@ survey:
 	python3 scripts/check-crate-duplication.py || true
 	python3 scripts/check-target-mount.py
 	python3 scripts/check-stuck-work.py || true
+	python3 scripts/check-incident-gates.py || true
 
 fmt:
 	python3 scripts/sweep-doc-style.py --write docs *.md
