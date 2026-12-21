@@ -67,6 +67,16 @@ def validate(path):
         yaml.safe_load(text)
     except yaml.YAMLError as e:
         errors.append(f'YAML: {e}')
+    else:
+        try:
+            doc = yaml.safe_load(text)
+            on = doc.get(True) or doc.get('on') or {}
+            inputs = (on.get('workflow_call') or {}).get('inputs') or {}
+            bad = [k for k, v in inputs.items() if v.get('type') not in ('string', 'boolean', 'number')]
+            if bad:
+                errors.append(f'workflow_call inputs missing type (forgejo schema): {bad}')
+        except Exception:
+            pass
     ls = text.splitlines(True)
     for i, l in enumerate(ls):
         if l.rstrip('\n') == '        with:':
