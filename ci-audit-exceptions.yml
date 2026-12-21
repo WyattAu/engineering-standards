@@ -46,7 +46,3 @@ exceptions:
     reason: "OS-matrix gate with storytold/craft-fonts sibling checkout, Linux GUI system deps (egui/winit/rfd) and required render oracles; evaluated 2026-12-15, kit provisioning is Linux-only and these steps are repo-owned (ldir precedent)"
     revisit: "only if the kit gains a sibling-checkout or per-OS provisioning input"
 
-  - repo: telemetry-init
-    codes: [ci-permissions, ci-timeout]
-    reason: "main is mid-rebase with another session's release work; the fix is committed as ci-core-stragglers backup pending their integration"
-    revisit: "when telemetry-init main integrates the ci-core-stragglers branch"
