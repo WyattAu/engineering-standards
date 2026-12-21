@@ -25,7 +25,7 @@ manifest; none needs a new meta-standard.
 | Documentation | covered | SPEC-CORE; DOC-STYLE; PRESENT; `DECISIONS.md` DC-1..DC-8 | gated |
 | Best practices | covered | PATTERN-CORE (176 constructs, 12 refusals, 25 baseline, 31-node graph) | router + review |
 | Data representation | partial | `docs/data-envelope.md` rules 1..7 (persistence); `docs/NUMERIC-STANDARD.md` NS-1..NS-27 (numbers) | declared + exemplars |
-| Data storage | gap | Placement only in fleet instructions (`/fast` for volatile state) and kit substrate; no concern row | none |
+| Data storage | partial | `inv-target-hygiene` (estate-registries EP-4), `docs/data-envelope.md` rule 7, and FORMAT §Placement; still no index row of its own | review |
 | Color schemes | covered | `DESIGN.md` DS-1..DS-19; `scripts/check-design-tokens.py` | gated |
 | Data formats | partial | estate.data envelope for durable state only; no interchange policy | review |
 | File formats | gap | No concern row | none |
@@ -41,14 +41,14 @@ manifest; none needs a new meta-standard.
 | Modularization definition | partial | `docs/layers.md` + OMNI-CORE 3 (monorepo-first) + module-governance skill; no ladder definition | advisory |
 | Dictionary | covered | `estate-registries/ontology/terms.json` + EP-6 (one term, one home) | build gate |
 
-Tally: 9 covered, 6 partial, 5 gaps.
+Tally: 9 covered, 7 partial, 4 gaps.
 
 ## Gap register
 
 | Concern | Proposed id | Proposal | Target evidence class |
 |---|---|---|---|
 | File and data format selection | FORMAT `FM-1..` | `docs/FORMAT-STANDARD.md`: durable state -> estate.data JSON; docs -> Markdown; specs -> SPEC.md; config -> TOML; interchange -> JSON; tabular export -> CSV/Parquet; logs -> line JSON or text; YAML only where a tool demands it | GATE (walker + review) |
-| Storage placement | STORAGE `ST-1..` | `docs/STORAGE-STANDARD.md`: runtime state under the component state dir; volatile compute on `/fast`; relational via sql-kit; caches ttl-scoped; one file per kind | REVIEW + MEASURE |
+| Storage placement | STORAGE `ST-1..` | Folded into `docs/FORMAT-STANDARD.md` §Placement: the invariant is `inv-target-hygiene`; do not mint a second address | REVIEW |
 | Repo constraints manifest | CONSTRAINTS `CN-1..` | `CONSTRAINTS.md` per repo: adopted canons with pins, local invariants, forbidden operations, each line machine-checkable | GATE (pin check) |
 | Delivery cycle | DELIVERY `DL-1..` | `docs/DELIVERY-STANDARD.md`: default cycle (intent -> plan -> failing test -> implement -> verify -> review -> gated commit) and when orch-*, blueprint, and plan-ledger apply | REVIEW |
 | Roadmap document | SC-12 (proposed) | A section in SPEC-CORE, not a new canon: roadmap = milestones + plan-ledger pointer, status-stamped | REVIEW |

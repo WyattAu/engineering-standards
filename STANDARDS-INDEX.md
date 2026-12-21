@@ -24,12 +24,12 @@ printed, never silently passed.
 
 | Metric | Value |
 |---|---|
-| Concerns listed | 68 |
-| With a standard | 60 |
+| Concerns listed | 71 |
+| With a standard | 63 |
 | With a machine check | 50 |
 | Gated | 31 |
 | Advisory | 16 |
-| Declared only | 14 |
+| Declared only | 17 |
 | No standard | 7 |
 
 The enforcement rows (gated + advisory + declared + none) sum to the
@@ -54,6 +54,8 @@ assertion this index exists to prevent.
 | Duplicate major versions | docs/ | no two majors | scripts/check-duplicate-majors.py | gated | kit repos |
 | Licensing compliance | REUSE.toml | REUSE 3.3 | tool:reuse lint | gated | 1/125 checkouts carry REUSE.toml |
 | Whether third-party code may enter the estate | ADOPTION.md | AD-1..AD-9 | scripts/check-adoption.py | advisory | 25 candidates, 1 adopted (2026-11-09) |
+| Artifact format and field representation | docs/FORMAT-STANDARD.md | FM-1..FM-12 | none | declared | 0 repos (2026-12-21) |
+| Repo constraints manifest | docs/CONSTRAINTS-STANDARD.md | CN-1..CN-10 | none | declared | 0 repos (2026-12-21) |
 
 ## Supply chain and releases
 
@@ -140,6 +142,7 @@ assertion this index exists to prevent.
 | SECURITY.md | REPO-HYGIENE.md | RH-1 (OMNI-CORE 8) | scripts/check-hygiene.py | gated | 65/125 (estate sample) |
 | Issue and PR templates | REPO-HYGIENE.md | RH-3, RH-4 (OMNI-CORE 8) | scripts/check-hygiene.py | gated | 17/125, 16/125 (estate sample) |
 | Commit convention and signing | COMMITS.md | CS-1..CS-9 | scripts/check-commits.py | advisory | 15 findings/6 commits, 0 signed (2026-11-09) |
+| Delivery cycle and scale variants | docs/DELIVERY-STANDARD.md | DL-1..DL-12 | none | declared | 0 repos (2026-12-21) |
 
 ## How the numbers move
 
