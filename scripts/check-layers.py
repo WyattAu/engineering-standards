@@ -177,6 +177,11 @@ def main() -> int:
         default=str(Path(__file__).with_name("estate-tiers.json")),
         help="authoritative crate -> tier table for dependency lookups",
     )
+    parser.add_argument(
+        "--graph",
+        default="",
+        help="write the workspace dependency graph (JSON: nodes with tier, edges) here",
+    )
     args = parser.parse_args()
 
     estate = load_estate_list(Path(args.estate_list))
@@ -189,6 +194,20 @@ def main() -> int:
     by_id = {p["id"]: p for p in meta["packages"]}
     by_name = packages_by_name(meta)
     proc_macros = proc_macro_packages(meta)
+
+    if args.graph:
+        import json as _json
+        names = {p["id"]: p["name"] for p in meta["packages"]}
+        nodes = sorted({p["name"] for p in meta["packages"]} |
+                       {d["name"] for p in meta["packages"] for d in p["dependencies"]})
+        edges = sorted({(names[p["id"]], d["name"]) for p in meta["packages"]
+                        for d in p["dependencies"] if d.get("kind") != "dev"})
+        Path(args.graph).write_text(_json.dumps({
+            "repo": Path(args.cwd).resolve().name,
+            "nodes": [{"name": n, "tier": tier_table.get(n)} for n in nodes],
+            "edges": [{"from": a, "to": b} for a, b in edges],
+        }, indent=1) + "\n")
+        print(f"graph: {len(nodes)} nodes, {len(edges)} edges -> {args.graph}")
 
     def tier_of_dep(dep_name: str) -> str | None:
         """Tier of an estate dependency: tiers table first (authoritative),
