@@ -607,7 +607,7 @@ jobs:
         run: |
           set -euo pipefail
           HDR="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
-          git -c "http.extraheader=$HDR" clone -q --depth=1 -b main "$GITHUB_SERVER_URL/WyattAu/engineering-standards.git" .standards
+          git -c "http.extraheader=$HDR" clone -q --depth=1 -b main "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/engineering-standards.git" .standards
       # A forgotten exemption update is the estate's most frequent CI red: any
       # dependency change can leave a package uncovered, and cargo-vet reports
       # it as one line per crate with no hint at the fix. This wraps the same
@@ -664,7 +664,7 @@ jobs:
         run: |
           set -euo pipefail
           HDR="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
-          git -c "http.extraheader=$HDR" clone -q --depth=1 -b main "$GITHUB_SERVER_URL/WyattAu/engineering-standards.git" .standards
+          git -c "http.extraheader=$HDR" clone -q --depth=1 -b main "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/engineering-standards.git" .standards
       - name: estate layer check (no upward deps)
         run: |
           python3 .standards/scripts/check-layers.py \
@@ -721,7 +721,7 @@ jobs:
         run: |
           set -euo pipefail
           HDR="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
-          git -c "http.extraheader=$HDR" clone -q --depth=1 -b main "$GITHUB_SERVER_URL/WyattAu/engineering-standards.git" .standards
+          git -c "http.extraheader=$HDR" clone -q --depth=1 -b main "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/engineering-standards.git" .standards
       - name: feature-compatibility check
         run: |
           python3 .standards/scripts/check-features.py --cwd .
@@ -1570,7 +1570,7 @@ jobs:
         run: |
           set -euo pipefail
           HDR="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
-          git -c "http.extraheader=$HDR" clone -q --depth=1 -b main "$GITHUB_SERVER_URL/WyattAu/engineering-standards.git" .standards
+          git -c "http.extraheader=$HDR" clone -q --depth=1 -b main "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/engineering-standards.git" .standards
       - name: checker self-test (guards against false positives)
         if: ${{ inputs.build-time-budget }}
         run: python3 .standards/scripts/test-check-build-time.py
