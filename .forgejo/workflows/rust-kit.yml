@@ -1024,7 +1024,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: checkout (plain git)
-        if: ${{ inputs.miri }}
+        if: ${{ inputs.miri && hashFiles('src/lib.rs') != '' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -1042,11 +1042,11 @@ jobs:
       # The miri leg runs on nightly, so the toolchain step (not
       # rust-cache, which has no such inputs) installs nightly + miri.
       - name: install nightly + miri (rustup)
-        if: ${{ inputs.install-toolchain }} && ${{ inputs.miri }}
+        if: ${{ inputs.install-toolchain }} && ${{ inputs.miri && hashFiles('src/lib.rs') != '' }}
         shell: bash
         run: rustup toolchain install nightly --profile minimal --component miri
       - name: provision Linux build headers (ALSA, fontconfig)
-        if: runner.os == 'Linux' && ${{ inputs.miri }}
+        if: runner.os == 'Linux' && ${{ inputs.miri && hashFiles('src/lib.rs') != '' }}
         shell: bash
         run: |
           need=0
@@ -1066,7 +1066,7 @@ jobs:
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - name: miri (lib tests)
-        if: ${{ inputs.miri }}
+        if: ${{ inputs.miri && hashFiles('src/lib.rs') != '' }}
         env:
           MIRIFLAGS: ${{ inputs.miri-flags }}
         run: cargo +nightly miri test --lib $PKG_FLAG $EXCLUDE_FLAG
@@ -1310,7 +1310,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: checkout (plain git)
-        if: ${{ inputs.bench-regression }}
+        if: ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -1326,7 +1326,7 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - name: provision Linux build headers (ALSA, fontconfig)
-        if: runner.os == 'Linux' && ${{ inputs.bench-regression }}
+        if: runner.os == 'Linux' && ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
         shell: bash
         run: |
           need=0
@@ -1346,18 +1346,18 @@ jobs:
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - name: install iai-callgrind-runner
-        if: ${{ inputs.iai }} && ${{ inputs.bench-regression }}
+        if: ${{ inputs.iai }} && ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
         # Pin = the estate machine runner version (0.16.1): iai-callgrind
         # errors on ANY runner/library version delta, so CI and local must
         # agree. Bump together with the iai-callgrind locks (num-kit, ds-kit).
         run: cargo install --locked --version 0.16.1 iai-callgrind-runner
       - name: budget file syntax gate (M-5/M-6)
-        if: ${{ inputs.budgets }} && ${{ inputs.bench-regression }}
+        if: ${{ inputs.budgets }} && ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
         run: |
           git clone --depth 1 https://github.com/WyattAu/engineering-standards "$RUNNER_TEMP/.standards-budgets"
           python3 "$RUNNER_TEMP/.standards-budgets/scripts/check-budgets.py" --cwd .
       - name: iai benches (counter regressions gate; ADR-0022)
-        if: ${{ inputs.iai }} && ${{ inputs.bench-regression }}
+        if: ${{ inputs.iai }} && ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
         # Tee keeps the gate: bash runs with -o pipefail, so cargo's exit
         # status survives the pipe. The captured text is the bench-ingest
         # job's iai input when bench-ingest is on.
@@ -1366,10 +1366,10 @@ jobs:
           IAI_CALLGRIND_RUNNER="$HOME/.cargo/bin/iai-callgrind-runner" \
             cargo bench $PKG_FLAG 2>&1 | tee bench-iai.txt
       - name: criterion benches (wall-clock visibility, never a gate; ADR-0022)
-        if: ${{ inputs.bench-regression }} && ${{ inputs.bench-regression }}
+        if: ${{ inputs.bench-regression && hashFiles('benches/**') != '' }} && ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
         run: cargo bench $PKG_FLAG $EXCLUDE_FLAG -- --save-baseline ci || true
       - name: publish bench-criterion (generic packages)
-        if: ${{ inputs.bench-ingest && inputs.bench-regression }} && ${{ inputs.bench-regression }}
+        if: ${{ inputs.bench-ingest && inputs.bench-regression && hashFiles('benches/**') != '' }} && ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -1378,7 +1378,7 @@ jobs:
           tar -czf "/tmp/bench-criterion.tgz" -C "$CARGO_TARGET_DIR" criterion
           curl -fsSf --user "ci:$GITHUB_TOKEN" --upload-file "/tmp/bench-criterion.tgz" "$PKG"
       - name: publish bench-iai (generic packages)
-        if: ${{ inputs.bench-ingest && inputs.iai }} && ${{ inputs.bench-regression }}
+        if: ${{ inputs.bench-ingest && inputs.iai }} && ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -1442,7 +1442,7 @@ jobs:
         # deliberately with the input contract (docs/bench-hub.md).
         run: cargo install --locked --git https://github.com/WyattAu/bench-hub --rev 0fd095186158a16aea208e4766cba8fed4883d0c bench-hub
       - name: fetch bench-criterion (generic packages)
-        if: ${{ inputs.bench-regression }} && ${{ inputs.bench-ingest }}
+        if: ${{ inputs.bench-regression && hashFiles('benches/**') != '' }} && ${{ inputs.bench-ingest }}
         shell: bash
         run: |
           set -euo pipefail
@@ -1462,7 +1462,7 @@ jobs:
       - name: ingest head record
         if: ${{ inputs.bench-ingest }}
         env:
-          HAS_CRITERION: ${{ inputs.bench-regression }}
+          HAS_CRITERION: ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
           HAS_IAI: ${{ inputs.iai }}
         run: |
           set -euo pipefail
@@ -1480,7 +1480,7 @@ jobs:
       - name: measure parent commit, ingest base, compare
         if: ${{ inputs.bench-ingest }}
         env:
-          HAS_CRITERION: ${{ inputs.bench-regression }}
+          HAS_CRITERION: ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
           HAS_IAI: ${{ inputs.iai }}
         run: |
           set -euo pipefail
