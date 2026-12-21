@@ -61,6 +61,16 @@ on:
         required: false
         default: ""
         type: string
+      shard-index:
+        description: "Test shard index (0-based) for nextest --partition hash:index/count; empty = no sharding"
+        required: false
+        default: ""
+        type: string
+      shard-count:
+        description: "Total test shards (pair with shard-index)"
+        required: false
+        default: ""
+        type: string
       runs-on:
         description: "Runner labels override. Resolution: this input > repo variable RUNNER_LABELS > ubuntu-latest (so one kit file serves GitHub-hosted and Forgejo runners)"
         required: false
@@ -387,7 +397,8 @@ jobs:
         if: ${{ inputs.all-features }}
         run: |
           ${{ inputs.test-env }} ${{ inputs.xvfb && 'xvfb-run -a ' || '' }}cargo test --all-features --no-run $PKG_FLAG
-          ${{ inputs.test-env }} ${{ inputs.xvfb && 'xvfb-run -a ' || '' }}cargo nextest run --all-features --retries 1 --no-tests=warn $PKG_FLAG $EXCLUDE_FLAG
+          ${{ inputs.test-env }} ${{ inputs.xvfb && 'xvfb-run -a ' || '' }}cargo nextest run --all-features --retries 1 --no-tests=warn $PKG_FLAG $EXCLUDE_FLAG \
+            ${{ inputs.shard-index != '' && inputs.shard-count != '' && format('--partition hash:{0}/{1}', inputs.shard-index, inputs.shard-count) || '' }}
       - name: doctests (nextest does not run these)
         if: ${{ inputs.all-features }}
         shell: bash

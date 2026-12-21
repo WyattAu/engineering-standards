@@ -77,6 +77,10 @@ jobs:
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # estate canonical pin
         with:
           subject-path: "*.cdx.json"
+      - name: verify SBOM attestation (consume what we produce)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh attestation verify *.cdx.json --repo "${{ github.repository }}"
 
   publish:
     needs: [gate, sbom]
