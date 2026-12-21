@@ -1317,7 +1317,7 @@ jobs:
         run: cargo check --locked --target thumbv7em-none-eabihf --no-default-features $PKG_FLAG $EXCLUDE_FLAG
 
   bench:
-    runs-on: ${{ inputs.bench-runner || inputs.runner || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.bench-runner || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - name: checkout (plain git)
@@ -1405,7 +1405,7 @@ jobs:
     # the floors are measured on the estate runners. Records are run
     # artifacts until a hosted store exists (docs/bench-hub.md).
     needs: bench
-    runs-on: ${{ inputs.bench-runner || inputs.runner || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.bench-runner || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 90
     continue-on-error: true
     steps:
