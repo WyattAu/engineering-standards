@@ -1,8 +1,10 @@
 # LEAN-PKG: Lean proof packages (packaging, rigor, reuse)
 
-> **Status: PROPOSED (v0.1.0, 2026-11-23).** Established when the estate
-> extracted `clawdius-spec` from `clawdius` and unified the toolchain
-> baseline at v4.35.0 (game-spec, clawdius-spec).
+> **Status: PROPOSED (v0.2.0, 2026-12-21).** v0.1.0 established the
+> package model when the estate extracted `clawdius-spec` from `clawdius`
+> and unified the toolchain baseline at v4.35.0 (game-spec,
+> clawdius-spec). v0.2.0 adds elaboration isolation (LP-9..LP-13): the
+> proof layer is a rebuild graph, not just a packaging unit.
 
 | Field | Value |
 |---|---|
@@ -23,6 +25,34 @@ one Rust repo, invisible to its sibling worktrees and unindexable by
 Reservoir; one module (`TestFold.lean`) was not built by any lib target
 and had gone unverified. Proof logic duplicated the failure mode the
 estate already fixed for Rust crates.
+
+## The rebuild unit
+
+A Lake package is the reuse unit; a **module** is the re-elaboration
+unit. Editing any line of a module re-elaborates that whole module, and
+any change to its olean invalidates every module that imports it,
+transitively. Semantic equivalence does not help: proof irrelevance is a
+property of the logic, not of Lake's content-hash invalidation, so the
+build cannot see that only a proof term changed while its statement
+stayed identical.
+
+The invariant the estate targets is therefore: one edit re-elaborates
+exactly one module, plus the modules that depend on its *interface*. A
+proof edit re-elaborates one module. A statement edit is a breaking
+change and may re-elaborate everything downstream.
+
+Measured 2026-12-21 with `scripts/lean-import-graph.py`:
+
+| Package | Modules | Internal import edges | Worst cascade |
+|---|---|---|---|
+| `clawdius-spec` | 23 | 0 | 0 (every edit is one module) |
+| `game-spec` | 3 | 3 | 2 |
+| `morph` | 333 | 692 | 215 (65% of the package rebuilds when `Morph.Core` changes) |
+
+`morph` also carries 80 modules over 400 lines (38 over 800, 9 over
+2000). Its proof layer is 32 modules and 40,581 lines: 23 of them over
+400 lines, 7 over 2000, worst `Morph.Proofs.Branch.LoopBodyRun` at 4466.
+Isolation is a property of structure, not of care.
 
 ## Requirements
 
@@ -117,6 +147,82 @@ indexes it correctly. Adoption is measured by the package appearing in
 Evidence: `MEASURE` at the next estate review: record indexed/not per
 package with the query date.
 
+### LP-9 Interface/proof split (GATE)
+
+A proof module MUST NOT be imported by a module outside the proof layer
+or the test layer. The proof layer is any module under a `Proofs/`
+directory or named `proof_*`. Downstream code (including another proof
+domain) imports the interface module: the module that states the
+definitions and theorem statements. The proof module that proves them is
+a leaf.
+
+The interface is the package's public claim surface. Changing a
+statement is a breaking change: it MUST be visible as a statement diff
+in the PR, never smuggled inside a proof edit.
+
+Evidence: `scripts/check-lean-pkg.py` parses the import graph and fails
+when a non-proof module imports a proof module.
+
+### LP-10 Module budget (GATE)
+
+One module is one re-elaboration unit, so size is cost. A proof module
+MUST be at most 400 lines; any module MUST be at most 800 lines. Split by
+theorem family, not by moving comments. An over-budget module is a defect
+even when it builds: every later edit pays the whole file again.
+
+Evidence: `scripts/check-lean-pkg.py --max-proof-lines/--max-lines`
+reports over-budget modules. The measured backlog is recorded in the
+migration table, not excused.
+
+### LP-11 Import minimality and capstone quarantine (GATE)
+
+- A module MUST NOT import its own package umbrella root (the library
+  name itself): the umbrella couples it to the whole package.
+- An aggregator (a proof module importing 5 or more proof modules) MUST
+  NOT be imported by another proof module. Aggregators are capstones:
+  they sit at the top of the DAG and nothing sits above them.
+- A proof module MUST NOT import another proof domain's module (domain =
+  first path component under `Proofs/`). A fact shared across domains
+  moves to an interface module or a shared proof package (LP-13).
+
+Evidence: `scripts/check-lean-pkg.py`.
+
+### LP-12 Affected-set CI and olean cache (GATE)
+
+CI MUST build the affected set: changed modules plus their transitive
+importers, computed by `scripts/lean-import-graph.py --changed`. Under
+LP-9 a proof edit has an empty importer set, so it builds exactly the
+edited module. CI MUST also cache `.lake/build` keyed by the
+`lean-toolchain` pin and the dependency revs (`lake-manifest.json`): an
+olean built under a different toolchain or dependency pin is not the
+same olean.
+
+A full rebuild on every pull request is a defect: it spends exactly the
+elaboration LP-9 and LP-10 exist to avoid.
+
+Evidence: the workflow contains the affected-set computation and a cache
+step keyed on toolchain plus manifest; the oracle reports a missing one.
+
+### LP-13 Shared proofs are published packages (REVIEW, MEASURE)
+
+A proof needed by two or more repositories MUST live in its own Lake
+package: one implementation, many consumers, exactly like a crate. It is
+named `<domain>-spec` or `<domain>-proofs`, carries LP-1 metadata, a
+README `## Consuming` section, `v`-prefixed tag pins (LP-7), and is
+published to Reservoir when public. Copying a proof module between
+repositories is a defect; so is a consumer pinned to a branch.
+
+Catalog (the registry of shared proofs):
+
+| Package | Toolchain | Consumers | Pinned rev |
+|---|---|---|---|
+| clawdius-spec | v4.35.0 | clawdius, clawdius-driver, clawdius-maint | v0.2.0 |
+| game-spec | v4.35.0 | none yet (Reservoir-indexable) | v0.1.0 |
+
+Evidence: `REVIEW` of the catalog; `scripts/check-lean-pkg.py` requires
+the README section on `*-spec`/`*-proofs` packages and exact pins on git
+requires; `MEASURE` at estate review: package indexed on Reservoir.
+
 ## Exceptions
 
 Declared per package in its AGENTS.md, owned by the package owner, dated,
@@ -136,3 +242,8 @@ merge to main).
 | morph → v4.35.0 | morph loop | pending (WIP freeze) |
 | sys-check drift scan live | 2026-11-23 | PR open |
 | Reservoir indexing visible | next crawl | pending |
+| `lean-import-graph.py` in canon (LP-9/10/12 support) | 2026-12-21 | ✓ |
+| LP-9..LP-13 PROPOSED | 2026-12-21 | ✓ |
+| morph affected-set CI + olean cache (LP-12) | morph loop | pending (full rebuild today) |
+| morph proof layer: 23 modules over 400 lines (LP-10) | morph loop | pending (measured 2026-12-21) |
+| morph proof imports by non-proof modules (LP-9) | morph loop | pending (measured 2026-12-21) |
