@@ -65,6 +65,18 @@ Examples: `fetch-kit`, `telemetry-init`, `worker-kit`, `scim-kit`,
    mechanism. If a dependency direction is wrong, restructure: split the
    crate, move the shared code down a layer, or invert the dependency with a
    trait.
+6. **The unit ladder.** Code is organized in four nested units, each with one
+   owning concern: a *module* is a boundary inside a crate (`mod`, a file or a
+   directory); a *package* is a `Cargo.toml` unit and the unit of build and
+   test; a *crate* is a published unit with a public API and the unit of reuse;
+   a *repo* is the unit of CI, release, and consistency (OMNI-CORE 3: repo =
+   unit of consistency, package = unit of reuse). A unit moves up the ladder
+   only when the concern changes owner: module to package when it needs its own
+   build and test boundary; package to crate when EP-3 fires (>= 3 consumers,
+   understood variation, kit catalog checked); crate to repo when its CI or
+   release cycle diverges from the workspace, and monorepo-first keeps it in
+   the workspace otherwise. A crate with one consumer is refused
+   (PATTERN-CORE R1).
 
 ## Declaring a crate's layer
 
