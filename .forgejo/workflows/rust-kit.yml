@@ -492,7 +492,6 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: checkout (plain git)
-        if: ${{ inputs.install-toolchain }}
         shell: bash
         run: |
           set -euo pipefail
@@ -537,7 +536,6 @@ jobs:
             git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - name: checkout (plain git)
-        if: ${{ inputs.install-toolchain }}
         shell: bash
         run: |
           set -euo pipefail
