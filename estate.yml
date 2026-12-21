@@ -450,12 +450,6 @@ repos:
     notes: "Registry-gap analysis: scrapes international company registries (UK Companies House bulk/API and Brazil CNPJ open data implemented; NL/NZ/US/JP/FR/AU/CA/ES planned; DE/IN/SG compliance-gated), finds NACE-division buckets underrepresented in the UK vs abroad (per-million penetration, multi-registry corroboration), mines business models from gap exemplars, and ranks UK feasibility on 7 weighted rubric metrics (legality .25 requires citations; combined = weighted sum, weights-hash stamped). Rust pipeline + Python scrapers; estate.data manifests on all raw pulls. Lives on the private Forgejo (forgejo.wyattau.com/WyattAu/reggap), not GitHub. Registered on sight 2026-12-11."
     crates: []
 
-  streamformer-mcp:
-    area: dx
-    status: infra
-    notes: "streamformer MCP server; lives on the private Forgejo (forgejo.wyattau.com/wyatt/streamformer-mcp). Registered on sight 2026-12-15 (ADR-0043)."
-    crates: []
-
   Ayos:
     area: app
     status: client
@@ -541,47 +535,6 @@ repos:
     status: dormant
     notes: "Local-only experiment, no origin remote. Registered on sight 2026-12-15 (ADR-0043)."
     crates: []
-  estate-spread-audit:
-    area: dx
-    status: dormant
-    notes: "Local-only estate spread audit tooling, no origin remote. Registered on sight 2026-12-15 (ADR-0043)."
-    crates: []
-  rmcp-wasm:
-    area: research
-    status: dormant
-    notes: "Local-only wasm port fork of rmcp, no origin remote. Registered on sight 2026-12-15 (ADR-0043)."
-    crates: []
-  sqlx-core-wasm:
-    area: research
-    status: dormant
-    notes: "Local-only wasm port fork of sqlx-core, no origin remote. Registered on sight 2026-12-15 (ADR-0043)."
-    crates: []
-  sqlx-macros-core-wasm:
-    area: research
-    status: dormant
-    notes: "Local-only wasm port fork of sqlx-macros-core, no origin remote. Registered on sight 2026-12-15 (ADR-0043)."
-    crates: []
-  src:
-    area: research
-    status: dormant
-    notes: "Local-only scratch directory, no origin remote. Registered on sight 2026-12-15 (ADR-0043); candidate for deletion."
-    crates: []
-  tachyon-plugins:
-    area: research
-    status: dormant
-    notes: "Local-only Tachyon plugin experiments, no origin remote. Registered on sight 2026-12-15 (ADR-0043)."
-    crates: []
-  tokio-wasm:
-    area: research
-    status: dormant
-    notes: "Local-only wasm port fork of tokio, no origin remote. Registered on sight 2026-12-15 (ADR-0043)."
-    crates: []
-  fetchkit:
-    area: net
-    status: dormant
-    notes: "Pre-rename checkout of fetch-kit (same README; crates.io name is fetch-kit, GitHub WyattAu/fetchkit remains). Superseded by fetch-kit. Registered on sight 2026-12-15 (ADR-0043)."
-    crates: []
-
   standards-mcp:
     area: dx
     status: support
