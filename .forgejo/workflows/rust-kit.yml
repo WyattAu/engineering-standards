@@ -70,6 +70,7 @@ on:
         description: "Runner labels override. Resolution: this input > repo variable RUNNER_LABELS > ubuntu-latest (so one kit file serves GitHub-hosted and Forgejo runners)"
         required: false
         default: ""
+        type: string
       depth:
         description: "Gate depth slice (ADR-0036): auto = fast lane on push/PR + deep lane on schedule; fast or deep force the lane. Deep = miri/kani/coverage/loom/bench."
         required: false
