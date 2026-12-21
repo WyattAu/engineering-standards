@@ -6,6 +6,27 @@
 # WyattAu shared kit CI — the gate matrix.
 # Called from each kit repo:
 #   jobs:
+  inputs-audit:
+    # TEMPORARY (kit-fj-v2 verification): dumps the runner-side view of the
+    # inputs context — forgejo 17 evaluates hyphenated identifiers
+    # inconsistently between expansion and step guards. Remove once the
+    # expression semantics are pinned (ADR-0036 cohort note).
+    runs-on: ${{ inputs.runner || inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - name: dump inputs
+        shell: bash
+        run: |
+          echo "INPUTS: ${{ toJSON(inputs) }}"
+          echo "VARS: ${{ toJSON(vars) }}"
+          echo "EVENT: ${{ forgejo.event_name }} / ${{ github.event_name }}"
+      - name: hyphen probe (dot vs bracket)
+        shell: bash
+        run: |
+          echo "dot:      [${{ inputs.install-toolchain }}]"
+          echo "bracket:  [${{ inputs['install-toolchain'] }}]"
+          echo "dot-wasm: [${{ inputs.wasm-targets }}]"
+          echo "brk-wasm: [${{ inputs['wasm-targets'] }}]"
 #     quality:
 #       uses: WyattAu/engineering-standards/.github/workflows/rust-kit.yml@kit-v1
 #       with:
