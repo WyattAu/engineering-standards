@@ -70,6 +70,10 @@ on:
         description: "Runner labels override. Resolution: this input > repo variable RUNNER_LABELS > ubuntu-latest (so one kit file serves GitHub-hosted and Forgejo runners)"
         required: false
         default: ""
+      depth:
+        description: "Gate depth slice (ADR-0036): auto = fast lane on push/PR + deep lane on schedule; fast or deep force the lane. Deep = miri/kani/coverage/loom/bench."
+        required: false
+        default: "auto"
         type: string
       install-toolchain:
         description: "Install the Rust toolchain via dtolnay action. Set false where the runner image already pins rust (Forgejo, ADR-0035)"
@@ -789,8 +793,10 @@ jobs:
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - name: install cargo-llvm-cov
+        if: ${{ (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }}
         run: cargo install --locked cargo-llvm-cov
       - name: coverage (tier threshold)
+        if: ${{ (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }}
         # Inputs arrive as environment variables, never interpolated into the
         # script text: `${{ }}` in a `run:` body is executed as shell (zizmor
         # template-injection, error-class, fixed in loop 30). Arguments are
@@ -962,7 +968,7 @@ jobs:
     continue-on-error: true
     steps:
       - name: checkout (plain git)
-        if: ${{ inputs.loom }}
+        if: ${{ inputs.loom  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         shell: bash
         run: |
           set -euo pipefail
@@ -978,7 +984,7 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - name: provision Linux build headers (ALSA, fontconfig)
-        if: runner.os == 'Linux' && ${{ inputs.loom }}
+        if: runner.os == 'Linux' && ${{ inputs.loom  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         shell: bash
         run: |
           need=0
@@ -998,7 +1004,7 @@ jobs:
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - name: loom models
-        if: ${{ inputs.loom }}
+        if: ${{ inputs.loom  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         env:
           LOOM_ARGS: ${{ inputs.loom-args }}
           LOOM_MAX_PREEMPTIONS: ${{ inputs.loom-max-preemptions }}
@@ -1024,7 +1030,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: checkout (plain git)
-        if: ${{ inputs.miri && hashFiles('src/lib.rs') != '' }}
+        if: ${{ inputs.miri && hashFiles('src/lib.rs') != ''  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         shell: bash
         run: |
           set -euo pipefail
@@ -1042,11 +1048,11 @@ jobs:
       # The miri leg runs on nightly, so the toolchain step (not
       # rust-cache, which has no such inputs) installs nightly + miri.
       - name: install nightly + miri (rustup)
-        if: ${{ inputs.install-toolchain }} && ${{ inputs.miri && hashFiles('src/lib.rs') != '' }}
+        if: ${{ inputs.install-toolchain }} && ${{ inputs.miri && hashFiles('src/lib.rs') != ''  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         shell: bash
         run: rustup toolchain install nightly --profile minimal --component miri
       - name: provision Linux build headers (ALSA, fontconfig)
-        if: runner.os == 'Linux' && ${{ inputs.miri && hashFiles('src/lib.rs') != '' }}
+        if: runner.os == 'Linux' && ${{ inputs.miri && hashFiles('src/lib.rs') != ''  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         shell: bash
         run: |
           need=0
@@ -1066,7 +1072,7 @@ jobs:
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - name: miri (lib tests)
-        if: ${{ inputs.miri && hashFiles('src/lib.rs') != '' }}
+        if: ${{ inputs.miri && hashFiles('src/lib.rs') != ''  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         env:
           MIRIFLAGS: ${{ inputs.miri-flags }}
         run: cargo +nightly miri test --lib $PKG_FLAG $EXCLUDE_FLAG
@@ -1079,7 +1085,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: checkout (plain git)
-        if: ${{ inputs.kani }}
+        if: ${{ inputs.kani  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         shell: bash
         run: |
           set -euo pipefail
@@ -1091,7 +1097,7 @@ jobs:
             git -c "http.extraheader=$HDR" fetch -q --depth=1 origin "$GITHUB_REF_NAME"
           git checkout -q --detach FETCH_HEAD
       - name: install + run kani (crates.io)
-        if: ${{ inputs.kani }}
+        if: ${{ inputs.kani  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         shell: bash
         env:
           KANI_VERSION: ${{ inputs.kani-version }}
@@ -1106,7 +1112,7 @@ jobs:
           cargo kani setup
           cargo kani $KANI_ARGS
       - name: no-tracked-build-artifacts guard
-        if: ${{ inputs.kani }}
+        if: ${{ inputs.kani  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         run: |
           if git ls-files --error-unmatch .cargo/config.toml >/dev/null 2>&1; then
             echo "::error::committed .cargo/config.toml (accessctl-incident pattern) - untrack it"
@@ -1310,7 +1316,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: checkout (plain git)
-        if: ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
+        if: ${{ inputs.bench-regression && hashFiles('benches/**') != ''  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         shell: bash
         run: |
           set -euo pipefail
@@ -1326,7 +1332,7 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - name: provision Linux build headers (ALSA, fontconfig)
-        if: runner.os == 'Linux' && ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
+        if: runner.os == 'Linux' && ${{ inputs.bench-regression && hashFiles('benches/**') != ''  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         shell: bash
         run: |
           need=0
@@ -1346,18 +1352,18 @@ jobs:
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - name: install iai-callgrind-runner
-        if: ${{ inputs.iai }} && ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
+        if: ${{ inputs.iai }} && ${{ inputs.bench-regression && hashFiles('benches/**') != ''  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         # Pin = the estate machine runner version (0.16.1): iai-callgrind
         # errors on ANY runner/library version delta, so CI and local must
         # agree. Bump together with the iai-callgrind locks (num-kit, ds-kit).
         run: cargo install --locked --version 0.16.1 iai-callgrind-runner
       - name: budget file syntax gate (M-5/M-6)
-        if: ${{ inputs.budgets }} && ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
+        if: ${{ inputs.budgets }} && ${{ inputs.bench-regression && hashFiles('benches/**') != ''  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         run: |
           git clone --depth 1 https://github.com/WyattAu/engineering-standards "$RUNNER_TEMP/.standards-budgets"
           python3 "$RUNNER_TEMP/.standards-budgets/scripts/check-budgets.py" --cwd .
       - name: iai benches (counter regressions gate; ADR-0022)
-        if: ${{ inputs.iai }} && ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
+        if: ${{ inputs.iai }} && ${{ inputs.bench-regression && hashFiles('benches/**') != ''  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         # Tee keeps the gate: bash runs with -o pipefail, so cargo's exit
         # status survives the pipe. The captured text is the bench-ingest
         # job's iai input when bench-ingest is on.
@@ -1366,10 +1372,10 @@ jobs:
           IAI_CALLGRIND_RUNNER="$HOME/.cargo/bin/iai-callgrind-runner" \
             cargo bench $PKG_FLAG 2>&1 | tee bench-iai.txt
       - name: criterion benches (wall-clock visibility, never a gate; ADR-0022)
-        if: ${{ inputs.bench-regression && hashFiles('benches/**') != '' }} && ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
+        if: ${{ inputs.bench-regression && hashFiles('benches/**') != '' }} && ${{ inputs.bench-regression && hashFiles('benches/**') != ''  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         run: cargo bench $PKG_FLAG $EXCLUDE_FLAG -- --save-baseline ci || true
       - name: publish bench-criterion (generic packages)
-        if: ${{ inputs.bench-ingest && inputs.bench-regression && hashFiles('benches/**') != '' }} && ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
+        if: ${{ inputs.bench-ingest && inputs.bench-regression && hashFiles('benches/**') != '' }} && ${{ inputs.bench-regression && hashFiles('benches/**') != ''  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         shell: bash
         run: |
           set -euo pipefail
@@ -1378,7 +1384,7 @@ jobs:
           tar -czf "/tmp/bench-criterion.tgz" -C "$CARGO_TARGET_DIR" criterion
           curl -fsSf --user "ci:$GITHUB_TOKEN" --upload-file "/tmp/bench-criterion.tgz" "$PKG"
       - name: publish bench-iai (generic packages)
-        if: ${{ inputs.bench-ingest && inputs.iai }} && ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
+        if: ${{ inputs.bench-ingest && inputs.iai }} && ${{ inputs.bench-regression && hashFiles('benches/**') != ''  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         shell: bash
         run: |
           set -euo pipefail
@@ -1399,7 +1405,7 @@ jobs:
     continue-on-error: true
     steps:
       - name: checkout (plain git)
-        if: ${{ inputs.bench-ingest }}
+        if: ${{ inputs.bench-ingest  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         shell: bash
         run: |
           set -euo pipefail
@@ -1412,7 +1418,7 @@ jobs:
           git checkout -q --detach FETCH_HEAD
       # CI-CORE C4: toolchain + provisioning + cache, inlined (see bench).
       - name: provision Linux build headers (ALSA, fontconfig)
-        if: runner.os == 'Linux' && ${{ inputs.bench-ingest }}
+        if: runner.os == 'Linux' && ${{ inputs.bench-ingest  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         shell: bash
         run: |
           need=0
@@ -1432,17 +1438,17 @@ jobs:
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
       - name: install iai-callgrind-runner
-        if: ${{ inputs.iai }} && ${{ inputs.bench-ingest }}
+        if: ${{ inputs.iai }} && ${{ inputs.bench-ingest  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         # Same pin as the bench job: iai errors on any runner/library delta.
         run: cargo install --locked --version 0.16.1 iai-callgrind-runner
       - name: install bench-hub (pinned rev)
-        if: ${{ inputs.bench-ingest }}
+        if: ${{ inputs.bench-ingest  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         # Built from source at a pinned rev: bench-hub is not published, and
         # an unpinned install would drift with bench-hub HEAD. Bump the rev
         # deliberately with the input contract (docs/bench-hub.md).
         run: cargo install --locked --git https://github.com/WyattAu/bench-hub --rev 0fd095186158a16aea208e4766cba8fed4883d0c bench-hub
       - name: fetch bench-criterion (generic packages)
-        if: ${{ inputs.bench-regression && hashFiles('benches/**') != '' }} && ${{ inputs.bench-ingest }}
+        if: ${{ inputs.bench-regression && hashFiles('benches/**') != '' }} && ${{ inputs.bench-ingest  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         shell: bash
         run: |
           set -euo pipefail
@@ -1451,7 +1457,7 @@ jobs:
           curl -fsSf --user "ci:$GITHUB_TOKEN" --output "/tmp/bench-criterion.tgz" "$PKG"
           tar -xzf "/tmp/bench-criterion.tgz" -C bench-out/criterion --strip-components=1
       - name: fetch bench-iai (generic packages)
-        if: ${{ inputs.iai }} && ${{ inputs.bench-ingest }}
+        if: ${{ inputs.iai }} && ${{ inputs.bench-ingest  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         shell: bash
         run: |
           set -euo pipefail
@@ -1460,7 +1466,7 @@ jobs:
           curl -fsSf --user "ci:$GITHUB_TOKEN" --output "/tmp/bench-iai.tgz" "$PKG"
           tar -xzf "/tmp/bench-iai.tgz" -C bench-out
       - name: ingest head record
-        if: ${{ inputs.bench-ingest }}
+        if: ${{ inputs.bench-ingest  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         env:
           HAS_CRITERION: ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
           HAS_IAI: ${{ inputs.iai }}
@@ -1478,7 +1484,7 @@ jobs:
           fi
           bench-hub ingest "${args[@]}"
       - name: measure parent commit, ingest base, compare
-        if: ${{ inputs.bench-ingest }}
+        if: ${{ inputs.bench-ingest  && (inputs.depth == 'deep' || (inputs.depth == 'auto' && forgejo.event_name == 'schedule')) }
         env:
           HAS_CRITERION: ${{ inputs.bench-regression && hashFiles('benches/**') != '' }}
           HAS_IAI: ${{ inputs.iai }}

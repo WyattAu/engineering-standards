@@ -61,15 +61,29 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '{cron}'
 permissions:
   contents: read
 jobs:
   quality:
     uses: wyatt_admin/engineering-standards/.forgejo/workflows/rust-kit.yml@{tag}
     with:
+      depth: auto
 {withblock}
     secrets: inherit
 """
+
+def cron_for(repo, tier):
+    """ADR-0036 nightly stagger: tier-a days 0-2, b 3-4, c 5-6; hour/minute hash-spread."""
+    import hashlib
+    h = int(hashlib.md5(repo.encode()).hexdigest(), 16)
+    day_base, spread = {'a': (0, 3), 'b': (3, 2), 'c': (5, 2)}[tier]
+    day = day_base + (h >> 8) % spread
+    hour = 1 + (h >> 16) % 4
+    minute = h % 60
+    return f'{minute} {hour} * * {day}'
+
 
 def fmt_val(v):
     if isinstance(v, bool):
@@ -77,7 +91,7 @@ def fmt_val(v):
     s = str(v)
     return s if re.fullmatch(r'[A-Za-z0-9_./ -]+', s) else repr(s)
 
-def gen(withmap, tag, valid_inputs):
+def gen(withmap, tag, valid_inputs, repo='x', tier='a'):
     wm = dict(withmap)
     wm['runs-on'] = wm.get('runs-on', 'kit-rust')
     lines = []
@@ -85,7 +99,7 @@ def gen(withmap, tag, valid_inputs):
         if valid_inputs and k not in valid_inputs:
             raise ValueError(f'input {k!r} not in kit schema')
         lines.append(f'      {k}: {fmt_val(v)}')
-    return TEMPLATE.format(tag=tag, withblock='\n'.join(lines))
+    return TEMPLATE.format(tag=tag, cron=cron_for(repo, tier), withblock='\n'.join(lines))
 
 def main():
     ap = argparse.ArgumentParser()
@@ -113,7 +127,7 @@ def main():
             if os.path.exists(f'{EST}/{repo}/.forgejo/workflows/quality.yml'):
                 continue  # already flipped (pilot cohort)
             try:
-                out = gen(wm, args.tag, valid)
+                out = gen(wm, args.tag, valid, repo, tier)
             except ValueError as e:
                 errs.append((repo, str(e))); continue
             d = f'{OUT}/tier-{tier}'
@@ -128,7 +142,7 @@ def main():
     if args.gen:
         for tier, repo, wm, sec, err in rows:
             if repo == args.gen:
-                print(gen(wm, args.tag, valid))
+                print(gen(wm, args.tag, valid, repo, tier))
                 return
         print(f'{args.gen}: no rust-kit caller found', file=sys.stderr); sys.exit(1)
     ap.print_help()
