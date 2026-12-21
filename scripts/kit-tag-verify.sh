@@ -16,7 +16,7 @@ TMPDIR=$(mktemp -d)
 trap 'rm -rf "$TMPDIR"' EXIT
 
 # Fetch the tag from the remote
-git fetch --depth 1 "$FORGEJO_URL" "refs/tags/$TAG:refs/tags/$TAG-verify" 2>/dev/null || {
+git fetch --depth 1 "$FORGEJO_URL/$REPO_PATH.git" "refs/tags/$TAG:refs/tags/$TAG-verify" 2>/dev/null || {
   echo "FAIL: could not fetch tag $TAG from $FORGEJO_URL" >&2
   exit 1
 }
