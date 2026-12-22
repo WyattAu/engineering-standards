@@ -19,6 +19,10 @@ Gates, in order:
                   non-interoperable versions of the same crate (the
                   vat-rules 0.1.1 and double-entry 0.1.1 cascades).
 
+Additionally, `cargo semver-checks check-release` runs as an advisory step
+when cargo-semver-checks is installed: a reported API break needs a major
+bump and a migration note before release.
+
 With `--publish`, `cargo publish` runs only after every gate passes. The
 gate never publishes on a partial pass; a partial pass is the failure.
 
@@ -28,6 +32,7 @@ Usage:
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 import urllib.request
@@ -173,6 +178,20 @@ def main() -> int:
 
     fmt_ok, detail = run(["cargo", "fmt", "--check"], args.repo)
     ok &= gate("fmt", fmt_ok, detail)
+
+    # semver against the published baseline: advisory for one loop (AGENTS
+    # rule 3), skipped where the subcommand is not installed.
+    if shutil.which("cargo-semver-checks"):
+        semver_ok, detail = run(
+            ["cargo", "semver-checks", "check-release"], args.repo)
+        if semver_ok:
+            print("[PASS] semver (cargo-semver-checks)")
+        else:
+            print("[WARN] semver: cargo-semver-checks reported a break; a "
+                  "published API change needs a major bump and a migration "
+                  "note (advisory for one loop)")
+    else:
+        print("[SKIP] semver: cargo-semver-checks not installed")
 
     if not args.skip_pins:
         manifest = open(f"{args.repo}/Cargo.toml").read()
