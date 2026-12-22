@@ -1,10 +1,11 @@
 # LEAN-PKG: Lean proof packages (packaging, rigor, reuse)
 
-> **Status: PROPOSED (v0.2.0, 2026-12-21).** v0.1.0 established the
+> **Status: PROPOSED (v0.3.0, 2026-12-22).** v0.1.0 established the
 > package model when the estate extracted `clawdius-spec` from `clawdius`
 > and unified the toolchain baseline at v4.35.0 (game-spec,
-> clawdius-spec). v0.2.0 adds elaboration isolation (LP-9..LP-13): the
-> proof layer is a rebuild graph, not just a packaging unit.
+> clawdius-spec). v0.2.0 added elaboration isolation (LP-9..LP-13).
+> v0.3.0 adds the trust surface, layering, cascade budget and statement
+> manifest (LP-14..LP-17) and makes LP-2 exceptions fail closed.
 
 | Field | Value |
 |---|---|
@@ -223,13 +224,56 @@ Evidence: `REVIEW` of the catalog; `scripts/check-lean-pkg.py` requires
 the README section on `*-spec`/`*-proofs` packages and exact pins on git
 requires; `MEASURE` at estate review: package indexed on Reservoir.
 
+### LP-14 Trust surface (GATE)
+
+`admit` is forbidden. Every `axiom`, `partial def`, `unsafe` declaration
+and `@[implemented_by]` MUST be inventoried: axioms in the README
+(LP-4), everything else in AGENTS.md with a one-line justification. The
+oracle reports the counts per package so the trust surface is never
+invisible. `sorry` stays LP-3's gate.
+
+Evidence: `scripts/check-lean-pkg.py` scans the source and reports each
+count.
+
+### LP-15 Layering (GATE)
+
+A test module MUST NOT be imported by any non-test module, and a proof
+module MUST NOT import a test module. Tests are leaves: they consume the
+tree and nothing consumes them. Together with LP-9 this makes the layering
+total: production <- interface <- proofs <- tests <- executable.
+
+Evidence: `scripts/check-lean-pkg.py` on the import graph.
+
+### LP-16 Cascade budget (GATE)
+
+A module's cascade (every module rebuilt when it changes) MUST be at most
+100 unless an ADR records why. This is the budget LP-9 and LP-11 serve;
+line budgets do not bound it. Measured 2026-12-22: `Morph.Core` has a
+cascade of 215 of 333 modules.
+
+Evidence: `scripts/lean-import-graph.py --cascade-budget` and the
+oracle's `--cascade-budget`.
+
+### LP-17 Statement manifest (GATE)
+
+A package MAY commit `lean-statement-manifest.json` (estate.data kind
+`lean-pkg.statement-manifest`). When present, CI MUST run
+`scripts/lean-statement-hash.py --check` and any drift is a
+breaking-change review: a proof edit cannot silently change a statement.
+The hash covers the statement text (comments and whitespace normalized),
+so proof bodies and comment edits do not churn it.
+
+Evidence: the oracle invokes the check when the manifest exists.
+
 ## Exceptions
 
 Declared per package in its AGENTS.md, owned by the package owner, dated,
-and fail-closed: an expired exception fails the oracle. Current known
-exceptions: `morph` (v4.27.0, active Stage-C WIP; bump tracked by its own
-loop), clawdius worktree branches (4.28.0 historical states; clear on
-merge to main).
+and fail-closed: an expired exception fails the oracle. The LP-2 form is
+`LP-2 exception: <reason> expires YYYY-MM-DD`; until that date the oracle
+does not report toolchain drift for the package, after it the drift line
+says EXPIRED. Current known exceptions: `morph` (v4.27.0, active Stage-C
+WIP; bump tracked by its own loop), clawdius worktree branches (4.28.0
+historical states; clear on merge to main).
 
 ## Migration
 
@@ -247,3 +291,8 @@ merge to main).
 | morph affected-set CI + olean cache (LP-12) | morph loop | pending (full rebuild today) |
 | morph proof layer: 23 modules over 400 lines (LP-10) | morph loop | pending (measured 2026-12-21) |
 | morph proof imports by non-proof modules (LP-9) | morph loop | pending (measured 2026-12-21) |
+| morph statement manifest committed (LP-17) | morph loop | pending |
+| morph trust-surface inventory: 2 partial defs (LP-14) | morph loop | pending |
+| morph cascade budget: 5 modules over 100 (LP-16) | morph loop | pending |
+| `lean-statement-hash.py` in canon (LP-17 support) | 2026-12-22 | ✓ |
+| LP-14..LP-17 PROPOSED | 2026-12-22 | ✓ |
