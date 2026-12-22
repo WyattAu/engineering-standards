@@ -395,10 +395,13 @@ jobs:
       # explicitly below so the gate does not shrink.
       - name: test (all-features, nextest)
         if: ${{ inputs.all-features }}
+        env:
+          TEST_ENV: ${{ inputs.test-env }}
+          XVFB: ${{ inputs.xvfb && 'xvfb-run -a ' || '' }}
+          SHARD: ${{ inputs.shard-index != '' && inputs.shard-count != '' && format('--partition hash:{0}/{1}', inputs.shard-index, inputs.shard-count) || '' }}
         run: |
-          ${{ inputs.test-env }} ${{ inputs.xvfb && 'xvfb-run -a ' || '' }}cargo test --all-features --no-run $PKG_FLAG
-          ${{ inputs.test-env }} ${{ inputs.xvfb && 'xvfb-run -a ' || '' }}cargo nextest run --all-features --retries 1 --no-tests=warn $PKG_FLAG $EXCLUDE_FLAG \
-            ${{ inputs.shard-index != '' && inputs.shard-count != '' && format('--partition hash:{0}/{1}', inputs.shard-index, inputs.shard-count) || '' }}
+          $TEST_ENV $XVFB cargo test --all-features --no-run $PKG_FLAG
+          $TEST_ENV $XVFB cargo nextest run --all-features --retries 1 --no-tests=warn $PKG_FLAG $EXCLUDE_FLAG $SHARD
       - name: doctests (nextest does not run these)
         if: ${{ inputs.all-features }}
         shell: bash
