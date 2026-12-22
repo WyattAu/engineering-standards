@@ -186,7 +186,11 @@ migration table, not excused.
   first path component under `Proofs/`). A fact shared across domains
   moves to an interface module or a shared proof package (LP-13).
 
-Evidence: `scripts/check-lean-pkg.py`.
+Evidence: `scripts/check-lean-pkg.py`. `scripts/lean-import-attribution.py`
+reports imports that cite nothing declared in the imported module: a
+lead for removal or narrowing, never a verdict (Lean has no per-import
+namespace, so a zero-hit import may still provide names transitively;
+removal is verified by a build).
 
 ### LP-12 Affected-set CI and olean cache (GATE)
 
