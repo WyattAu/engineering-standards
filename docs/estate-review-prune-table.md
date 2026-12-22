@@ -18,63 +18,63 @@ published crates have at least one dev-tree consumer (ratio
 
 | crate | tier | repo | disposition (owner) |
 |---|---|---|---|
-| `aead-kit` | - | keymoat | |
-| `analytics-kit` | - | analytics-kit | |
-| `aof-kit` | - | keymoat | |
-| `archive-kit` | - | archive-kit | |
-| `archive-macros` | - | archive-kit | |
-| `bizkit` | - | bizkit | |
+| `aead-kit` | - | keymoat | repo active (support): keep, name a consumer by next review |
+| `analytics-kit` | - | analytics-kit | repo active (support): keep, name a consumer by next review |
+| `aof-kit` | - | keymoat | repo active (support): keep, name a consumer by next review |
+| `archive-kit` | - | archive-kit | repo active (support): keep, name a consumer by next review |
+| `archive-macros` | - | archive-kit | repo active (support): keep, name a consumer by next review |
+| `bizkit` | - | bizkit | repo active (support): keep, name a consumer by next review |
 | `crawlkit-plugin-sdk` | L0 | crawlkit | |
-| `estate-http-kit` | - | http-kit | |
-| `exec-compat` | - | executor-kit | |
-| `exec-macros` | - | executor-kit | |
-| `exec-ops` | - | executor-kit | |
-| `exec-tls` | - | executor-kit | |
-| `factors-kit` | - | factors-kit | |
-| `feed-server` | - | uring-http-kit | |
-| `hlc-kit` | - | keymoat | |
-| `keymoat-cli` | - | keymoat | |
-| `keymoat-daemon` | - | keymoat | |
-| `leptos-capital-markers` | L3 | leptos-capital-markers | |
-| `leptos-crypto-ws` | L3 | leptos-crypto-ws | |
-| `leptos-derive` | L0 | leptos-macro | |
-| `leptos-macros` | L0 | leptos-macro | |
-| `leptos-map-search` | L3 | leptos-map-search | |
-| `leptos-sparkline` | L3 | leptos-sparkline | |
-| `leptos-stale-indicator` | L3 | leptos-stale-indicator | |
-| `num-timeseries` | L0 | num-kit | |
-| `obs-queue` | - | obs-kit | |
-| `omni-block` | - | os-core | |
-| `omni-cap` | - | os-core | |
-| `omni-heap` | - | os-core | |
-| `omni-io` | - | os-core | |
-| `omni-md` | - | os-core | |
-| `omni-md-server` | - | os-core | |
-| `omni-ring` | - | os-core | |
-| `omni-sbe` | - | os-core | |
-| `omni-task` | - | os-core | |
-| `omni-tick` | L1 | os-core | |
-| `orset-kit` | - | keymoat | |
-| `otpauth-kit` | - | keymoat | |
-| `paper-kit` | - | keymoat | |
-| `pipe-mpmc` | - | pipe-kit | |
-| `ply-viz` | L1 | plychart | |
-| `plycharts` | L1 | plychart | |
-| `plycompute` | L1 | plychart | |
-| `polyfont-cli` | L3 | polyfont | |
-| `polyfont-config` | L1 | polyfont | |
-| `polyfont-core` | L0 | polyfont | |
-| `polyfont-fonts` | L0 | polyfont | |
-| `polyfont-lsp` | L3 | polyfont | |
-| `polyfont-parse` | L1 | polyfont | |
-| `polyfont-render` | L1 | polyfont | |
-| `polyfont-scope` | L1 | polyfont | |
-| `polyfont-themes` | L1 | polyfont | |
-| `sat-kit` | - | sat-kit | |
-| `secmem-kit` | - | keymoat | |
-| `skillkit` | - | skillkit | |
-| `sql-kit` | - | sql-kit | |
-| `sqlite-btree` | L0 | uring-http-kit | |
+| `estate-http-kit` | - | http-kit | repo active (support): keep, name a consumer by next review |
+| `exec-compat` | - | executor-kit | repo active (support): keep, name a consumer by next review |
+| `exec-macros` | - | executor-kit | repo active (support): keep, name a consumer by next review |
+| `exec-ops` | - | executor-kit | repo active (support): keep, name a consumer by next review |
+| `exec-tls` | - | executor-kit | repo active (support): keep, name a consumer by next review |
+| `factors-kit` | - | factors-kit | repo active (support): keep, name a consumer by next review |
+| `feed-server` | - | uring-http-kit | repo active (support): keep, name a consumer by next review |
+| `hlc-kit` | - | keymoat | repo active (support): keep, name a consumer by next review |
+| `keymoat-cli` | - | keymoat | repo active (support): keep, name a consumer by next review |
+| `keymoat-daemon` | - | keymoat | repo active (support): keep, name a consumer by next review |
+| `leptos-capital-markers` | L3 | leptos-capital-markers | repo active (support): keep, name a consumer by next review |
+| `leptos-crypto-ws` | L3 | leptos-crypto-ws | repo active (support): keep, name a consumer by next review |
+| `leptos-derive` | L0 | leptos-macro | repo active (support): keep, name a consumer by next review |
+| `leptos-macros` | L0 | leptos-macro | repo active (support): keep, name a consumer by next review |
+| `leptos-map-search` | L3 | leptos-map-search | repo active (support): keep, name a consumer by next review |
+| `leptos-sparkline` | L3 | leptos-sparkline | repo active (support): keep, name a consumer by next review |
+| `leptos-stale-indicator` | L3 | leptos-stale-indicator | repo active (support): keep, name a consumer by next review |
+| `num-timeseries` | L0 | num-kit | repo active (support): keep, name a consumer by next review |
+| `obs-queue` | - | obs-kit | repo active (support): keep, name a consumer by next review |
+| `omni-block` | - | os-core | repo active (support): keep, name a consumer by next review |
+| `omni-cap` | - | os-core | repo active (support): keep, name a consumer by next review |
+| `omni-heap` | - | os-core | repo active (support): keep, name a consumer by next review |
+| `omni-io` | - | os-core | repo active (support): keep, name a consumer by next review |
+| `omni-md` | - | os-core | repo active (support): keep, name a consumer by next review |
+| `omni-md-server` | - | os-core | repo active (support): keep, name a consumer by next review |
+| `omni-ring` | - | os-core | repo active (support): keep, name a consumer by next review |
+| `omni-sbe` | - | os-core | repo active (support): keep, name a consumer by next review |
+| `omni-task` | - | os-core | repo active (support): keep, name a consumer by next review |
+| `omni-tick` | L1 | os-core | repo active (support): keep, name a consumer by next review |
+| `orset-kit` | - | keymoat | repo active (support): keep, name a consumer by next review |
+| `otpauth-kit` | - | keymoat | repo active (support): keep, name a consumer by next review |
+| `paper-kit` | - | keymoat | repo active (support): keep, name a consumer by next review |
+| `pipe-mpmc` | - | pipe-kit | repo active (support): keep, name a consumer by next review |
+| `ply-viz` | L1 | plychart | repo active (support): keep, name a consumer by next review |
+| `plycharts` | L1 | plychart | repo active (support): keep, name a consumer by next review |
+| `plycompute` | L1 | plychart | repo active (support): keep, name a consumer by next review |
+| `polyfont-cli` | L3 | polyfont | dormant pipeline (repo dormant; yank-and-archive candidate) |
+| `polyfont-config` | L1 | polyfont | dormant pipeline (repo dormant; yank-and-archive candidate) |
+| `polyfont-core` | L0 | polyfont | dormant pipeline (repo dormant; yank-and-archive candidate) |
+| `polyfont-fonts` | L0 | polyfont | dormant pipeline (repo dormant; yank-and-archive candidate) |
+| `polyfont-lsp` | L3 | polyfont | dormant pipeline (repo dormant; yank-and-archive candidate) |
+| `polyfont-parse` | L1 | polyfont | dormant pipeline (repo dormant; yank-and-archive candidate) |
+| `polyfont-render` | L1 | polyfont | dormant pipeline (repo dormant; yank-and-archive candidate) |
+| `polyfont-scope` | L1 | polyfont | dormant pipeline (repo dormant; yank-and-archive candidate) |
+| `polyfont-themes` | L1 | polyfont | dormant pipeline (repo dormant; yank-and-archive candidate) |
+| `sat-kit` | - | sat-kit | repo active (support): keep, name a consumer by next review |
+| `secmem-kit` | - | keymoat | repo active (support): keep, name a consumer by next review |
+| `skillkit` | - | skillkit | repo active (support): keep, name a consumer by next review |
+| `sql-kit` | - | sql-kit | repo active (support): keep, name a consumer by next review |
+| `sqlite-btree` | L0 | uring-http-kit | repo active (support): keep, name a consumer by next review |
 | `suture-cli` | L3 | suture | |
 | `suture-common` | L0 | suture | |
 | `suture-connector-airtable` | L3 | suture | |
@@ -113,10 +113,10 @@ published crates have at least one dev-tree consumer (ratio
 | `suture-tui` | L3 | suture | |
 | `suture-vfs` | L3 | suture | |
 | `suture-wasm-plugin` | L1 | suture | |
-| `tape-kit` | - | tape-kit | |
-| `totp-kit` | - | keymoat | |
-| `trendkit` | - | trendkit | |
-| `uring-http` | L0 | uring-http-kit | |
+| `tape-kit` | - | tape-kit | repo active (support): keep, name a consumer by next review |
+| `totp-kit` | - | keymoat | repo active (support): keep, name a consumer by next review |
+| `trendkit` | - | trendkit | repo active (support): keep, name a consumer by next review |
+| `uring-http` | L0 | uring-http-kit | repo active (support): keep, name a consumer by next review |
 | `vane-client-sdk` | L1 | vane | |
 | `vane-control` | L2 | vane | |
 | `vane-filters` | L2 | vane | |
