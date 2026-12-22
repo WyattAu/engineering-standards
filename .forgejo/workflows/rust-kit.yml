@@ -1129,6 +1129,8 @@ jobs:
     continue-on-error: true
     runs-on: ${{ inputs.runner || inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
+    # advisory lane: the tier contract is the core matrix
+    continue-on-error: true
     steps:
       - name: checkout (plain git)
         shell: bash
@@ -1197,6 +1199,8 @@ jobs:
     # runner: io-lanes requires a build-only claim to be labelled as such.
     runs-on: ${{ inputs.runner || inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
+    continue-on-error: true
+    # advisory lane: the tier contract is the core matrix
     continue-on-error: true
     steps:
       - name: checkout (plain git)
@@ -1332,6 +1336,8 @@ jobs:
     continue-on-error: true
     runs-on: ${{ inputs.bench-runner || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
+    # advisory lane: the tier contract is the core matrix
+    continue-on-error: true
     steps:
       - name: checkout (plain git)
         shell: bash
