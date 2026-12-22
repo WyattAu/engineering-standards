@@ -293,6 +293,9 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # protoc: needed by any consumer with a prost-build dependency
+          # (clawdius's gate/clippy+coverage died on its absence, 2026-12-21).
+          command -v protoc >/dev/null || { need=1; }
           # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
@@ -302,7 +305,7 @@ jobs:
             SUDO=""
             [ "$(id -u)" -eq 0 ] || SUDO="sudo"
             $SUDO apt-get update
-            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev protobuf-compiler $EXTRA_APT
             pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -366,6 +369,9 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # protoc: needed by any consumer with a prost-build dependency
+          # (clawdius's gate/clippy+coverage died on its absence, 2026-12-21).
+          command -v protoc >/dev/null || { need=1; }
           # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
@@ -375,7 +381,7 @@ jobs:
             SUDO=""
             [ "$(id -u)" -eq 0 ] || SUDO="sudo"
             $SUDO apt-get update
-            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev protobuf-compiler $EXTRA_APT
             pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -463,6 +469,9 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # protoc: needed by any consumer with a prost-build dependency
+          # (clawdius's gate/clippy+coverage died on its absence, 2026-12-21).
+          command -v protoc >/dev/null || { need=1; }
           # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
@@ -472,7 +481,7 @@ jobs:
             SUDO=""
             [ "$(id -u)" -eq 0 ] || SUDO="sudo"
             $SUDO apt-get update
-            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev protobuf-compiler $EXTRA_APT
             pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -782,6 +791,9 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # protoc: needed by any consumer with a prost-build dependency
+          # (clawdius's gate/clippy+coverage died on its absence, 2026-12-21).
+          command -v protoc >/dev/null || { need=1; }
           # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
@@ -791,7 +803,7 @@ jobs:
             SUDO=""
             [ "$(id -u)" -eq 0 ] || SUDO="sudo"
             $SUDO apt-get update
-            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev protobuf-compiler $EXTRA_APT
             pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -919,6 +931,9 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # protoc: needed by any consumer with a prost-build dependency
+          # (clawdius's gate/clippy+coverage died on its absence, 2026-12-21).
+          command -v protoc >/dev/null || { need=1; }
           # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
@@ -928,7 +943,7 @@ jobs:
             SUDO=""
             [ "$(id -u)" -eq 0 ] || SUDO="sudo"
             $SUDO apt-get update
-            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev protobuf-compiler $EXTRA_APT
             pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -994,6 +1009,9 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # protoc: needed by any consumer with a prost-build dependency
+          # (clawdius's gate/clippy+coverage died on its absence, 2026-12-21).
+          command -v protoc >/dev/null || { need=1; }
           # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
@@ -1003,7 +1021,7 @@ jobs:
             SUDO=""
             [ "$(id -u)" -eq 0 ] || SUDO="sudo"
             $SUDO apt-get update
-            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev protobuf-compiler $EXTRA_APT
             pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -1061,6 +1079,9 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # protoc: needed by any consumer with a prost-build dependency
+          # (clawdius's gate/clippy+coverage died on its absence, 2026-12-21).
+          command -v protoc >/dev/null || { need=1; }
           # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
@@ -1070,7 +1091,7 @@ jobs:
             SUDO=""
             [ "$(id -u)" -eq 0 ] || SUDO="sudo"
             $SUDO apt-get update
-            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev protobuf-compiler $EXTRA_APT
             pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -1139,6 +1160,9 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # protoc: needed by any consumer with a prost-build dependency
+          # (clawdius's gate/clippy+coverage died on its absence, 2026-12-21).
+          command -v protoc >/dev/null || { need=1; }
           # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
@@ -1148,7 +1172,7 @@ jobs:
             SUDO=""
             [ "$(id -u)" -eq 0 ] || SUDO="sudo"
             $SUDO apt-get update
-            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev protobuf-compiler $EXTRA_APT
             pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -1284,6 +1308,9 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # protoc: needed by any consumer with a prost-build dependency
+          # (clawdius's gate/clippy+coverage died on its absence, 2026-12-21).
+          command -v protoc >/dev/null || { need=1; }
           # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
@@ -1293,7 +1320,7 @@ jobs:
             SUDO=""
             [ "$(id -u)" -eq 0 ] || SUDO="sudo"
             $SUDO apt-get update
-            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev protobuf-compiler $EXTRA_APT
             pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -1331,6 +1358,9 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # protoc: needed by any consumer with a prost-build dependency
+          # (clawdius's gate/clippy+coverage died on its absence, 2026-12-21).
+          command -v protoc >/dev/null || { need=1; }
           # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
@@ -1340,7 +1370,7 @@ jobs:
             SUDO=""
             [ "$(id -u)" -eq 0 ] || SUDO="sudo"
             $SUDO apt-get update
-            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev protobuf-compiler $EXTRA_APT
             pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -1420,6 +1450,9 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # protoc: needed by any consumer with a prost-build dependency
+          # (clawdius's gate/clippy+coverage died on its absence, 2026-12-21).
+          command -v protoc >/dev/null || { need=1; }
           # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
@@ -1429,7 +1462,7 @@ jobs:
             SUDO=""
             [ "$(id -u)" -eq 0 ] || SUDO="sudo"
             $SUDO apt-get update
-            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev protobuf-compiler $EXTRA_APT
             pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
@@ -1615,6 +1648,9 @@ jobs:
           need=0
           pkg-config --exists alsa || { need=1; }
           pkg-config --exists fontconfig || { need=1; }
+          # protoc: needed by any consumer with a prost-build dependency
+          # (clawdius's gate/clippy+coverage died on its absence, 2026-12-21).
+          command -v protoc >/dev/null || { need=1; }
           # extra-apt is caller-declared (e.g. GTK/WebKit for a webview):
           # install it even when the common headers already exist.
           if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
@@ -1624,7 +1660,7 @@ jobs:
             SUDO=""
             [ "$(id -u)" -eq 0 ] || SUDO="sudo"
             $SUDO apt-get update
-            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev $EXTRA_APT
+            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev protobuf-compiler $EXTRA_APT
             pkg-config --exists alsa || $SUDO apt-get install -y --reinstall libasound2-dev
             pkg-config --exists fontconfig || $SUDO apt-get install -y --reinstall libfontconfig1-dev
           fi
