@@ -1123,11 +1123,6 @@ jobs:
 
   wasm:
     runs-on: ${{ inputs.runner || inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
-    # opt-in advisory lane: forgejo 17 evaluates the inputs context
-    # inconsistently between steps, so an unrequested lane can still run;
-    # its verdict never fails the run (the tier contract is the core matrix).
-    continue-on-error: true
-    runs-on: ${{ inputs.runner || inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     # advisory lane: the tier contract is the core matrix
     continue-on-error: true
@@ -1189,17 +1184,11 @@ jobs:
     # rule 3). BUILD-ONLY unless wasm-test is on and the caller has a WASI
     # runner: io-lanes requires a build-only claim to be labelled as such.
     runs-on: ${{ inputs.runner || inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
-    # opt-in advisory lane: forgejo 17 evaluates the inputs context
-    # inconsistently between steps, so an unrequested lane can still run;
-    # its verdict never fails the run (the tier contract is the core matrix).
-    continue-on-error: true
     # io-lanes wasm lane, build proof: both wasm targets must COMPILE (the
     # wasm job above only checks). Advisory for its first loop (AGENTS.md
     # rule 3). BUILD-ONLY unless wasm-test is on and the caller has a WASI
     # runner: io-lanes requires a build-only claim to be labelled as such.
-    runs-on: ${{ inputs.runner || inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
-    continue-on-error: true
     # advisory lane: the tier contract is the core matrix
     continue-on-error: true
     steps:
@@ -1329,11 +1318,6 @@ jobs:
         run: cargo check --locked --target thumbv7em-none-eabihf --no-default-features $PKG_FLAG $EXCLUDE_FLAG
 
   bench:
-    runs-on: ${{ inputs.bench-runner || vars.RUNNER_LABELS || 'ubuntu-latest' }}
-    # opt-in advisory lane: forgejo 17 evaluates the inputs context
-    # inconsistently between steps, so an unrequested lane can still run;
-    # its verdict never fails the run (the tier contract is the core matrix).
-    continue-on-error: true
     runs-on: ${{ inputs.bench-runner || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     # advisory lane: the tier contract is the core matrix
