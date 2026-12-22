@@ -112,9 +112,10 @@ def main() -> int:
         import shutil
         shutil.rmtree(omni)
     (dest / "crates" / name).mkdir(parents=True)
+    description = ("TODO: one paragraph; the consumer (see AGENTS.md) "
+                   "is the acceptance bar (ADR-0040).")
     (dest / "crates" / name / "Cargo.toml").write_text(
-        f'[package]\nname = "{name}"\ndescription = "TODO: one paragraph; '
-        "the consumer (see AGENTS.md) is the acceptance bar (ADR-0040).\n"
+        f'[package]\nname = "{name}"\ndescription = "{description}"\n'
         'version.workspace = true\nedition.workspace = true\n'
         'rust-version.workspace = true\nlicense.workspace = true\n'
         'authors.workspace = true\nrepository.workspace = true\n\n'
