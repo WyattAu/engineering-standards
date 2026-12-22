@@ -65,9 +65,17 @@
 # why" apart from "nobody noticed", and CI will fail if a hold loses its
 # reason or names an unknown consumer.
 #
-# Currently one hold: webhookkit, held by estate-integration until the
-# 2.2.4 publish lands (2.2.3 does not compile under its own hmac stack).
+# Currently two holds, both estate-integration: uring-kit and
+# estate-engine-core, held as a set until uring-kit / exec-driver /
+# estate-engine-core republish coherently (the Engine trait's required
+# methods broke across the three).
 pins_held:
+  - consumer: estate-integration
+    crate: uring-kit
+    reason: "Two deliberate pins: =0.1.5 for uring_proxy, =0.2.1 for the conc suite via exec-driver 0.3.0. uring-kit 0.2.4+ made udp_return_buffers a REQUIRED Engine method, breaking published exec-driver 0.3.0 (E0046); uring-kit 0.2.1 needs estate-engine-core 0.1.1 because 0.1.4+ made udp_* required. Held until the three crates republish a coherent set."
+  - consumer: estate-integration
+    crate: estate-engine-core
+    reason: "Held at =0.1.1: 0.1.4 added required udp_* methods that break uring-kit 0.2.1's Engine impl (E0046). Same coherent-republish hold as uring-kit."
 
 schema: 1
 updated: "2026-12-12"
