@@ -15,6 +15,13 @@ Validates Lean proof packages against docs/lean-pkg.md (LEAN-PKG):
         no cross-domain proof imports
   LP-12 CI computes an affected set and caches .lake keyed on the pin
   LP-13 *-spec/*-proofs packages carry a README '## Consuming' section
+  LP-14 trust surface: no admit; every axiom/partial/unsafe/implemented_by is
+        counted and reported
+  LP-15 layering: a test module is imported by nothing; a proof module does
+        not import a test module
+  LP-16 cascade budget: no module rebuilds more than --cascade-budget modules
+  LP-17 statement manifest: when lean-statement-manifest.json exists, the
+        statement hashes match (interface drift gate)
 
 Packages are discovered by scanning a directory root for repos containing
 lean-toolchain. Packages using lakefile.lean (Lean-DSL config) are reported
@@ -33,7 +40,9 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
 DEFAULT_BASELINE = "leanprover/lean4:v4.35.0"
@@ -90,8 +99,9 @@ def import_graph(mods: dict[str, Path]) -> dict[str, list[str]]:
 
 def graph_findings(pkg_name: str, mods: dict[str, Path],
                    graph: dict[str, list[str]], lib_names: set[str],
-                   max_proof_lines: int, max_lines: int) -> list[str]:
-    """LP-9, LP-10, LP-11: the import graph as an isolation contract."""
+                   max_proof_lines: int, max_lines: int,
+                   cascade_budget: int = 0) -> list[str]:
+    """LP-9..LP-11, LP-15, LP-16: the import graph as an isolation contract."""
     findings: list[str] = []
     importers: dict[str, list[str]] = {}
     for src, targets in graph.items():
@@ -142,6 +152,38 @@ def graph_findings(pkg_name: str, mods: dict[str, Path],
         ex = ", ".join(f"{s} -> {t}" for s, t in cross[:3])
         findings.append(f"{pkg_name}: {len(cross)} cross-domain proof imports "
                         f"(LP-11; e.g. {ex})")
+
+    # LP-15: layering. Tests are leaves; proofs never import tests.
+    bad15 = [(s, t) for s, ts in graph.items() for t in ts
+             if is_test(t) and not is_test(s)]
+    if bad15:
+        ex = ", ".join(f"{s} -> {t}" for s, t in bad15[:3])
+        findings.append(f"{pkg_name}: {len(bad15)} imports of test modules "
+                        f"(LP-15; e.g. {ex})")
+    proof_imports_test = [(s, t) for s, ts in graph.items() for t in ts
+                          if is_proof(s) and is_test(t)]
+    if proof_imports_test:
+        findings.append(f"{pkg_name}: {len(proof_imports_test)} proof imports of "
+                        f"test modules (LP-15)")
+
+    # LP-16: cascade budget. A module's cascade is every module rebuilt with it.
+    if cascade_budget:
+        cascades: dict[str, int] = {}
+        for m in graph:
+            seen: set[str] = set()
+            todo = list(importers.get(m, []))
+            while todo:
+                x = todo.pop()
+                if x in seen or x == m:
+                    continue
+                seen.add(x)
+                todo.extend(importers.get(x, []))
+            cascades[m] = len(seen)
+        over = {m: c for m, c in cascades.items() if c > cascade_budget}
+        if over:
+            worst = max(over, key=over.get)
+            findings.append(f"{pkg_name}: {len(over)} modules cascade over "
+                            f"{cascade_budget} (LP-16; worst {worst} {over[worst]})")
     return findings
 
 
@@ -184,8 +226,76 @@ def reuse_findings(pkg_name: str, pkg: Path, text: str) -> list[str]:
     return findings
 
 
+TRUST_PATTERNS = (
+    ("admit", re.compile(r"^\s*admit\s*(?:--.*)?$", re.M)),
+    ("axiom", re.compile(r"^\s*axiom\s+[A-Za-z0-9_']+", re.M)),
+    ("partial def", re.compile(r"^\s*partial\s+def\s+[A-Za-z0-9_']+", re.M)),
+    ("unsafe declaration", re.compile(r"^\s*unsafe\s+(def|structure|instance|opaque)\s+", re.M)),
+    ("implemented_by", re.compile(r"@\[implemented_by\]")),
+)
+
+
+def trust_findings(pkg_name: str, mods: dict[str, Path]) -> list[str]:
+    """LP-14: the trust surface is counted, and `admit` is never allowed."""
+    findings: list[str] = []
+    counts: dict[str, int] = {}
+    for path in mods.values():
+        body = path.read_text(errors="replace")
+        for label, pattern in TRUST_PATTERNS:
+            n = len(pattern.findall(body))
+            if n:
+                counts[label] = counts.get(label, 0) + n
+    if counts.get("admit"):
+        findings.append(f"{pkg_name}: {counts['admit']} admit(s) (LP-14)")
+    for label in ("axiom", "partial def", "unsafe declaration", "implemented_by"):
+        if counts.get(label):
+            findings.append(f"{pkg_name}: {counts[label]} {label}(s) on the trust "
+                            f"surface, must be inventoried (LP-14)")
+    return findings
+
+
+def statement_findings(pkg_name: str, pkg: Path) -> list[str]:
+    """LP-17: the committed statement manifest still matches the source."""
+    manifest = pkg / "lean-statement-manifest.json"
+    if not manifest.is_file():
+        return []
+    tool = Path(__file__).with_name("lean-statement-hash.py")
+    if not tool.is_file():
+        return [f"{pkg_name}: statement manifest present but "
+                f"lean-statement-hash.py is not beside the oracle (LP-17)"]
+    r = subprocess.run([sys.executable, str(tool), "--pkg", str(pkg),
+                        "--check", str(manifest)],
+                       capture_output=True, text=True, check=False)
+    if r.returncode != 0:
+        drift = [l for l in r.stdout.splitlines() if l.strip().startswith("✗")]
+        ex = ", ".join(d.strip("✗ ") for d in drift[:3])
+        return [f"{pkg_name}: {len(drift)} statement drift(s) against the "
+                f"manifest (LP-17; e.g. {ex})"]
+    return []
+
+
+def exception_expired(pkg: Path) -> tuple[bool, str]:
+    """LP-2 exception: `LP-2 exception: ... expires YYYY-MM-DD` in AGENTS.md.
+
+    Returns (declared, state) where state is 'valid', 'expired', or ''.
+    """
+    agents = pkg / "AGENTS.md"
+    if not agents.is_file():
+        return False, ""
+    m = re.search(r"LP-2 exception:[\s\S]{0,200}?(\d{4}-\d{2}-\d{2})",
+                  agents.read_text(errors="replace"))
+    if not m:
+        return False, ""
+    try:
+        expires = date.fromisoformat(m.group(1))
+    except ValueError:
+        return True, "expired"
+    return True, ("expired" if date.today() > expires else "valid")
+
+
 def check_package(pkg: Path, baseline: str, siblings: set[Path],
-                  max_proof_lines: int = 400, max_lines: int = 800) -> list[str]:
+                  max_proof_lines: int = 400, max_lines: int = 800,
+                  cascade_budget: int = 100) -> list[str]:
     findings: list[str] = []
     name = pkg.name
 
@@ -206,7 +316,12 @@ def check_package(pkg: Path, baseline: str, siblings: set[Path],
     if not TOOLCHAIN_RE.match(pin):
         findings.append(f"{name}: toolchain pin '{pin}' not leanprover/lean4:vX.Y.Z (LP-2)")
     elif pin != baseline:
-        findings.append(f"{name}: toolchain {pin} != baseline {baseline} (LP-2 drift)")
+        declared, state = exception_expired(pkg)
+        if state == "expired":
+            findings.append(f"{name}: toolchain {pin} != baseline {baseline}, "
+                            f"LP-2 exception EXPIRED (LP-2 drift)")
+        elif state != "valid":
+            findings.append(f"{name}: toolchain {pin} != baseline {baseline} (LP-2 drift)")
 
     lf_toml = pkg / "lakefile.toml"
     lf_lean = pkg / "lakefile.lean"
@@ -215,8 +330,11 @@ def check_package(pkg: Path, baseline: str, siblings: set[Path],
         mods = lean_modules(pkg, pkg)
         graph = import_graph(mods)
         findings.extend(graph_findings(name, mods, graph, set(),
-                                       max_proof_lines, max_lines))
+                                       max_proof_lines, max_lines,
+                                       cascade_budget))
         findings.extend(ci_findings(name, pkg))
+        findings.extend(trust_findings(name, mods))
+        findings.extend(statement_findings(name, pkg))
         return findings
     if not lf_toml.is_file():
         findings.append(f"{name}: no lakefile (LP-1 FAIL)")
@@ -320,9 +438,11 @@ def check_package(pkg: Path, baseline: str, siblings: set[Path],
     mods = lean_modules(pkg, srcdir)
     graph = import_graph(mods)
     findings.extend(graph_findings(name, mods, graph, lib_names,
-                                   max_proof_lines, max_lines))
+                                   max_proof_lines, max_lines, cascade_budget))
     findings.extend(ci_findings(name, pkg))
     findings.extend(reuse_findings(name, pkg, text))
+    findings.extend(trust_findings(name, mods))
+    findings.extend(statement_findings(name, pkg))
     return findings
 
 
@@ -334,6 +454,8 @@ def main() -> int:
                     help="LP-10 budget for proof modules")
     ap.add_argument("--max-lines", type=int, default=800,
                     help="LP-10 budget for any module")
+    ap.add_argument("--cascade-budget", type=int, default=100,
+                    help="LP-16 budget for a module's rebuild cascade")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
@@ -352,7 +474,8 @@ def main() -> int:
     all_findings: dict[str, list[str]] = {}
     for pkg in pkgs:
         f = check_package(pkg, args.baseline, siblings,
-                          args.max_proof_lines, args.max_lines)
+                          args.max_proof_lines, args.max_lines,
+                          args.cascade_budget)
         if f:
             all_findings[pkg.name] = f
 

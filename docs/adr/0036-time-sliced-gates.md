@@ -1,4 +1,4 @@
-# 0036: Time-sliced gates — fast lane on push/PR, deep lane on schedule
+# 0036: Time-sliced gates: fast lane on push/PR, deep lane on schedule
 
 - **Status**: Accepted (2026-12-21; effective with kit-fj-v2, verification pending the forgejo rebuild)
 - **Date**: 2026-12-21

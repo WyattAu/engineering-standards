@@ -16,7 +16,8 @@ needed, so it runs anywhere, including hosts where Lean is not allowed.
 Usage:
     lean-import-graph.py [--pkg DIR] [--json] [--top N]
                          [--changed FILE_OR_MODULE ...] [--max-lines N]
-Exit codes: 0 clean, 1 findings (cycle or line budget), 2 usage error.
+                         [--cascade-budget N]
+Exit codes: 0 clean, 1 findings (cycle, line budget, cascade budget), 2 usage error.
 """
 
 from __future__ import annotations
@@ -161,6 +162,8 @@ def main() -> int:
     ap.add_argument("--changed", nargs="+", default=[], metavar="FILE_OR_MODULE")
     ap.add_argument("--max-lines", type=int, default=0,
                     help="report modules above this line count (0 disables)")
+    ap.add_argument("--cascade-budget", type=int, default=0,
+                    help="report modules whose change rebuilds more than N modules (0 disables)")
     args = ap.parse_args()
 
     pkg = Path(args.pkg).resolve()
@@ -181,6 +184,8 @@ def main() -> int:
     fan_in = {m: len(graph["importers"].get(m, [])) for m in modules}
     lines = {m: line_count(p) for m, p in modules.items()}
     over = {m: n for m, n in lines.items() if args.max_lines and n > args.max_lines}
+    over_cascade = {m: c for m, c in cascades.items()
+                    if args.cascade_budget and c > args.cascade_budget}
     affected: list[str] = []
     unknown: list[str] = []
     if args.changed:
@@ -204,6 +209,7 @@ def main() -> int:
             for m in sorted(cascades, key=lambda m: (-cascades[m], -fan_in[m], m))[:args.top]
         ],
         "over_budget": over,
+        "cascade_over_budget": over_cascade,
         "affected": affected,
         "unknown_changed": unknown,
     }
@@ -219,6 +225,10 @@ def main() -> int:
         if over:
             print(f"  ✗ {len(over)} modules over {args.max_lines} lines "
                   f"(worst {max(over, key=over.get)} {over[max(over, key=over.get)]})")
+        if over_cascade:
+            print(f"  ✗ {len(over_cascade)} modules cascade over {args.cascade_budget} "
+                  f"(worst {max(over_cascade, key=over_cascade.get)} "
+                  f"{over_cascade[max(over_cascade, key=over_cascade.get)]})")
         print(f"  top {min(args.top, len(cascades))} rebuild hubs (cascade = modules rebuilt):")
         for row in result["top_cascade"]:
             tag = " proof" if row["proof"] else ""
@@ -229,7 +239,7 @@ def main() -> int:
                 print(f"  ! unknown change targets: {', '.join(unknown)}")
             print(f"  affected set: {len(affected)} modules "
                   f"(of {len(modules)}) build for this change")
-    if cyc or over:
+    if cyc or over or over_cascade:
         return 1
     return 0
 

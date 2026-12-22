@@ -112,7 +112,7 @@ assertion this index exists to prevent.
 
 | Concern | Standard | Requirements | Gate | Enforcement | Adoption |
 |---|---|---|---|---|---|
-| Lean proof packaging and elaboration isolation (toolchain pin, zero-sorry gate, claim pins, reuse, interface/proof split, rebuild DAG) | docs/lean-pkg.md | LP-1..LP-13 | scripts/check-lean-pkg.py | advisory | 0/7 clean (1 worktree); morph: 28 proof-module imports by production, 23 proof modules over 400 lines; clawdius-spec: LP-12 only (2026-12-21) |
+| Lean proof packaging and elaboration isolation (toolchain pin, zero-sorry gate, claim pins, reuse, interface/proof split, rebuild DAG, trust surface, cascade budget, statement manifest) | docs/lean-pkg.md | LP-1..LP-17 | scripts/check-lean-pkg.py | advisory | 0/7 clean (1 worktree); morph: 5 modules cascade over 100 (worst Core 215), 2 partial defs; clawdius-spec: 3 axioms (inventoried) (2026-12-22) |
 
 ## Design and accessibility
 
