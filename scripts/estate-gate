@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""estate-gate: run the gates the STAGED files need, nothing else.
+
+The diff-aware gate router: reads the staged file list and invokes
+exactly the checks that apply, so a markdown-only diff never pays for
+code gates and a manifest diff always pays for the manifest gates.
+Never weakens a gate: it only selects among the canon scripts; every
+invoked check is the same script CI runs.
+
+Usage:
+  python3 scripts/estate-gate [--all]     # default: staged files
+  python3 scripts/estate-gate --cached    # explicit staged mode
+Exit 0 = every applicable gate passed; 1 = at least one failed.
+"""
+from __future__ import annotations
+
+import argparse
+import pathlib
+import subprocess
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+
+
+def staged_files() -> list[str]:
+    out = subprocess.run(
+        ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"],
+        capture_output=True, text=True, check=True,
+    )
+    return [line for line in out.stdout.splitlines() if line.strip()]
+
+
+def run(label: str, cmd: list[str]) -> bool:
+    print(f"[estate-gate] {label}: {' '.join(cmd)}")
+    result = subprocess.run(cmd, cwd=HERE.parent)
+    ok = result.returncode == 0
+    print(f"[estate-gate] {label}: {'PASS' if ok else 'FAIL'}")
+    return ok
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--all", action="store_true", help="gate the whole tree, not staged files")
+    args = ap.parse_args()
+
+    staged = staged_files()
+    if args.all:
+        staged = ["docs/adr/", "docs/", "estate.yml", "scripts/"]
+
+    gates: list[tuple[str, list[str]]] = []
+    markdown = [f for f in staged if f.endswith(".md")]
+    if markdown:
+        gates.append(("doc-style", ["python3", str(HERE / "check-doc-style.py"), *markdown]))
+    if any(f.startswith("docs/adr/") for f in staged):
+        gates.append(("adr", ["python3", str(HERE / "check-adr.py")]))
+    if "estate.yml" in staged:
+        gates.append(("yaml-lint", ["python3", str(HERE / "estate-yaml-lint.py"), "estate.yml"]))
+        gates.append(("yml-schema", ["python3", str(HERE / "test-estate-yml-schema.py")]))
+        gates.append(("audit-offline", ["python3", str(HERE / "estate-audit.py"), "--offline"]))
+    if any(f.startswith("scripts/") and f.endswith(".py") for f in staged):
+        python_files = [f for f in staged if f.startswith("scripts/") and f.endswith(".py")]
+        gates.append(("script-syntax", ["python3", "-m", "py_compile", *python_files]))
+
+    if not gates:
+        print("[estate-gate] no applicable gates for the staged files")
+        return 0
+
+    ok = True
+    for label, cmd in gates:
+        if not run(label, cmd):
+            ok = False
+    print(f"[estate-gate] {'PASS' if ok else 'FAIL'}")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
