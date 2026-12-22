@@ -27,6 +27,9 @@ lint:
 	python3 scripts/check-gate-help.py
 	@for f in .github/workflows/*.yml; do python3 scripts/estate-yaml-lint.py "$$f" || exit 1; done
 
+secrets:
+	python3 scripts/check-secrets-hygiene.py
+
 registry-drift:
 	python3 scripts/check-registry-drift.py
 
