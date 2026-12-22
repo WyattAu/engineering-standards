@@ -265,6 +265,14 @@ so proof bodies and comment edits do not churn it.
 
 Evidence: the oracle invokes the check when the manifest exists.
 
+## CI template
+
+`templates/lean-ci.yml` is the estate shape LP-12 and LP-17 assume:
+statement manifest check, split caches, affected-set PR builds, and a
+proof gate that fails on a non-zero build exit, not only on the sorry
+grep. It is copied into a repository and its actions pinned to SHAs;
+copying keeps a repository from needing cross-repo credentials.
+
 ## Exceptions
 
 Declared per package in its AGENTS.md, owned by the package owner, dated,
@@ -296,3 +304,5 @@ historical states; clear on merge to main).
 | morph cascade budget: 5 modules over 100 (LP-16) | morph loop | pending |
 | `lean-statement-hash.py` in canon (LP-17 support) | 2026-12-22 | ✓ |
 | LP-14..LP-17 PROPOSED | 2026-12-22 | ✓ |
+| `templates/lean-ci.yml` in canon | 2026-12-22 | ✓ |
+| clawdius-spec + game-spec: manifest, cache, affected set | 2026-12-22 | PR open |

@@ -1,0 +1,64 @@
+# Lean CI template (LEAN-PKG LP-12, LP-17). Copy to .github/workflows/ci.yml
+# and pin the actions to SHAs. Requires the two canon scripts vendored under
+# scripts/: lean-import-graph.py and lean-statement-hash.py
+# (engineering-standards/scripts, re-copied on change).
+name: quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@<SHA> # v4
+        with:
+          # full history: the affected-set computation needs the merge base
+          fetch-depth: 0
+      - uses: leanprover/lean-action@<SHA> # v1
+        with:
+          auto-config: true
+      - name: Cache Lake build
+        uses: actions/cache@<SHA> # v4
+        with:
+          # oleans: only valid for the same toolchain, manifest and sources
+          path: .lake/build
+          key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-${{ hashFiles('src/**') }}
+          restore-keys: |
+            lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-
+      - name: Import graph report
+        run: python3 scripts/lean-import-graph.py --pkg . --top 10
+      - name: Check statement manifest
+        run: python3 scripts/lean-statement-hash.py --pkg . --check lean-statement-manifest.json
+      - name: Compute affected modules
+        id: affected
+        if: github.event_name == 'pull_request'
+        run: |
+          BASE="origin/${{ github.base_ref }}"
+          CHANGED=$(git diff --name-only --diff-filter=ACMR "$BASE...HEAD" -- 'src/*.lean' 'src/**/*.lean' | tr '\n' ' ')
+          DELETED=$(git diff --name-only --diff-filter=D "$BASE...HEAD" -- 'src/*.lean' 'src/**/*.lean')
+          if [ -z "$CHANGED" ] || [ -n "$DELETED" ]; then
+            echo "targets=" >> "$GITHUB_OUTPUT"
+            echo "no safe narrowing: full build"
+            exit 0
+          fi
+          TARGETS=$(python3 scripts/lean-import-graph.py --pkg . --changed $CHANGED --json \
+            | python3 -c 'import json,sys; print(" ".join(json.load(sys.stdin)["affected"]))')
+          echo "targets=$TARGETS" >> "$GITHUB_OUTPUT"
+          echo "affected modules: $(echo "$TARGETS" | wc -w)"
+      - name: Proof gate (affected on PR, full otherwise)
+        run: |
+          set -euo pipefail
+          TARGETS="${{ steps.affected.outputs.targets }}"
+          if [ -n "$TARGETS" ]; then
+            lake build $TARGETS 2>&1 | tee build.log
+          else
+            lake build 2>&1 | tee build.log
+          fi
+          ! grep -q "declaration uses" build.log
