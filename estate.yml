@@ -4168,6 +4168,11 @@ repos:
     _seen:
       last_push: "2026-11-25"
       private: true
+  opphub:
+    area: app
+    status: personal
+    notes: "Opportunities aggregator (scraper + ranker + timetable): jobs, internships, spring weeks, apprenticeships, degree apprenticeships, degrees, hackathons. Rust workspace (OmniRust-derived, tier-b), dogfooded estate kits (fetch-kit, civil-date, text-kit, atomic-write-kit, typedids), estate.data envelope state. Registered 2026-12-22."
+    crates: []
   outreachkit:
     area: app
     status: personal
