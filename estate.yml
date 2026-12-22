@@ -7170,7 +7170,7 @@ repos:
   kiln:
     area: app
     status: core
-    notes: "The Rust commerce engine behind KP and Homebite (real-time, food-ops, multi-brand): ecom-* crates (auth/core/db/email/fulfilment/http/identity/import/mcp/notify/realtime/wallet/worker), keel-* compliance/landed-cost/pools/schedules, ops-* services. 22 in-repo crates; publishes pending. Added 2026-12-11; description corrected 2026-12-12 against the README (the first note was written sight-unseen)."
+    notes: "The Rust commerce engine behind KP and Homebite (real-time, food-ops, multi-brand): ecom-* crates (auth/core/db/email/fulfilment/http/identity/import/mcp/notify/realtime/wallet/worker), keel-* compliance/landed-cost/pools/schedules, ops-* services. 22 in-repo crates; publishes pending. Added 2026-12-11; description corrected 2026-12-12 against the README (the first note was written sight-unseen). Transfer note 2026-12-22: the repo now lives at kilnplatform/kiln, outside WyattAu; this entry tracks the project, not an owned repo."
 
   tape-kit:
     area: data

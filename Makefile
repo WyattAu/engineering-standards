@@ -27,6 +27,9 @@ lint:
 	python3 scripts/check-gate-help.py
 	@for f in .github/workflows/*.yml; do python3 scripts/estate-yaml-lint.py "$$f" || exit 1; done
 
+registry-drift:
+	python3 scripts/check-registry-drift.py
+
 survey:
 	# Estate-level analysis reports (each prints its own numbers).
 	python3 scripts/gate-roi.py
