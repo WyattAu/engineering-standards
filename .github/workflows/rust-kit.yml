@@ -555,7 +555,9 @@ jobs:
 
         if: ${{ inputs.install-toolchain }}
       - name: install cargo-deny
-        run: cargo install --locked cargo-deny || true
+        uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
+        with:
+          tool: cargo-deny
       - name: cargo-deny (advisories / licenses / bans)
         run: |
           if [ -f deny.toml ]; then
@@ -608,7 +610,9 @@ jobs:
       # (no user-id exists). Install from crates.io instead — 0.10.2 matches
       # the dev toolchain and reads all existing imports.lock files.
       - name: Install cargo-vet
-        run: cargo install --locked cargo-vet --version 0.10.2
+        uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
+        with:
+          tool: cargo-vet@0.10.2
       - name: checkout engineering-standards (public; vet resync checker)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -798,7 +802,9 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
       - name: install cargo-llvm-cov
-        run: cargo install --locked cargo-llvm-cov
+        uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
+        with:
+          tool: cargo-llvm-cov
       - name: coverage (tier threshold)
         # Inputs arrive as environment variables, never interpolated into the
         # script text: `${{ }}` in a `run:` body is executed as shell (zizmor
@@ -935,7 +941,9 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
       - name: install cargo-semver-checks
-        run: cargo install --locked cargo-semver-checks
+        uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
+        with:
+          tool: cargo-semver-checks
       - name: semver-checks (gate breaking changes without version bump)
         env:
           PKG_FLAG: ${{ inputs.package != '' && format('-p {0}', inputs.package) || '' }}
@@ -1160,7 +1168,9 @@ jobs:
         run: cargo check --locked --target wasm32-wasip1 --no-default-features $PKG_FLAG $EXCLUDE_FLAG
       - name: install wasmtime (WASI test runner)
         if: ${{ inputs.wasm-test }}
-        run: cargo install --locked wasmtime-cli
+        uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
+        with:
+          tool: wasmtime
       - name: wasm tests (WASI p1, wasmtime)
         if: ${{ inputs.wasm-test }}
         env:
@@ -1217,7 +1227,9 @@ jobs:
           echo "::notice::build-only: both wasm targets compiled; no wasm tests ran (set wasm-test: true where a WASI runner exists)"
       - name: install wasmtime (WASI test runner)
         if: ${{ inputs.wasm-test }}
-        run: cargo install --locked wasmtime-cli
+        uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
+        with:
+          tool: wasmtime
       - name: wasm tests (WASI p1, wasmtime; only where the repo has a runner)
         if: ${{ inputs.wasm-test }}
         env:
@@ -1586,7 +1598,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
       - name: install cargo-machete
-        run: cargo install --locked cargo-machete
+        uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
+        with:
+          tool: cargo-machete
       - name: unused dependencies (gate)
         run: cargo machete
 
@@ -1635,7 +1649,9 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
       - name: install cargo-hack
-        run: cargo install --locked cargo-hack
+        uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
+        with:
+          tool: cargo-hack
       - name: each feature builds standalone
         run: cargo hack check --each-feature --no-dev-deps $PKG_FLAG $EXCLUDE_FLAG
       - name: minimal versions resolve
