@@ -4677,6 +4677,15 @@ repos:
     docs:
       tier: k
 
+  installer-kit:
+    area: dx
+    status: draft
+    notes: "Estate installer generation: manifest-driven POSIX installer + binstall metadata."
+    crates:
+      - installer-kit
+    docs:
+      tier: k
+
   redis-kit:
     area: conc
     status: support
