@@ -228,6 +228,7 @@ def reuse_findings(pkg_name: str, pkg: Path, text: str) -> list[str]:
 
 TRUST_PATTERNS = (
     ("admit", re.compile(r"^\s*admit\s*(?:--.*)?$", re.M)),
+    ("maxHeartbeats override", re.compile(r"^\s*set_option\s+maxHeartbeats\s+", re.M)),
     ("axiom", re.compile(r"^\s*axiom\s+[A-Za-z0-9_']+", re.M)),
     ("partial def", re.compile(r"^\s*partial\s+def\s+[A-Za-z0-9_']+", re.M)),
     ("unsafe declaration", re.compile(r"^\s*unsafe\s+(def|structure|instance|opaque)\s+", re.M)),
@@ -247,7 +248,8 @@ def trust_findings(pkg_name: str, mods: dict[str, Path]) -> list[str]:
                 counts[label] = counts.get(label, 0) + n
     if counts.get("admit"):
         findings.append(f"{pkg_name}: {counts['admit']} admit(s) (LP-14)")
-    for label in ("axiom", "partial def", "unsafe declaration", "implemented_by"):
+    for label in ("axiom", "partial def", "unsafe declaration", "implemented_by",
+                  "maxHeartbeats override"):
         if counts.get(label):
             findings.append(f"{pkg_name}: {counts[label]} {label}(s) on the trust "
                             f"surface, must be inventoried (LP-14)")
