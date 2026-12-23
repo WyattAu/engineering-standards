@@ -230,10 +230,12 @@ requires; `MEASURE` at estate review: package indexed on Reservoir.
 
 ### LP-14 Trust surface (GATE)
 
-`admit` is forbidden. Every `axiom`, `partial def`, `unsafe` declaration
-and `@[implemented_by]` MUST be inventoried: axioms in the README
-(LP-4), everything else in AGENTS.md with a one-line justification. The
-oracle reports the counts per package so the trust surface is never
+`admit` is forbidden. Every `axiom`, `partial def`, `unsafe` declaration,
+`@[implemented_by]` and `set_option maxHeartbeats` override MUST be
+inventoried: axioms in the README (LP-4), everything else in AGENTS.md
+with a one-line justification. An elaboration override is not unsound,
+but it hides cost, and an uninventoried one is a budget escape hatch.
+The oracle reports the counts per package so the surface is never
 invisible. `sorry` stays LP-3's gate.
 
 Evidence: `scripts/check-lean-pkg.py` scans the source and reports each
