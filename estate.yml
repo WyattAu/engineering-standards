@@ -69,13 +69,9 @@
 # estate-engine-core, held as a set until uring-kit / exec-driver /
 # estate-engine-core republish coherently (the Engine trait's required
 # methods broke across the three).
-pins_held:
-  - consumer: estate-integration
-    crate: uring-kit
-    reason: "Two deliberate pins: =0.1.5 for uring_proxy, =0.2.1 for the conc suite via exec-driver 0.3.0. uring-kit 0.2.4+ made udp_return_buffers a REQUIRED Engine method, breaking published exec-driver 0.3.0 (E0046); uring-kit 0.2.1 needs estate-engine-core 0.1.1 because 0.1.4+ made udp_* required. Held until the three crates republish a coherent set."
-  - consumer: estate-integration
-    crate: estate-engine-core
-    reason: "Held at =0.1.1: 0.1.4 added required udp_* methods that break uring-kit 0.2.1's Engine impl (E0046). Same coherent-republish hold as uring-kit."
+# pins_held: empty as of 2026-12-24 - estate-integration runs the published
+# coherent set (uring-kit =0.2.7, suite 509/0 green); the 2026-12-22 holds named
+# pins no longer present in the consumer's Cargo.toml (audit E: unknown consumer).
 
 schema: 1
 updated: "2026-12-12"
@@ -8291,5 +8287,17 @@ repos:
     area: research
     status: personal
     notes: "UofG CUFS stock pitch (Python); undocumented."
+    _seen:
+      last_push: "2026-12-22"
+  need-radar:
+    area: dx
+    status: infra
+    notes: "Detect real-world needs, map them onto the estate, and propose responses (demand-signal pipeline)."
+    _seen:
+      last_push: "2026-12-23"
+  tool-call-discipline:
+    area: dx
+    status: support
+    notes: "Rule text + recovery checklist for the scaffold-text-emission tool-call failure mode on long sessions."
     _seen:
       last_push: "2026-12-22"
