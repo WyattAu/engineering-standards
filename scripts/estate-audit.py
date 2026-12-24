@@ -96,6 +96,12 @@ CONSUMERS = (
     # fix; the P2 pipeline example and sg-ingest::cdse::search are the call
     # sites. Consumption recorded 2026-11-14.
     "WyattAu/skygauge",
+    # opphub: the opportunities aggregator. Consumes estate-data-kit
+    # 0.1.0 (opphub-core::envelope is a thin adapter over it: loud-loss
+    # mapping, caller stamps) and estate-data-derive 0.1.0
+    # (StorePayload derive, kind "opphub.opportunities"). Recorded
+    # 2026-12-24.
+    "WyattAu/opphub",
 )
 
 UA = "wyatt-estate-audit (+https://github.com/WyattAu/engineering-standards)"
