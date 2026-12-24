@@ -4165,12 +4165,12 @@ repos:
       last_push: "2026-11-25"
       private: true
   estate-data-kit:
-    area: kit
+    area: data
     status: support
-    notes: "The estate data envelope (estate.data v1) as a reusable kit: runtime (estate-data-kit) + #[derive(EstateData)] (estate-data-derive), extracted 2026-12-23 from the reference implementation in clawdius-core (datafmt) with its conformance suite. crates.io 0.1.0; first consumer opphub (opphub-core::envelope adapter + StorePayload derive). Published via cargo publish; repo on forgejo (public)."
+    notes: "The estate data envelope (estate.data v1) as a reusable kit: runtime (estate-data-kit) + #[derive(EstateData)] (estate-data-derive), extracted 2026-12-23 from the reference implementation in clawdius-core (datafmt) with its conformance suite. crates.io 0.1.0; first consumer opphub (opphub-core::envelope adapter + StorePayload derive). Forgejo canonical (public); GitHub mirror."
     crates:
-      - estate-data-kit 0.1.0
-      - estate-data-derive 0.1.0
+      - estate-data-kit
+      - estate-data-derive
   opphub:
     area: app
     status: personal
