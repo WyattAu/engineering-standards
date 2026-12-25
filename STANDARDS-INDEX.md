@@ -24,11 +24,11 @@ printed, never silently passed.
 
 | Metric | Value |
 |---|---|
-| Concerns listed | 71 |
-| With a standard | 63 |
-| With a machine check | 50 |
+| Concerns listed | 72 |
+| With a standard | 64 |
+| With a machine check | 51 |
 | Gated | 31 |
-| Advisory | 16 |
+| Advisory | 17 |
 | Declared only | 17 |
 | No standard | 7 |
 
@@ -143,6 +143,7 @@ assertion this index exists to prevent.
 | Issue and PR templates | REPO-HYGIENE.md | RH-3, RH-4 (OMNI-CORE 8) | scripts/check-hygiene.py | gated | 17/125, 16/125 (estate sample) |
 | Commit convention and signing | COMMITS.md | CS-1..CS-9 | scripts/check-commits.py | advisory | 15 findings/6 commits, 0 signed (2026-11-09) |
 | Delivery cycle and scale variants | docs/DELIVERY-STANDARD.md | DL-1..DL-12 | none | declared | 0 repos (2026-12-21) |
+| Campaign development procedure | CAMPAIGN-PROCEDURE.md | CP-1..CP-15, INV-1..INV-8 | scripts/rig-check.sh | advisory | 1 campaign (mmo-server-challenge, 2026-12) |
 
 ## How the numbers move
 
