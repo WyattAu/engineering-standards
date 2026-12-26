@@ -24,10 +24,10 @@ printed, never silently passed.
 
 | Metric | Value |
 |---|---|
-| Concerns listed | 72 |
-| With a standard | 64 |
-| With a machine check | 51 |
-| Gated | 31 |
+| Concerns listed | 73 |
+| With a standard | 65 |
+| With a machine check | 52 |
+| Gated | 32 |
 | Advisory | 17 |
 | Declared only | 17 |
 | No standard | 7 |
@@ -144,6 +144,7 @@ assertion this index exists to prevent.
 | Commit convention and signing | COMMITS.md | CS-1..CS-9 | scripts/check-commits.py | advisory | 15 findings/6 commits, 0 signed (2026-11-09) |
 | Delivery cycle and scale variants | docs/DELIVERY-STANDARD.md | DL-1..DL-12 | none | declared | 0 repos (2026-12-21) |
 | Campaign development procedure | CAMPAIGN-PROCEDURE.md | CP-1..CP-15, INV-1..INV-8 | scripts/rig-check.sh | advisory | 1 campaign (mmo-server-challenge, 2026-12) |
+| Outbound email copy (characters, layout, compliance, tone) | docs/EMAIL-STYLE.md | E1..E18 | tool:email-lint | gated | 2 lanes (diarista-outreach, embedded-outreach) (2026-12-26) |
 
 ## How the numbers move
 

@@ -485,6 +485,15 @@ repos:
     status: client
     notes: "joshkad Elo app beta (forgejo.wyattau.com/joshkad/elo-app-beta). Registered on sight 2026-12-15 (ADR-0043)."
     crates: []
+  email-lint:
+    area: infra
+    status: support
+    notes: "EMAIL-STYLE linter (docs/EMAIL-STYLE.md, E1..E18): zero-dependency machine check for outbound email copy; fail-closed config parsing, cold/reply/fulfil profiles, strict deny mode. Enforced by diarista-outreach and embedded-outreach before any provider call. Created 2026-12-26."
+    crates:
+      - email-lint
+    _seen:
+      last_push: "2026-12-26"
+      email-lint: 0.1.0
   estate-marketing:
     area: app
     status: client
