@@ -91,6 +91,27 @@ repos:
     notes: "Maison 730: financial model and decision support for a Glasgow property (Python). Active. Registered on sight 2026-12-26 (audit reverse-check: on GitHub, absent from manifest)."
     crates: []
 
+  diarista-outreach:
+    area: app
+    status: support
+    notes: "Diarista S1 outreach lane: UK cleaning co-ops/marketplaces/agencies (Rust; uses email-lint). Registered on sight 2026-12-26 (audit reverse-check)."
+    crates: []
+  embedded-outreach:
+    area: app
+    status: support
+    notes: "Embedded-Linux S2 outreach lane: 20 device-maker targets, kit-gated (Rust; uses email-lint). Registered on sight 2026-12-26 (audit reverse-check)."
+    crates: []
+  problem-miner:
+    area: research
+    status: support
+    notes: "Deterministic company-pain miner feeding need-radar intel digests (Rust). Registered on sight 2026-12-26 (audit reverse-check)."
+    crates: []
+  reply-watcher:
+    area: obsv
+    status: support
+    notes: "Reply watcher for the outreach lanes (Rust; description pending upstream). Registered on sight 2026-12-26 (audit reverse-check)."
+    crates: []
+
   bt-engine:
     area: data
     status: support
