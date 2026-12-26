@@ -112,6 +112,12 @@ repos:
     notes: "Reply watcher for the outreach lanes (Rust; description pending upstream). Registered on sight 2026-12-26 (audit reverse-check)."
     crates: []
 
+  x402-gate:
+    area: money
+    status: support
+    notes: "Paid per-call x402 endpoints for estate S1 artifacts (USDC on Base; Rust). Payment gate for the diarista/embedded-outreach lanes. Registered on sight 2026-12-26 (audit reverse-check)."
+    crates: []
+
   bt-engine:
     area: data
     status: support
