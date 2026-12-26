@@ -400,6 +400,12 @@ repos:
     notes: "Total civil-calendar math: Howard Hinnant's days_from_civil/civil_from_days as const fns over i64. const, zero-dependency, core-only (no_std, no alloc), every function total on its documented domain. 6/6 kani harnesses. Created 2026-12-06 in the survey program; the 3 epoch variants stay local to consumers. Added 2026-12-08."
     crates:
       - civil-date
+  units-kit:
+    area: data
+    status: support
+    notes: "Unit-scale constants: SI/IEC byte sizes (kB..EB, KiB..EiB) and exact time durations (sub-second tier through Julian year 31_557_600 s and Gregorian mean year 31_556_952 s), u64, no_std, zero runtime and dev deps. Created 2026-12-26 in the modularity-push program: the lint const-dup scan found ~1700 unit-literal sites across 56 estate repos; lint/candidates.json is the adoption worklist, ferro/ai-memory/ironclaw/pdfcraft are the exemplar sites. Physical constants deliberately absent (zero duplication found, EP-3 — see ideas idea-physical-constants-tier). crates.io `units` is a 2015 squatter, hence the -kit package name. crates.io publish pending first release. Added 2026-12-26."
+    crates:
+      - units-kit
     _seen:
       last_push: "2026-12-09"
       civil-date: 0.2.0
