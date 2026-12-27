@@ -41,6 +41,21 @@ estate-wide sweep → test → publish. Each iteration appends a row and states
 the next iteration's contract. `PITFALLS.md` records what cost time; it is
 written for the next agent, not for the record.
 
+## Where the truth lives
+
+| Concern | File |
+|---|---|
+| Family-wide build invariants | `OMNI-CORE.md` |
+| How a concern becomes a standard | `STANDARDS-MODEL.md` |
+| Which concerns are standardized and adopted | `STANDARDS-INDEX.md` |
+| Visual and interaction canon | `DESIGN.md` |
+| Registry of record (repos, areas, scopes) | `estate.yml` |
+| Decisions | `docs/adr/` |
+| Canonical gate scripts | `scripts/` |
+| Loop protocol and pitfalls | `LOOP.md`, `PITFALLS.md` |
+| CI contract for kit repos | `CI-CORE.md` |
+| Commit convention | `COMMITS.md` |
+
 ## Layout
 
 | Path | Purpose |
