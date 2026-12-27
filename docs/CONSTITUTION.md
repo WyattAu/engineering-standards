@@ -57,9 +57,8 @@ the evidence; the paved road is what remains when no one has to decide.
 
 ## Thin spots (named gaps, 2026-12-27)
 
-5. **Decision topology map (13)**: who decides what, at which level, is
-   practiced (repo contracts, CODEOWNERS, estate.yml) but never drawn as
-   one map; the paved road is documented, the decision rights are not.
+5. **Decision topology map (13)**: drawn 2026-12-27 (§Decision topology);
+   the rights now have one address.
 6. **Ownership-vs-architecture audit (14, 22)**: CODEOWNERS coverage is
    gated (16/125) but unowned modules and owner-per-module symmetry are
    unmeasured (batch-2 items 59 and 88, still open).
