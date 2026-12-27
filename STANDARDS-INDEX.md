@@ -24,11 +24,11 @@ printed, never silently passed.
 
 | Metric | Value |
 |---|---|
-| Concerns listed | 77 |
-| With a standard | 72 |
-| With a machine check | 54 |
+| Concerns listed | 78 |
+| With a standard | 73 |
+| With a machine check | 55 |
 | Gated | 32 |
-| Advisory | 18 |
+| Advisory | 19 |
 | Declared only | 23 |
 | No standard | 4 |
 
@@ -94,6 +94,7 @@ assertion this index exists to prevent.
 | Async runtime overhead (task size, spawn cost, cancellation) | docs/ASYNC-STANDARD.md | AS-1..AS-10 | none | declared | 0 crates declare an async class (2026-12-15) |
 | Numeric representation, overflow, rounding, tolerance | docs/NUMERIC-STANDARD.md | NS-1..NS-27 | none | declared | 0 gated; 3 exemplars (trade-tester amm-core, type-fixed, double-entry) (2026-12-13) |
 | Dependency version discipline (carets, one major per family, canon matrix, hakari, no dual-version shims, toolchain pin) | docs/DEPS-STANDARD.md | DS-1..DS-6 | scripts/check-dep-splits.py | advisory | baseline 2026-12-18: 98 split families across 3,373 manifests (post-campaign; the axum/reqwest/thiserror trio retired by the Dec 2026 unification campaign); 0 gated |
+| Accounting and posting invariants | ext:accounting-spec/SPEC.md | posting algebra, REQ-ACC anchors, golden vectors | tool:lake build | advisory | 12 accounting crates (2026-12-27) |
 
 ## Documentation
 
