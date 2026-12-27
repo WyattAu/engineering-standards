@@ -1,4 +1,5 @@
 # Estate layer model: L0–L3
+> **Status: CURRENT (v1.0.0, 2026-12-27).** Living document; changes via ADR (SM-7).
 
 Every crate published under the WyattAu crates.io owner belongs to exactly one
 layer. Layers constrain **estate-internal dependencies only**: external

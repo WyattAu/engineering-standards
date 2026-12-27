@@ -1,4 +1,5 @@
 # Mutation Testing: cargo-mutants
+> **Status: CURRENT (v1.0.0, 2026-12-27).** Living document; changes via ADR (SM-7).
 
 Policy, baselines, and roadmap for mutation testing across WyattAu Rust kits.
 

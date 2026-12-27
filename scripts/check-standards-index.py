@@ -105,7 +105,15 @@ def audit(root, rows, totals, strict_external=False):
         standard = row["Standard"]
         if standard != "none":
             counts["with_standard"] += 1
-            check_ref(standard, "standard", label)
+            if check_ref(standard, "standard", label) and standard.endswith(".md") \
+                    and not standard.startswith("ext:"):
+                std_path = os.path.join(root, standard)
+                if os.path.isfile(std_path):
+                    body = open(std_path, encoding="utf-8", errors="replace").read()
+                    if "Status:" not in body:
+                        findings.append(
+                            "%s: standard %s has no Status stamp (SM-2)"
+                            % (label, standard))
 
         gate = row["Gate"]
         if gate == "none":

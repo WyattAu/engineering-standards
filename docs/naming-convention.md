@@ -1,4 +1,5 @@
 # WyattAu Estate Naming Convention
+> **Status: CURRENT (v1.0.0, 2026-12-27).** Living document; changes via ADR (SM-7).
 
 Authoritative naming reference for the WyattAu estate. Every repository name,
 crate name, and rename decision is governed by this document. When a name

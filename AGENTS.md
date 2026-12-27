@@ -1,4 +1,5 @@
 # AGENTS.md: instructions for AI coding agents
+> **Status: CURRENT (v1.0.0, 2026-12-27).** Living document; changes via ADR (SM-7).
 
 Project: **engineering-standards**: the shared contract, gates, and shared
 workflows every repo in the WyattAu estate derives from. Changes here move

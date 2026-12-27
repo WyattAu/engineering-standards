@@ -25,12 +25,12 @@ printed, never silently passed.
 | Metric | Value |
 |---|---|
 | Concerns listed | 77 |
-| With a standard | 69 |
+| With a standard | 72 |
 | With a machine check | 54 |
 | Gated | 32 |
 | Advisory | 18 |
-| Declared only | 20 |
-| No standard | 7 |
+| Declared only | 23 |
+| No standard | 4 |
 
 The enforcement rows (gated + advisory + declared + none) sum to the
 concern count. "With a machine check" does not: a rule can have a working
@@ -64,7 +64,7 @@ assertion this index exists to prevent.
 | Workflow security (pins, least privilege, injection) | OMNI-CORE.md | 10 | tool:zizmor | gated | 6/6 shared workflows clean |
 | CI/CD contract conformance (kit consumption, kit pins, permissions, timeouts, cache, sprawl) | CI-CORE.md | C1..C7 (ADR-0030) | scripts/ci-audit.py | advisory | 14/329 scoped repos carry ≥1 finding; 0 HIGH (forks excluded, ADR-0032), 19 MED (2026-12-13 final; was 339/345, 590 HIGH) |
 | Dependency adoption cooldown | DEPENDENCY-COOLDOWN.md | CD-1..CD-3 (OMNI-CORE 11d) | scripts/check-dependabot-cooldown.py | gated | 53/125 checkouts (estate sample) |
-| Update operations (grouping, auto-merge, stale closure) | none | none | none | none | 620 open PRs |
+| Update operations (grouping, auto-merge, stale closure) | docs/UPDATE-OPS-STANDARD.md | UO-1..UO-6 | none | declared | 620 open PRs (2026-11-09); weekly MEASURE from 2027-01 |
 | Runner hardening (egress policy) | OMNI-CORE.md | 11j | none | declared | 0/125 checkouts |
 | Merge queue discipline | OMNI-CORE.md | 11g | none | declared | 0/125 react to merge_group; no REST endpoint |
 | Branch protection and required checks | OMNI-CORE.md | 10 | scripts/apply-rulesets.py | advisory | verify with scripts/audit-repo-settings.py; protect-main applied estate-wide via rulesets, tier-a-main on tier-A with merge queue auto-filling on first measured run (alloc-kit verified 2026-12-15; was 0/5, 2026-11-09) |
@@ -85,7 +85,7 @@ assertion this index exists to prevent.
 | Mutation testing | MUTATION.md | policy 1..7 | tool:cargo-mutants (weekly) | advisory | 8 crates baselined |
 | Flaky-test policy | OMNI-CORE.md | 11e | tool:cargo-nextest | declared | kit repos with nextest |
 | Formal verification | OMNI-CORE.md | 11f | tool:lake build + axiom audit | declared | oracle repos |
-| Fuzzing and property tests | none | none | none | none | 5/125 have fuzz targets |
+| Fuzzing and property tests | docs/FUZZ-STANDARD.md | FZ-1..FZ-6 | none | declared | 5/125 have fuzz targets (2026-11-09); first wave: parser crates |
 | Performance budgets | none | none | none | none | 0 |
 | Cacheline matching and false sharing | docs/CACHELINE-STANDARD.md | CL-1..CL-12 | scripts/check-cacheline-discipline.py | advisory | 2561 findings across 845 Rust files in 66 checkouts (estate tree sample, 2026-12-14); 0 gated |
 | Profiling artifacts (capture, storage, claims) | docs/PROFILING-STANDARD.md | PF-1..PF-18 | none | declared | 0 stored profiles (2026-12-15); gate waits on bench-hub's profile store |
@@ -143,7 +143,7 @@ assertion this index exists to prevent.
 | Concern | Standard | Requirements | Gate | Enforcement | Adoption |
 |---|---|---|---|---|---|
 | Alert dedupe and auto-close | none | none | repo:.github/workflows/slo-alert.yml | declared | 1/125 |
-| Incident response and on-call | none | none | none | none | 0 |
+| Incident response and on-call | docs/INCIDENT-RESPONSE-STANDARD.md | IR-1..IR-6 | none | declared | 72 incident records (2026-12-22); IR-4 gated by registry |
 | Privacy and data retention | none | none | none | none | 0 |
 | Code of conduct and governance | none | none | none | none | 7/125 |
 | CODEOWNERS coverage | REPO-HYGIENE.md | RH-2 (OMNI-CORE 8) | scripts/check-hygiene.py | gated | 16/125 (estate sample) |

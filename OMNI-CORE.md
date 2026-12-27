@@ -1,4 +1,5 @@
 # OMNI-CORE: the Omni template contract
+> **Status: CURRENT (v1.0.0, 2026-12-27).** Living document; changes via ADR (SM-7).
 
 Every repo in the [Omni template family](https://github.com/WyattAu?tab=repositories&q=omni-template)
 (R, LaTeX, C++, Flutter, Python, Rust, TS, Go, Haskell, Embedded, Infra,

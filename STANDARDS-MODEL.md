@@ -1,10 +1,11 @@
 # STANDARDS-MODEL: how a concern becomes a standard
 
-> **Status: PROPOSED (v0.3.0, 2026-12-27).** SM-12 added (ADR-0052);
-> SM-13 added (ADR-0052 amendment: dogfooding). Ratification: ADR-0013.
-> Until ratified this file is normative for new standards and informative
-> for the existing ones (OMNI-CORE, SPEC-CORE, DOC-STYLE), which are being
-> mapped onto it rather than rewritten.
+> **Status: PROPOSED (v0.4.0, 2026-12-27).** SM-14 added (ADR-0054:
+> evidence before drafting; zero-adoption retirement sweep). SM-12 added
+> (ADR-0052); SM-13 added (ADR-0052 amendment: dogfooding). Ratification:
+> ADR-0013. Until ratified this file is normative for new standards and
+> informative for the existing ones (OMNI-CORE, SPEC-CORE, DOC-STYLE),
+> which are being mapped onto it rather than rewritten.
 
 This document exists because "we have a standard for X" was unfalsifiable.
 Every concern in the estate now has exactly one address, one evidence class,
@@ -139,6 +140,17 @@ candidate (EP-3). Commits consuming estate code carry the
 accumulates no consumers is a decomposition candidate (ADR-0046 ladder,
 PATTERN-CORE R1). Evidence class: REVIEW; the commit marker and the issue
 queue are the mechanical record.
+
+## SM-14 Evidence before drafting; zero-adoption retirement
+
+A concern enters `STANDARDS-INDEX.md` at `declared` only with its grounding
+named: a measured failure mode (date + command) or two real consumers
+(STANDARDS-CORE §4.6, §9). A concern that cannot name its grounding is a
+tombstone, not a draft. Each quarterly sweep lists rows whose adoption has
+stayed zero since the previous sweep with enforcement `declared`; each is
+adopted, gated, or retired by ADR tombstone. Rows younger than two sweeps
+are exempt (ADR-0054). Evidence class: REVIEW; the sweep is part of the
+standards audit.
 
 ## Applying this document
 

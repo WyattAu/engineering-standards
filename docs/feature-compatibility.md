@@ -1,4 +1,5 @@
 # Feature compatibility: the additive-feature rule
+> **Status: CURRENT (v1.0.0, 2026-12-27).** Living document; changes via ADR (SM-7).
 
 Cargo unifies features **graph-wide**. If any crate in a consumer's dependency
 graph enables `dep/feat`, then *every* crate in that graph is compiled with
