@@ -403,7 +403,7 @@ repos:
   units-kit:
     area: data
     status: support
-    notes: "Unit-scale constants: SI/IEC byte sizes (kB..EB, KiB..EiB) and exact time durations (sub-second tier through Julian year 31_557_600 s and Gregorian mean year 31_556_952 s), u64, no_std, zero runtime and dev deps. Created 2026-12-26 in the modularity-push program: the lint const-dup scan found ~1700 unit-literal sites across 56 estate repos; lint/candidates.json is the adoption worklist, ferro/ai-memory/ironclaw/pdfcraft are the exemplar sites. Physical constants deliberately absent (zero duplication found, EP-3 — see ideas idea-physical-constants-tier). crates.io `units` is a 2015 squatter, hence the -kit package name. crates.io publish pending first release. Added 2026-12-26."
+    notes: "Unit-scale constants: SI/IEC byte sizes (kB..EB, KiB..EiB), exact time durations (Julian year 31_557_600 s, Gregorian mean year 31_556_952 s), and usize limit mirrors (limits::). u64/no_std, zero runtime and dev deps, const-assertion spec. Created 2026-12-26 from the modularity-push survey (lint const-dup: ~1700 sites / 56 repos = adoption worklist). Published 0.2.0 to crates.io 2026-12-27; adoption exemplars landing: ferro wasm-host, ai-memory workstream, pdfcraft xtask, ironclaw wasm wrapper (lint const-dup queue retains the rest). Physical constants deliberately absent (EP-3, zero duplication found). crates.io `units` is a 2015 squatter, hence the -kit package name. Added 2026-12-26."
     crates:
       - units-kit
     _seen:
