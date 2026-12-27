@@ -81,6 +81,18 @@ is the honest number. book-kit and janus_docs checkouts exist (160 sweep
 queued); the sorry budget (154) is queued behind the theorem-count
 decision flagged in §Lean proofs.
 
+## Third pass (execution of the deferrals)
+
+| Sweep | Finding |
+|---|---|
+| REQ orphans estate-wide (152) | zero: all 7 REQ-WIRE ids have code references in wire-kit (8/3/11/9/7/5/3 files). The spec-to-code anchor discipline holds; the detector is this loop, run per sweep |
+| Dead-law baseline (157) | id citations across the tree: IR 223, DL 171, DB 139, AB 127, TR 74, FM 41, PK 39, AP 37, CN 33, SV 29, EN 24, FZ 22, OP 19, UO 15. Caveat: prefix collisions inflate short prefixes (DB/AB/AP match foreign text); zero-citation detection needs exact-id matching per standard. Baseline recorded; the new standards already earn citations |
+| THREAT-MODEL freshness (174) | 10 THREAT-MODEL.md files sampled, ages 57-106d: no rot today. A 180d freshness gate is justified when any crosses it |
+| deny.toml adoption (165) | 187/417 checkouts (45%): license propagation has its substrate; the gap is the unconverted half |
+| L0 example coverage (161) | 7 of 8 sampled L0 kits carry zero `# Examples` sections (salting: 5). The rollout baseline: every kit below 1 example is a work item |
+| Scan boilerplate (193) | measurement inconclusive (the scripts' exclusion mechanisms differ in shape); EP-3 not yet satisfied either way. Stays declined-by-canon until duplication is measured |
+| Strategies crate reservation (175) | `proptest-strategies`, `estate-strategies`, `wyattau-strategies` are all free on crates.io. Decision: `estate-strategies` (naming-convention Rule 2, {domain}-{concern}); scaffold under OmniRust is a DONE-criteria task: `cargo new` + Omni scaffold + strategies ported from the 10 repos' common shapes + publish under the release gate |
+
 ## Dispositions for the rest of batch 3
 
 Deferred with evidence, not neglected: 152/157 (spec-drift and dead-law
