@@ -447,6 +447,18 @@ repos:
     notes: "Unit-scale constants: SI/IEC byte sizes (kB..EB, KiB..EiB), exact time durations (Julian year 31_557_600 s, Gregorian mean year 31_556_952 s), and usize limit mirrors (limits::). u64/no_std, zero runtime and dev deps, const-assertion spec. Created 2026-12-26 from the modularity-push survey (lint const-dup: ~1700 sites / 56 repos = adoption worklist). Published 0.2.0 to crates.io 2026-12-27; adoption exemplars landing: ferro wasm-host, ai-memory workstream, pdfcraft xtask, ironclaw wasm wrapper (lint const-dup queue retains the rest). Physical constants deliberately absent (EP-3, zero duplication found). crates.io `units` is a 2015 squatter, hence the -kit package name. Added 2026-12-26."
     crates:
       - units-kit
+  stats-kit:
+    area: data
+    status: support
+    notes: "Law-checked statistics core: online Welford estimators (Mean, Covariance) each carrying their standard error - the uncertainty entry point (EP-1 observation machinery; named consumer pending: skygauge) - and type-7 sorted quantiles (numpy definition, total via Option). Six laws on exactly-representable fixtures (translation invariance, permutation symmetry, Welford==two-pass, std-err identity, Cov(x,x)=Var(x), quantile monotonicity). Created 2026-12-27 from the fundamentals census: percentile/quantile duplication in four repos (analytics-kit, crawlkit-budget-check, crawlkit-scanner, bench-kit); means/covariance re-derived per domain inside analytics-kit. std not no_std (floor/sqrt; libm refused to keep zero-deps). Refused: distributions, hypothesis testing, simulation (EP-3, zero duplication). crates.io publish pending. Added 2026-12-27."
+    crates:
+      - stats-kit
+  si-kit:
+    area: data
+    status: support
+    notes: "Typed SI quantities: Bytes, Seconds, Milliseconds, Pages - zero-cost newtypes with checked arithmetic, no cross-dimension operators (unit mixing is a compile error by construction; pattern P12 minimal form). Construction cites units-kit 0.2 constants (one home for scales). Created 2026-12-27: byte+time mixed in the same files of five estate repos (ironclaw 20, impeccable 5, ferro 2, ai-memory 1, pdfcraft 1) - the P12 gate is met. Refused: float/uncertainty quantities (consumer pending: skygauge), full dimensional algebra, other dimensions, formatting. One estate dep (units-kit). crates.io publish pending. Added 2026-12-27."
+    crates:
+      - si-kit
     _seen:
       last_push: "2026-12-09"
       civil-date: 0.2.0
