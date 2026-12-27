@@ -39,6 +39,22 @@
 | 21 | Digital sovereignty and exitability | Forgejo canonical + self-hosted runners (ADR-0051); bidirectional mirrors; Apache-2.0 (STANDARDS-CORE §8); open formats only (FM: TOML/JSON/Markdown/CSV/Parquet); estate.data self-describing state; vendored forks where sovereignty requires (tao, tauri, wry) | REUSE gate, FM rules, format audit (planned) |
 | 22 | Socio-technical congruence (inverse Conway) | repo = unit of consistency (OMNI 3); crate = unit of reuse = CODEOWNERS unit (RH-2); ADR-0046 ladder keeps architecture and ownership aligned by construction. Honest note: with a single owner the congruence is trivially satisfied; the mapping becomes load-bearing when ownership diversifies | check-hygiene; ownership-vs-architecture audit owed (thin spot) |
 
+## Decision topology (thin spot 5, drawn)
+
+| Decision class | Level | Owner | Record |
+|---|---|---|---|
+| Estate-wide invariants, canon changes | L0/L1 canon repos | Wyatt Au + ADR | ADR + version bump (SM-7) |
+| Which standard applies to a repo | each repo | repo CONSTRAINTS.md (CN) | manifest + pins (CN-2) |
+| Crate API and version | crate repo | crate owner via release gate | release-gate + semver-checks |
+| Schema and data kinds | owning repo | estate.data `ver` bump | data-envelope rule 3, kinds registry |
+| Cross-repo extraction | estate-registries | EP-3 evidence + operator (EP-8) | lint candidates queue |
+| Incidents and invariants | estate-registries | EP-4/EP-5 | incident records |
+| Fleet and hosts | dotfiles/SimpleInfrastructureStack | fleet owner (issue queue #264) | claims registry |
+| Exceptions to any gate | the artifact the gate reads | SM-6: owner + expiry, fail closed | the gate's exception surface |
+
+Subsidiarity in one line: a decision is made at the lowest level that has
+the evidence; the paved road is what remains when no one has to decide.
+
 ## Thin spots (named gaps, 2026-12-27)
 
 5. **Decision topology map (13)**: who decides what, at which level, is

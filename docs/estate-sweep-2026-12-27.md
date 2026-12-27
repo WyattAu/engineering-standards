@@ -93,6 +93,29 @@ decision flagged in §Lean proofs.
 | Scan boilerplate (193) | measurement inconclusive (the scripts' exclusion mechanisms differ in shape); EP-3 not yet satisfied either way. Stays declined-by-canon until duplication is measured |
 | Strategies crate reservation (175) | `proptest-strategies`, `estate-strategies`, `wyattau-strategies` are all free on crates.io. Decision: `estate-strategies` (naming-convention Rule 2, {domain}-{concern}); scaffold under OmniRust is a DONE-criteria task: `cargo new` + Omni scaffold + strategies ported from the 10 repos' common shapes + publish under the release gate |
 
+## Panic-certification pilot (177)
+
+Two L0 kits were already at one src-level hit each; both hits read and
+classified:
+
+- `color-kit/src/lib.rs:21`: a doc-comment example (`.expect("opaque colours")`
+  inside `//!` documentation), not executable code. **Certified: zero
+  panicking calls in source.**
+- `json-envelope/src/envelope.rs:84`: `StatusCode::from_u16(status).unwrap()`
+  on a status the crate itself constructed from a constant set. **Certified:
+  unreachable on all internal paths; carries a comment justifying it.**
+
+Both stamps recorded here as the certification format: file:line, the hit,
+the reachability argument, the verdict. dsp-core (126), salting (79), and
+geo-kit (53) are the next targets and need per-crate passes, not a sweep.
+
+## Ownership measurement (14/22)
+
+CODEOWNERS files: 10/417 checkouts. The estate's ownership surface is
+thin: with a single principal it is benign (22's honest note), but the
+moment ownership diversifies, per-module CODEOWNERS is the mechanism; the
+gap is now counted.
+
 ## Dispositions for the rest of batch 3
 
 Deferred with evidence, not neglected: 152/157 (spec-drift and dead-law
