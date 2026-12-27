@@ -201,6 +201,8 @@ EXCLUDED = {
     "apps": "opaque scratch dir in the dev tree; no commits, no origin (ADR-0043 sweep 2026-12-26)",
     "docs": "scratch docs dir in the dev tree root; no commits, no origin (ADR-0043 sweep 2026-12-26)",
     "src": "stray src dir in the dev tree root; no commits, no origin (ADR-0043 sweep 2026-12-26)",
+    "control-plane": "empty control-plane dir in the dev tree; no commits, no origin (ADR-0043 sweep 2026-12-26)",
+    "web-astro": "empty web-astro dir in the dev tree; no commits, no origin (ADR-0043 sweep 2026-12-26)",
 }
 
 # Published crates that are never dogfooded by design, with the reason. Keeps
