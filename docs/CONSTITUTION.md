@@ -1,11 +1,11 @@
 # The estate constitution (informative hub)
 
-> **Status: CURRENT (v1.0.0, 2026-12-27).** Informative hub, not a
-> standard (SM-1: hubs list and link; they never restate). The estate does
-> not enforce principles by virtue lists (PATTERN-CORE R6, R9; SM-14):
-> each principle below is enforced by named constructs, most earned
-> through incidents (EP-4). A principle whose enforcement is thin is a
-> named gap in §Thin spots, not a slogan.
+> **Status: CURRENT (v1.1.0, 2026-12-27).** 22 principles in two tables.
+> Informative hub, not a standard (SM-1: hubs list and link; they never
+> restate). The estate does not enforce principles by virtue lists
+> (PATTERN-CORE R6, R9; SM-14): each principle below is enforced by named
+> constructs, most earned through incidents (EP-4). A principle whose
+> enforcement is thin is a named gap in §Thin spots, not a slogan.
 
 ## The twelve principles and their enforcement
 
@@ -24,7 +24,29 @@
 | 11 | Everything as Code | OMNI 1 (scripts canonical; CI mirrors); 11i (AGENTS.md the single contract; pointers never forks); OMNI 4 (flake devShell); EP-1 fixed point (every artifact is generator, generated, axiom, or observation); gated fleet sync (inv-fleet-sync) | estate-audit, llms gate, lease hooks |
 | 12 | Graceful degradation | P93 fail-operational design (N28); P51 circuit breakers; P23 AbortScope guards; watchdog restarts; IR-2 honest severity tiers; ADR-0051 capacity exceptions (mirror CI degrades, nothing pretends); DL-8 unrelated red gates documented, not blocking | review vs N28; registry validation |
 
+## Governance principles (13-22)
+
+| # | Principle | Enforced by | Gates |
+|---|---|---|---|
+| 13 | Subsidiarity and paved roads | The paved road is the substrate: Omni templates, kit catalog, L0-L1 kits, ADR-0046 ladder; decisions live at the lowest competent level (repo AGENTS contracts, CODEOWNERS, estate.yml ownership); deviations need an ADR (OMNI header, PATTERN baseline tier, layers rule 5 no-waivers) | estate-audit, check-layers, check-repo-crate-alignment |
+| 14 | Symmetry of risk and accountability | estate.yml owner field, CODEOWNERS (RH-2), ADR deciders, IR records with owners, SM-6 exceptions carry owner+expiry, PK-7 yank decisions recorded | check-hygiene, registry validation |
+| 15 | Epistemic hygiene (fact / intent / history / speculation) | Facts: DOC-STYLE §2 (claims cite enforcement) + SM-4 evidence classes; intent: REQ tables (SC-4); history: ADRs and incidents, append-only, superseded-keeps-text (SC-5, EP-5); speculation: DRAFT stamps, frontier-tier pilots, predictions scored only at gates (SPEC-CORE §5.4); AGENTSPEAK state markers replace hedges | doc-lint, spec-audit, voice-lint, mk_incidents |
+| 16 | Lifecycle completeness and designed obsolescence | SC-5 + STANDARDS-CORE §6 stamps (DRAFT..SUPERSEDED, tombstones §9); AP-5/6 deprecation with removal dates; UO-4 stale closure; SM-6 and SV-7 expiries; SM-14 zero-adoption retirement; PK-7 yank-as-decision | doc-lint stamps, index sweep, vet gate |
+| 17 | Conservation of attention | CONTEXT-CORE budgets and never-feed list; CX-1 lowest layer; IR-2 three honest severities (R8: no P0 inflation); DL-6 detached waits; single pager (sys-check); hub documents route instead of dump | skill_audit, voice-lint, context-audit |
+| 18 | Empirical verification over theoretical confidence | AGENTS rule 1 (measure, never assume); SM-5 thresholds with sources; DL-3 red-test-first; OP-1 baselines before optimization; SC-6 oracles; T49 generator+verifier; 11b double-build | release-gate, nextest, benches |
+| 19 | Semantic isolation and anti-corruption boundaries | T13 functional core; io-lanes (IO behind traits); DB-8 single access path (sql-kit); TR-3 no bespoke framing outside wire-kit; EP-6 one term one home (ontology); ADR-0037 namespace reservations; naming-convention | check-layers, ontology lint, naming gate |
+| 20 | Optionality and last responsible moment | EP-3 (extract at three consumers, not before); X7 doctrine (concrete code today); unit ladder (module before crate, ADR-0046); frontier tier = pilot + ADR, no estate dependency without a second pilot; 11d cooldowns keep adoption reversible | review; lint candidates queue |
+| 21 | Digital sovereignty and exitability | Forgejo canonical + self-hosted runners (ADR-0051); bidirectional mirrors; Apache-2.0 (STANDARDS-CORE §8); open formats only (FM: TOML/JSON/Markdown/CSV/Parquet); estate.data self-describing state; vendored forks where sovereignty requires (tao, tauri, wry) | REUSE gate, FM rules, format audit (planned) |
+| 22 | Socio-technical congruence (inverse Conway) | repo = unit of consistency (OMNI 3); crate = unit of reuse = CODEOWNERS unit (RH-2); ADR-0046 ladder keeps architecture and ownership aligned by construction. Honest note: with a single owner the congruence is trivially satisfied; the mapping becomes load-bearing when ownership diversifies | check-hygiene; ownership-vs-architecture audit owed (thin spot) |
+
 ## Thin spots (named gaps, 2026-12-27)
+
+5. **Decision topology map (13)**: who decides what, at which level, is
+   practiced (repo contracts, CODEOWNERS, estate.yml) but never drawn as
+   one map; the paved road is documented, the decision rights are not.
+6. **Ownership-vs-architecture audit (14, 22)**: CODEOWNERS coverage is
+   gated (16/125) but unowned modules and owner-per-module symmetry are
+   unmeasured (batch-2 items 59 and 88, still open).
 
 1. **Reproducibility adoption**: 11b is advisory with 3 crates hash-verified;
    the principle is enforced nowhere near estate-wide.
