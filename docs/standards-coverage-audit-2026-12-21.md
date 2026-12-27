@@ -63,6 +63,13 @@ Tally: 9 covered, 7 partial, 4 gaps.
 
 ## Findings outside the request
 
+> Corrected 2026-12-27: finding 2 overstated the omissions. AGENTSPEAK and
+> PRESENT live in `WyattAu/standards` (`standards/AGENTSPEAK.md`,
+> `standards/PRESENT.md`) and were already covered by the map's
+> "standards (L0)" row; the estate-registries row was added 2026-12-21
+> (context-standards `30a261a`). What remained was the DS collision
+> (resolved by ADR-0047) and the estate-registries projection follow-up.
+
 1. **`DS` is overloaded**: `DESIGN.md` uses DS-1..DS-19 and `docs/DEPS-STANDARD.md` uses DS-1..DS-6. One namespace per id family, or citations become ambiguous.
 2. **CONTEXT-CORE §4 disagrees with distribution**: the map lists `seo-standards` (not projected by standards-dist) and omits AGENTSPEAK, PRESENT, and estate-registries (all projected). The map and the packaging disagree in both directions.
 3. **estate-registries has no standards-dist projection yet** (its README records the follow-up). Its ontology is the dictionary the request asks for, so it belongs in the map even before the pin exists.

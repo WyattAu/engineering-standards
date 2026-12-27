@@ -1,9 +1,9 @@
 # STANDARDS-MODEL: how a concern becomes a standard
 
-> **Status: PROPOSED (v0.1.0, 2026-11-09).** Ratification: ADR-0013. Until
-> ratified this file is normative for new standards and informative for the
-> existing ones (OMNI-CORE, SPEC-CORE, DOC-STYLE), which are being mapped
-> onto it rather than rewritten.
+> **Status: PROPOSED (v0.2.0, 2026-12-27).** SM-12 added (ADR-0052).
+> Ratification: ADR-0013. Until ratified this file is normative for new
+> standards and informative for the existing ones (OMNI-CORE, SPEC-CORE,
+> DOC-STYLE), which are being mapped onto it rather than rewritten.
 
 This document exists because "we have a standard for X" was unfalsifiable.
 Every concern in the estate now has exactly one address, one evidence class,
@@ -111,6 +111,17 @@ Anything a gate needs is machine-readable: thresholds in the standard's
 table, exceptions in the artifact, adoption in the index. A standard that
 can only be checked by reading it is a `REVIEW` standard and is labelled as
 such.
+
+## SM-12 Consumers report flaws; canons triage on a loop
+
+A repo that hits a flaw in an adopted canon during development files it on
+the canon repo's issue queue before the turn ends, with a minimal repro
+(CONSTRAINTS-STANDARD CN-11). Canon owners triage the queue each loop and
+resolve by ADR + version bump + projection rebuild (SC-11), or close with a
+reason. A flaw recorded nowhere dies in session memory and returns as a
+silent local fork of the standard, which is a defect for the same reason a
+hand-edited projection is (CX-2). Evidence class: REVIEW on the consumer
+side; the issue queue itself is the mechanical record.
 
 ## Applying this document
 

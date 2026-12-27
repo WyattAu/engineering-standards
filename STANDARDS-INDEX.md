@@ -24,12 +24,12 @@ printed, never silently passed.
 
 | Metric | Value |
 |---|---|
-| Concerns listed | 73 |
-| With a standard | 65 |
-| With a machine check | 52 |
+| Concerns listed | 77 |
+| With a standard | 69 |
+| With a machine check | 54 |
 | Gated | 32 |
-| Advisory | 17 |
-| Declared only | 17 |
+| Advisory | 18 |
+| Declared only | 20 |
 | No standard | 7 |
 
 The enforcement rows (gated + advisory + declared + none) sum to the
@@ -130,6 +130,14 @@ assertion this index exists to prevent.
 | Localisation layout growth | DESIGN.md | DS-18 | none | declared | 1 i18n crate |
 | Visual regression baselines | none | none | none | none | 0 |
 
+## Interfaces
+
+| Concern | Standard | Requirements | Gate | Enforcement | Adoption |
+|---|---|---|---|---|---|
+| Public API lifecycle and stability | docs/API-STANDARD.md | AP-1..AP-10 | scripts/release-gate.py | advisory | 0 kits measured (2026-12-27) |
+| HTTP endpoint wire contract | docs/ENDPOINTS-STANDARD.md | EN-1..EN-10 | scripts/check-endpoints.py | declared | 0 services measured (2026-12-27) |
+| ABI and FFI edges | docs/ABI-STANDARD.md | AB-1..AB-10 | none | declared | inventory: 10 projects with extern C, 0 with golden headers (2026-12-27) |
+
 ## Operations and product
 
 | Concern | Standard | Requirements | Gate | Enforcement | Adoption |
@@ -143,6 +151,7 @@ assertion this index exists to prevent.
 | Issue and PR templates | REPO-HYGIENE.md | RH-3, RH-4 (OMNI-CORE 8) | scripts/check-hygiene.py | gated | 17/125, 16/125 (estate sample) |
 | Commit convention and signing | COMMITS.md | CS-1..CS-9 | scripts/check-commits.py | advisory | 15 findings/6 commits, 0 signed (2026-11-09) |
 | Delivery cycle and scale variants | docs/DELIVERY-STANDARD.md | DL-1..DL-12 | none | declared | 0 repos (2026-12-21) |
+| Standards consumer feedback (flaw reporting) | STANDARDS-MODEL.md | SM-12 | none | declared | queue-based (canon issue queues, ADR-0052) |
 | Campaign development procedure | CAMPAIGN-PROCEDURE.md | CP-1..CP-15, INV-1..INV-8 | scripts/rig-check.sh | advisory | 1 campaign (mmo-server-challenge, 2026-12) |
 | Outbound email copy (characters, layout, compliance, tone) | docs/EMAIL-STYLE.md | E1..E18 | tool:email-lint | gated | 2 lanes (diarista-outreach, embedded-outreach) (2026-12-26) |
 

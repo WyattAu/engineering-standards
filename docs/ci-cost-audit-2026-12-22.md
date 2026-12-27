@@ -72,6 +72,17 @@ are different workflow names in different repos.
 4. **Cheap gates are not the problem**: scorecard (29 runs, 14 min, 0 failures)
    and estate-registries validation (45 runs, 9 min) are healthy.
 
+## Resolution (2026-12-27, ADR-0051)
+
+The operator declines GitHub billing. Per ADR-0051: Forgejo is the CI
+authority (self-hosted runners); GitHub Actions runs the public mirror
+only, and mirror jobs that cannot start for billing reasons are declared
+capacity exceptions (SM-6), not estate failures. The "always-red" findings
+above resolve as capacity exhaustion (trade-tester, skygauge) and one real
+defect fixed since (fetch-kit's `cargo vet` coverage passes as of
+2026-12-27; engineering-standards `security`'s 4 HIGH template-injection
+findings fixed in `2a63c2d`). Canonical gates move to Forgejo workflows.
+
 ## Recommended actions
 
 - Triage the always-red workflows first (one loop each): a red gate is either
