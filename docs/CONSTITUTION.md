@@ -1,10 +1,11 @@
 # The estate constitution (informative hub)
 
-> Informative hub, not a standard (SM-1: hubs list and link; they never
-> restate). The estate does not enforce principles by virtue lists
-> (PATTERN-CORE R6, R9; SM-14): each principle below is enforced by named
-> constructs, most earned through incidents (EP-4). A principle whose
-> enforcement is thin is a named gap in §Thin spots, not a slogan.
+> **Status: CURRENT (v1.0.0, 2026-12-27).** Informative hub, not a
+> standard (SM-1: hubs list and link; they never restate). The estate does
+> not enforce principles by virtue lists (PATTERN-CORE R6, R9; SM-14):
+> each principle below is enforced by named constructs, most earned
+> through incidents (EP-4). A principle whose enforcement is thin is a
+> named gap in §Thin spots, not a slogan.
 
 ## The twelve principles and their enforcement
 
