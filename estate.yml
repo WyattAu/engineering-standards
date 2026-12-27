@@ -118,6 +118,57 @@ repos:
     notes: "Paid per-call x402 endpoints for estate S1 artifacts (USDC on Base; Rust). Payment gate for the diarista/embedded-outreach lanes. Registered on sight 2026-12-26 (audit reverse-check)."
     crates: []
 
+  fetchkit:
+    area: net
+    status: support
+    notes: "Pre-rename checkout of fetch-kit (crates.io: fetch-kit); active local work (last push 2026-12-25). Registered on sight 2026-12-26 (ADR-0043 sweep remainder)."
+    crates: []
+  streamformer-mcp:
+    area: dx
+    status: support
+    notes: "streamformer MCP server (Rust; Forgejo wyatt/streamformer-mcp; active 2026-12-23). Registered on sight 2026-12-26 (ADR-0043 sweep remainder)."
+    crates: []
+  control-plane:
+    area: infra
+    status: dormant
+    notes: "Fleet control-plane crate (local-only, no origin; no commits yet). Registered on sight 2026-12-26 (ADR-0043 sweep remainder)."
+    crates: []
+  rmcp-wasm:
+    area: research
+    status: support
+    notes: "Wasm port fork of rmcp (local-only; active 2026-12-24). Registered on sight 2026-12-26 (ADR-0043 sweep remainder)."
+    crates: []
+  sqlx-core-wasm:
+    area: research
+    status: support
+    notes: "Wasm port fork of sqlx-core (local-only; active 2026-12-24). Registered on sight 2026-12-26 (ADR-0043 sweep remainder)."
+    crates: []
+  sqlx-macros-core-wasm:
+    area: research
+    status: support
+    notes: "Wasm port fork of sqlx-macros-core (local-only; active 2026-12-24). Registered on sight 2026-12-26 (ADR-0043 sweep remainder)."
+    crates: []
+  tokio-wasm:
+    area: research
+    status: support
+    notes: "Wasm port fork of tokio (local-only; active 2026-12-24). Registered on sight 2026-12-26 (ADR-0043 sweep remainder)."
+    crates: []
+  tachyon-plugins:
+    area: research
+    status: support
+    notes: "Tachyon plugin experiments (local-only; active 2026-12-13). Registered on sight 2026-12-26 (ADR-0043 sweep remainder)."
+    crates: []
+  estate-spread-audit:
+    area: dx
+    status: dormant
+    notes: "Estate spread audit tooling (local-only; last activity 2026-12-07). Registered on sight 2026-12-26 (ADR-0043 sweep remainder)."
+    crates: []
+  web-astro:
+    area: research
+    status: dormant
+    notes: "Astro web experiment (local-only, no commits yet). Registered on sight 2026-12-26 (ADR-0043 sweep remainder)."
+    crates: []
+
   bt-engine:
     area: data
     status: support

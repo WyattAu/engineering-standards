@@ -198,6 +198,9 @@ UNCLAIMED_EXEMPT = {
 # check downgrades these to info: the audit reports intent, not an error.
 EXCLUDED = {
     "tmp-push-probe": "archived 2026-11-14; push-pipeline probe served its purpose; removed from manifest (ADR-0043 rollout)",
+    "apps": "opaque scratch dir in the dev tree; no commits, no origin (ADR-0043 sweep 2026-12-26)",
+    "docs": "scratch docs dir in the dev tree root; no commits, no origin (ADR-0043 sweep 2026-12-26)",
+    "src": "stray src dir in the dev tree root; no commits, no origin (ADR-0043 sweep 2026-12-26)",
 }
 
 # Published crates that are never dogfooded by design, with the reason. Keeps
