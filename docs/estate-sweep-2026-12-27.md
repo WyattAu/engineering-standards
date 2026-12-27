@@ -67,6 +67,20 @@ bounded harvest (per-repo, `*.json` only, `--max-filesize`) is the
 follow-up, landing as `tools/mk_kinds.py` in estate-registries when the
 first consumer needs it (EP-3). Filed to the SM-12 queue.
 
+## Second pass: deprecations, strategies, panics, owners (166, 175, 177, 163)
+
+| Sweep | Finding |
+|---|---|
+| `#[deprecated]` (166) | estate-authored kits: 0 uses (hits are vendored forks: cargo-semver-checks 46, tauri/wry/tokio-wasm/rmcp-wasm/sqlx-core-wasm; projects: tachyon, pdfcraft, chisel-doc). The AP-5 deprecation feed has no producers: deferred until the first estate kit deprecates an item (EP-3) |
+| proptest strategies (175) | 10+ repos carry their own: QuestHive 35 files, suture 29, tachyon-head-wt 22, obs-kit 18, os-core 14, rt-kit 10, ferro 9. EP-3 fires: the shared strategies crate is justified; scaffold pass owed |
+| Panic inventory, L0 leaves (177) | src-only `unwrap/expect/panic!` counts: dsp-core 126, salting 79, geo-kit 53, simd-tokenizer 19, color-kit 1, json-envelope 1. dsp-core/salting/geo-kit are the certification targets; the L0-leaf panic-free audit (item 177) starts there |
+| Crates.io owners (163) | tokenkit, breaker, validkit: single owner WyattAu each; no hygiene issue |
+
+First pass included test code in the panic counts; the src-only pass above
+is the honest number. book-kit and janus_docs checkouts exist (160 sweep
+queued); the sorry budget (154) is queued behind the theorem-count
+decision flagged in §Lean proofs.
+
 ## Dispositions for the rest of batch 3
 
 Deferred with evidence, not neglected: 152/157 (spec-drift and dead-law
