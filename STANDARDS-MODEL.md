@@ -1,9 +1,10 @@
 # STANDARDS-MODEL: how a concern becomes a standard
 
-> **Status: PROPOSED (v0.2.0, 2026-12-27).** SM-12 added (ADR-0052).
-> Ratification: ADR-0013. Until ratified this file is normative for new
-> standards and informative for the existing ones (OMNI-CORE, SPEC-CORE,
-> DOC-STYLE), which are being mapped onto it rather than rewritten.
+> **Status: PROPOSED (v0.3.0, 2026-12-27).** SM-12 added (ADR-0052);
+> SM-13 added (ADR-0052 amendment: dogfooding). Ratification: ADR-0013.
+> Until ratified this file is normative for new standards and informative
+> for the existing ones (OMNI-CORE, SPEC-CORE, DOC-STYLE), which are being
+> mapped onto it rather than rewritten.
 
 This document exists because "we have a standard for X" was unfalsifiable.
 Every concern in the estate now has exactly one address, one evidence class,
@@ -122,6 +123,22 @@ reason. A flaw recorded nowhere dies in session memory and returns as a
 silent local fork of the standard, which is a defect for the same reason a
 hand-edited projection is (CX-2). Evidence class: REVIEW on the consumer
 side; the issue queue itself is the mechanical record.
+
+## SM-13 Dogfooding is how flaws surface
+
+A code repo developing new capability consumes the estate substrate before
+writing new substrate: the kit catalog, estate crates, and estate MCP
+surfaces (the dogfood-first policy, `~/.config/opencode/AGENTS.md`; the
+estate-first skill owns the workflow). The feedback-loop duty is the
+consumption side of SM-12: friction found while dogfooding (a missing kit
+capability, a wrong API shape, a gap in a standard) is filed on the owning
+repo's issue queue under CN-11 before the turn ends, never worked around
+in silence; a workaround that forks kit logic locally is an extraction
+candidate (EP-3). Commits consuming estate code carry the
+`dogfooded <crate>` marker so consumption is greppable. A kit that
+accumulates no consumers is a decomposition candidate (ADR-0046 ladder,
+PATTERN-CORE R1). Evidence class: REVIEW; the commit marker and the issue
+queue are the mechanical record.
 
 ## Applying this document
 

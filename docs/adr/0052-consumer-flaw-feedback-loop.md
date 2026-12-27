@@ -49,3 +49,15 @@ crate; the same discipline before a tool).
   tooling before evidence of volume; the issue queue already works.
 - Voluntary reporting. Rejected: the observed failure is exactly that
   flaws die in session memory; voluntariness is how we got here.
+
+## Amendment (2026-12-27): dogfooding policies of code repos
+
+The loop has two halves: report flaws (SM-12/CN-11) and surface them by
+consuming the substrate. Added SM-13 (STANDARDS-MODEL v0.3.0) and CN-12
+(CONSTRAINTS-STANDARD): code repos dogfood the kit catalog and estate
+crates first (the standing dogfood-first policy, now with a loop duty:
+friction is filed under CN-11, not worked around silently); commits
+consuming estate code carry the `dogfooded <crate>` marker so consumption
+is greppable; a kit with no consumers is a decomposition candidate
+(ADR-0046, PATTERN-CORE R1). Consequence: kit owners receive friction
+input each loop instead of after a survey.

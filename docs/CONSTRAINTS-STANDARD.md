@@ -1,7 +1,7 @@
 # Constraints standard (CN-1..CN-10)
 
-Status: proposed 2026-12-21, amended 2026-12-27 (CN-11, ADR-0052) · index
-row: `STANDARDS-INDEX.md` · oracle: `No-oracle: manifest contract; a
+Status: proposed 2026-12-21, amended 2026-12-27 (CN-11, CN-12, ADR-0052) ·
+index row: `STANDARDS-INDEX.md` · oracle: `No-oracle: manifest contract; a
 checker is the planned gate.`
 
 The rule this standard encodes: **a constraint that is not written in one
@@ -41,6 +41,7 @@ and what it forbids, and every line says how it is checked.
 | CN-9 | Pins are refreshed by a tool run, never by hand; a stale pin is a gate failure (the SC-11 pattern). | REVIEW | hand pins rot silently |
 | CN-10 | Exceptions carry owner, expiry date, and reason on the exception line (SM-6), and fail closed when undeclared. | REVIEW | no global allowlist |
 | CN-11 | A flaw found in an adopted canon during development is filed on the canon repo's issue queue before the turn ends, with a minimal repro; the manifest lists open flaws with their issue links; a fix upstream refreshes the pin (CN-9). | REVIEW (ADR-0052) | standards evolve from use, not only from surveys |
+| CN-12 | New capability checks the kit catalog and estate tree first (dogfood-first); friction found while consuming an estate kit is filed per CN-11, not worked around; commits consuming estate code carry the `dogfooded <crate>` marker. | REVIEW (SM-13) | dogfooding is the flaw-discovery mechanism; silent workarounds fork substrate |
 
 ## Gate
 

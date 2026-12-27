@@ -55,7 +55,7 @@ assertion this index exists to prevent.
 | Licensing compliance | REUSE.toml | REUSE 3.3 | tool:reuse lint | gated | 1/125 checkouts carry REUSE.toml |
 | Whether third-party code may enter the estate | ADOPTION.md | AD-1..AD-9 | scripts/check-adoption.py | advisory | 25 candidates, 1 adopted (2026-11-09) |
 | Artifact format and field representation | docs/FORMAT-STANDARD.md | FM-1..FM-12 | none | declared | 0 repos (2026-12-21) |
-| Repo constraints manifest | docs/CONSTRAINTS-STANDARD.md | CN-1..CN-10 | none | declared | 0 repos (2026-12-21) |
+| Repo constraints manifest | docs/CONSTRAINTS-STANDARD.md | CN-1..CN-12 | none | declared | 0 repos (2026-12-21) |
 
 ## Supply chain and releases
 
@@ -151,7 +151,7 @@ assertion this index exists to prevent.
 | Issue and PR templates | REPO-HYGIENE.md | RH-3, RH-4 (OMNI-CORE 8) | scripts/check-hygiene.py | gated | 17/125, 16/125 (estate sample) |
 | Commit convention and signing | COMMITS.md | CS-1..CS-9 | scripts/check-commits.py | advisory | 15 findings/6 commits, 0 signed (2026-11-09) |
 | Delivery cycle and scale variants | docs/DELIVERY-STANDARD.md | DL-1..DL-12 | none | declared | 0 repos (2026-12-21) |
-| Standards consumer feedback (flaw reporting) | STANDARDS-MODEL.md | SM-12 | none | declared | queue-based (canon issue queues, ADR-0052) |
+| Standards consumer feedback (flaw reporting + dogfooding) | STANDARDS-MODEL.md | SM-12, SM-13 | none | declared | queue-based (canon issue queues, ADR-0052) |
 | Campaign development procedure | CAMPAIGN-PROCEDURE.md | CP-1..CP-15, INV-1..INV-8 | scripts/rig-check.sh | advisory | 1 campaign (mmo-server-challenge, 2026-12) |
 | Outbound email copy (characters, layout, compliance, tone) | docs/EMAIL-STYLE.md | E1..E18 | tool:email-lint | gated | 2 lanes (diarista-outreach, embedded-outreach) (2026-12-26) |
 
