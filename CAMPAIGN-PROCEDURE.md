@@ -1,6 +1,6 @@
 # CAMPAIGN-PROCEDURE: the measured development procedure for externally scored work
 
-> **Status: PROPOSED (v0.1.0, 2026-12-25).** Source: the mmo-server-challenge
+> **Status: PROPOSED (v0.2.0, 2026-12-26; the v0.1.0 sections stand, the amendments extend).** Source: the mmo-server-challenge
 > campaign (2026-12-14 to 2026-12-26), ledger at
 > `ext:arjaythedev/LEDGER.md`; the competitor evidence in
 > `ext:arjaythedev/OPTIMIZATION-CATALOG.md` (460 methods, 7 layers).
@@ -143,6 +143,49 @@ A campaign run under this procedure produces, at minimum:
    (CP-6).
 4. The measurement scripts: the canon copies in `scripts/` (this repo is
    the canonical home; campaign copies are vendored, not authoritative).
+
+## The amendments (v0.2.0, 2026-12-26: the campaign's post-mortem)
+
+The first campaign's post-mortem (the loss chain in the ledger; the
+effort-allocation reconstruction: 27% score lane, 30% debugging waste,
+27% vote and breadth, 13% never-shipped) surfaced the failure modes the
+v0.1.0 procedure did not cover. The amendments: the lever-first
+principle, the direction audit, the waste accounting. The original
+sections stand unchanged; the amendments extend them.
+
+### The lever-first principle (CP-16)
+
+The recon prior (CP-1) must name **the dominant cost and the structural
+fix** with the competitors' measured per-unit costs - not the survey of
+possibility. The optimization work addresses the named levers in order.
+The method enumeration (the catalog growth, the possibility survey) is
+the breadth lane, not optimization work, and does not count toward the
+score lane's share. The effort amplifies the direction: the wrong
+direction, more effort is more waste.
+
+### The direction audit (CP-17, INV-9)
+
+At every phase boundary, the ledger records: the work done, the named
+levers it addressed, and the alignment verdict. The work that addresses
+no named lever is the breadth lane and is reclassified in the ledger.
+The audit's output: the alignment share per phase; a phase below the
+declared score-lane share is the procedure violation.
+
+### The waste accounting (CP-18, INV-10)
+
+The ledger records the waste sessions: the debugging caused by the
+process failures (the stale instruments, the missing gates), the
+retracted conclusions, the recovery work. The retro computes the waste
+share; a campaign above 25% waste is the procedure violation and the
+retro names the specific gates that would have caught it.
+
+### The KPI declaration (CP-19)
+
+The campaign declares the rank's metric (the score formula, the hold
+thresholds, the tie-breaks) at P0, and every session's ledger entry
+states its contribution to that metric. The activity (the commits, the
+methods cataloged, the sessions run) is not the KPI and is reported
+separately.
 
 ## Adoption
 

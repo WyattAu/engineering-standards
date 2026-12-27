@@ -24,12 +24,12 @@ printed, never silently passed.
 
 | Metric | Value |
 |---|---|
-| Concerns listed | 84 |
-| With a standard | 79 |
-| With a machine check | 56 |
-| Gated | 32 |
+| Concerns listed | 86 |
+| With a standard | 81 |
+| With a machine check | 58 |
+| Gated | 33 |
 | Advisory | 20 |
-| Declared only | 28 |
+| Declared only | 29 |
 | No standard | 4 |
 
 The enforcement rows (gated + advisory + declared + none) sum to the
@@ -161,7 +161,7 @@ assertion this index exists to prevent.
 | Delivery cycle and scale variants | docs/DELIVERY-STANDARD.md | DL-1..DL-12 | none | declared | 0 repos (2026-12-21) |
 | Standards consumer feedback (flaw reporting + dogfooding) | STANDARDS-MODEL.md | SM-12, SM-13 | none | declared | queue-based (canon issue queues, ADR-0052) |
 | Estate principles (constitution hub) | docs/CONSTITUTION.md | 22 principles | none | declared | informative hub per SM-1 (2026-12-27); thin spots named |
-| Campaign development procedure | CAMPAIGN-PROCEDURE.md | CP-1..CP-15, INV-1..INV-8 | scripts/rig-check.sh | advisory | 1 campaign (mmo-server-challenge, 2026-12) |
+| Campaign development procedure | CAMPAIGN-PROCEDURE.md | CP-1..CP-19, INV-1..INV-10 | scripts/rig-check.sh | advisory | 1 campaign (mmo-server-challenge, 2026-12; the post-mortem amendments v0.2.0) |
 | Outbound email copy (characters, layout, compliance, tone) | docs/EMAIL-STYLE.md | E1..E18 | tool:email-lint | gated | 2 lanes (diarista-outreach, embedded-outreach) (2026-12-26) |
 
 ## How the numbers move
