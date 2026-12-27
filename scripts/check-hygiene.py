@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -84,6 +85,28 @@ def check_codeowners(root: Path) -> list[FINDING]:
     return []
 
 
+def check_lockfile(root: Path) -> list[FINDING]:
+    """RH-5: a repo with a Rust manifest tracks its Cargo.lock, so
+    advisory counts and dependency fixes are reviewable and shippable
+    per commit. A repo that deliberately omits the lockfile records the
+    exception in the estate ci-audit-exceptions.yml (SM: declared,
+    dated, owned)."""
+    if not (root / "Cargo.toml").is_file():
+        return []
+    out = subprocess.run(
+        ["git", "ls-files", "--", "Cargo.lock"], cwd=root, capture_output=True, text=True
+    )
+    if out.stdout.strip():
+        return []
+    return [
+        (
+            "RH-5",
+            "Cargo.lock",
+            "not tracked by git: advisory counts and dependency fixes are not reviewable or shippable per commit; commit the lockfile or record the exception in ci-audit-exceptions.yml",
+        )
+    ]
+
+
 def check_issue_templates(root: Path) -> list[FINDING]:
     tdir = root / ".github" / "ISSUE_TEMPLATE"
     if tdir.is_dir():
@@ -129,6 +152,7 @@ def check(root: Path) -> list[FINDING]:
     out: list[FINDING] = []
     out.extend(check_security(root))
     out.extend(check_codeowners(root))
+    out.extend(check_lockfile(root))
     out.extend(check_issue_templates(root))
     out.extend(check_pr_template(root))
     return out

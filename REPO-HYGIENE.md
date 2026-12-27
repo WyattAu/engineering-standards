@@ -63,6 +63,22 @@ The template file MUST be non-empty.
 Reference template:
 [`templates/PULL_REQUEST_TEMPLATE.md`](./templates/PULL_REQUEST_TEMPLATE.md).
 
+## RH-5. Rust repos track their lockfile
+
+Machine check: `scripts/check-hygiene.py` (rule `RH-5`).
+
+A repository with a root `Cargo.toml` MUST track `Cargo.lock` in git.
+The lockfile is what `cargo audit` reads and what an advisory fix ships
+in: without it, the repo's advisory count reflects an untracked local
+state that no review or CI can verify, and a dependency fix has no
+commit to land in (estate lesson 2026-12-27, blobkit: lockfile
+gitignored, quinn bump unshippable).
+
+Libraries that deliberately resolve at consumer build time may omit the
+lockfile, but then the repo records the exception in the estate
+`ci-audit-exceptions.yml` (declared, dated, owned) and is excluded from
+estate advisory totals rather than silently averaged in.
+
 ## Scope and limits
 
 `check-hygiene.py` validates presence and minimal shape in one target
