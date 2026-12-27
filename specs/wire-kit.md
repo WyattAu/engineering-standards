@@ -145,6 +145,29 @@ pub fn find_soh(buf: &[u8]) -> Option<usize>;     // scalar/SWAR reference: alwa
 | REQ-WIRE-006 | `simd_scan_matches_scalar_oracle` (differential property, both feature states; also under `--no-default-features`) | property |
 | REQ-WIRE-007 | `corpus_regeneration_is_byte_identical` (CI regen-diff) | determinism gate |
 
+## §Defining a new protocol
+
+A new estate protocol (anything bytes on a wire between two programs)
+follows wire-kit's discipline; this section is the checklist, TRANSPORT-STANDARD
+owns which transport carries it.
+
+1. **Version field first**: every frame begins with a version byte/word; a
+   peer that reads an unknown version refuses loudly, never guesses (SC-5
+   lifecycle applied to the wire).
+2. **Length-prefixed frames**: no delimiters-in-band; the reader never
+   scans for a boundary.
+3. **Stated semantics**: loss, ordering, duplication, and retry behavior
+   are stated per link (TR-7); exactly-once is T32+T33, never claimed.
+4. **Golden vectors**: encode/decode vectors are committed and regenerate
+   diff-clean (SC-6); the corpus generator is seeded and deterministic
+   (REQ-WIRE-007 pattern).
+5. **REQ anchors**: every MUST carries a `REQ-<PROTO>-NNN` row and a code
+   tag (SPEC-CORE §4).
+6. **Budgets**: per-frame and per-link time budgets measured (P103, MS
+   ladder), not assumed.
+7. **Conformance suite**: a peer that claims the protocol passes the suite;
+   two implementations that never meet in tests are two protocols.
+
 ## §Out of scope
 
 - **SBE schema codegen**: wire-kit hand-rolls codecs over raw buffers per the mandate; reading `.xml` SBE schemas and emitting Rust structs (Firmament/realign-style plugins) is future work or an out-of-crate tool. REQ-WIRE-007 uses schemas only for *test corpus* generation.

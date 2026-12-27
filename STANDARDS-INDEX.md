@@ -24,12 +24,12 @@ printed, never silently passed.
 
 | Metric | Value |
 |---|---|
-| Concerns listed | 78 |
-| With a standard | 73 |
-| With a machine check | 55 |
+| Concerns listed | 83 |
+| With a standard | 78 |
+| With a machine check | 56 |
 | Gated | 32 |
-| Advisory | 19 |
-| Declared only | 23 |
+| Advisory | 20 |
+| Declared only | 27 |
 | No standard | 4 |
 
 The enforcement rows (gated + advisory + declared + none) sum to the
@@ -73,6 +73,7 @@ assertion this index exists to prevent.
 | Provenance and attestation | PROVENANCE.md | PV-1..PV-3 (OMNI-CORE 11c) | scripts/check-provenance.py | advisory | 6/125 checkouts (estate sample) |
 | SBOM and VEX | OMNI-CORE.md | 11h | none | declared | 1/125 checkouts |
 | Reproducibility input record | REPRODUCIBILITY.md | 11b | scripts/buildinfo.sh | advisory | 3 crates hash-verified |
+| Crate packaging and publish path | docs/PACKAGING-STANDARD.md | PK-1..PK-8 | scripts/release-gate.py | advisory | 0 crates measured (2026-12-27) |
 | Release policy and changelog | OMNI-CORE.md | 11 | scripts/release-gate.py | gated | 82/125 have CHANGELOG |
 | Release profile keys (release lto/codegen-units/strip) | OMNI-CORE.md | release profile canon | none | declared | 0 measured (2026-12-09) |
 | Crate measurement ladder (tier, benches, budgets, percentiles, laws) | OMNI-CORE.md | MS-1..MS-14 (docs/MEASUREMENT-STANDARD.md) | ext:dotfiles/.github/workflows/rust-kit.yml | advisory | 268 Rust repos (2026-12-14): benches 86, iai 31, percentile 8, alloc budgets 15 repos, tier declared 64 repos |
@@ -94,6 +95,8 @@ assertion this index exists to prevent.
 | Async runtime overhead (task size, spawn cost, cancellation) | docs/ASYNC-STANDARD.md | AS-1..AS-10 | none | declared | 0 crates declare an async class (2026-12-15) |
 | Numeric representation, overflow, rounding, tolerance | docs/NUMERIC-STANDARD.md | NS-1..NS-27 | none | declared | 0 gated; 3 exemplars (trade-tester amm-core, type-fixed, double-entry) (2026-12-13) |
 | Dependency version discipline (carets, one major per family, canon matrix, hakari, no dual-version shims, toolchain pin) | docs/DEPS-STANDARD.md | DS-1..DS-6 | scripts/check-dep-splits.py | advisory | baseline 2026-12-18: 98 split families across 3,373 manifests (post-campaign; the axum/reqwest/thiserror trio retired by the Dec 2026 unification campaign); 0 gated |
+| Optimization procedure (perf and memory) | docs/OPTIMIZATION-PROCEDURE.md | OP-1..OP-8 | none | declared | binds MS-1..14 and PF-1..18; 0 stored profiles (2026-12-15) |
+| CVE prevention and tracking | docs/SECURITY-STANDARD.md | SV-1..SV-8 | none | declared | SV-1..4 gated today (deny, vet, zizmor, gitleaks); SV-5 registry lands with first record |
 | Accounting and posting invariants | ext:accounting-spec/SPEC.md | posting algebra, REQ-ACC anchors, golden vectors | tool:lake build | advisory | 12 accounting crates (2026-12-27) |
 
 ## Documentation
@@ -138,6 +141,8 @@ assertion this index exists to prevent.
 | Public API lifecycle and stability | docs/API-STANDARD.md | AP-1..AP-10 | scripts/release-gate.py | advisory | 0 kits measured (2026-12-27) |
 | HTTP endpoint wire contract | docs/ENDPOINTS-STANDARD.md | EN-1..EN-10 | scripts/check-endpoints.py | declared | 0 services measured (2026-12-27) |
 | ABI and FFI edges | docs/ABI-STANDARD.md | AB-1..AB-10 | none | declared | inventory: 10 projects with extern C, 0 with golden headers (2026-12-27) |
+| Transport selection | docs/TRANSPORT-STANDARD.md | TR-1..TR-8 | none | declared | substrate: shm-rings, uds-kit, wire-kit, uring-http-kit, outbox-kit (2026-12-27) |
+| Database specification | docs/DB-SPEC-STANDARD.md | DB-1..DB-8 | none | declared | substrate: sql-kit, ledger-pg, pgrust, pgrcolumnar (2026-12-27) |
 
 ## Operations and product
 
