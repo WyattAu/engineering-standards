@@ -1,4 +1,4 @@
-# Security standard: CVE prevention and tracking (SV-1..SV-8)
+# Security standard: CVE prevention and tracking (SV-1..SV-12)
 
 > **Status: PROPOSED (v0.1.0, 2026-12-27).**
 > **Version: v0.1.0.** Grounding: cargo-deny and cargo-vet gate kit CI
@@ -31,7 +31,18 @@
 | SV-7 | VEX statements for non-affected consumers expire and are re-issued (OMNI-CORE 11h). | REVIEW | stale VEX is unauditable |
 | SV-8 | A CVE that turns into an incident uses the incident registry (EP-5, IR); the two registries cross-reference by id, never duplicate. | REVIEW (SM-1) | one concern, one home |
 
+## Supply-chain compromise playbook (SV-9..SV-12)
+
+| Id | Rule | Evidence | Why |
+|---|---|---|---|
+| SV-9 | On news of an upstream compromise: freeze adoption (pause UO auto-merge, pin the affected crate to the last known-good version estate-wide via DEPS unification). | REVIEW | motion beats analysis in the first hour |
+| SV-10 | Assess from the SBOM reverse map (11h): which estate crates and releases consume the affected versions; an is-not-affected verdict is recorded, not assumed. | REVIEW | the 11h SBOM exists precisely for this query |
+| SV-11 | Record the advisory in the CVE registry (SV-5) with verdict and expiry; if exploited or reachable, an incident record opens (IR). | REVIEW | one queue, no shadow tracking |
+| SV-12 | Recover through the normal gates: patched release via `scripts/release-gate.py`, vet coverage updated, postmortem per EP-5. | TEST | the same doors as every release; no emergency doors |
+
 ## Adopting
 
 SV-1..SV-4 gate today. SV-5's registry lands with the first tracked
-advisory; the schema above is the contract the generator implements.
+advisory; the schema above is the contract the generator implements. The
+playbook (SV-9..12) is exercised at the first real upstream event and then
+drilled annually (item 167's drill cadence).

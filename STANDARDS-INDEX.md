@@ -96,7 +96,7 @@ assertion this index exists to prevent.
 | Numeric representation, overflow, rounding, tolerance | docs/NUMERIC-STANDARD.md | NS-1..NS-27 | none | declared | 0 gated; 3 exemplars (trade-tester amm-core, type-fixed, double-entry) (2026-12-13) |
 | Dependency version discipline (carets, one major per family, canon matrix, hakari, no dual-version shims, toolchain pin) | docs/DEPS-STANDARD.md | DS-1..DS-6 | scripts/check-dep-splits.py | advisory | baseline 2026-12-18: 98 split families across 3,373 manifests (post-campaign; the axum/reqwest/thiserror trio retired by the Dec 2026 unification campaign); 0 gated |
 | Optimization procedure (perf and memory) | docs/OPTIMIZATION-PROCEDURE.md | OP-1..OP-8 | none | declared | binds MS-1..14 and PF-1..18; 0 stored profiles (2026-12-15) |
-| CVE prevention and tracking | docs/SECURITY-STANDARD.md | SV-1..SV-8 | none | declared | SV-1..4 gated today (deny, vet, zizmor, gitleaks); SV-5 registry lands with first record |
+| CVE prevention and tracking | docs/SECURITY-STANDARD.md | SV-1..SV-12 | none | declared | SV-1..4 gated today (deny, vet, zizmor, gitleaks); SV-5 registry lands with first record |
 | Accounting and posting invariants | ext:accounting-spec/SPEC.md | posting algebra, REQ-ACC anchors, golden vectors | tool:lake build | advisory | 12 accounting crates (2026-12-27) |
 
 ## Documentation
