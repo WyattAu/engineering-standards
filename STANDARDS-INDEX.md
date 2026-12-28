@@ -77,7 +77,7 @@ assertion this index exists to prevent.
 | Release policy and changelog | OMNI-CORE.md | 11 | scripts/release-gate.py | gated | 82/125 have CHANGELOG |
 | Release profile keys (release lto/codegen-units/strip) | OMNI-CORE.md | release profile canon | none | declared | 0 measured (2026-12-09) |
 | Crate measurement ladder (tier, benches, budgets, percentiles, laws) | OMNI-CORE.md | MS-1..MS-14 (docs/MEASUREMENT-STANDARD.md) | ext:dotfiles/.github/workflows/rust-kit.yml | advisory | 268 Rust repos (2026-12-14): benches 86, iai 31, percentile 8, alloc budgets 15 repos, tier declared 64 repos |
-| Estate metrics feed (weekly bench percentiles + 13 collector families -> D1 warehouse -> README blocks/dashboard/report) | docs/estate-metrics (estate-registries) | estate-metrics collect-and-ship contract | ext:WyattAu/estate-metrics/scripts/collect-and-ship.sh + per-repo bench-metrics.yml | declared | 34 pilots ingested daily (2026-12-27); bench CI validated on 5 repos |
+| Estate metrics feed (weekly bench percentiles + 13 collector families -> D1 warehouse -> README blocks/dashboard/report) | ext:estate-registries/docs/estate-metrics | estate-metrics collect-and-ship contract | ext:WyattAu/estate-metrics/scripts/collect-and-ship.sh + per-repo bench-metrics.yml | declared | 34 pilots ingested daily (2026-12-27); bench CI validated on 5 repos |
 | Repo hygiene (lockfile tracked, CODEOWNERS, intake templates) | REPO-HYGIENE.md | RH-1..RH-5 | tool:check-hygiene.py | gated | RH-5 added 2026-12-27 (blobkit: lockfile gitignored, advisory fix unshippable) |
 
 ## Quality
