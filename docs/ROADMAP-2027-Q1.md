@@ -11,7 +11,7 @@
 
 | Id | Item | Status | Target | Owner | Source |
 |---|---|---|---|---|---|
-| R1 | April-1 llms.txt campaign, batched truth-table + gen-llms sweeps | CURRENT | 2027-04-01 | standards sessions, batched | estate.yml docs blocks; sweep doc § readiness |
+| R1 | April-1 llms.txt campaign, batched truth-table + gen-llms sweeps | FROZEN (2026-12-29: 175/182 tier-S/K repos carry truth table + llms.txt on default branch, fetch-fresh measured; 2 PRs armed, 4 exceptions recorded) | 2027-04-01 | standards sessions, batched | estate.yml docs blocks; sweep doc § readiness; ledger campaign rows |
 | R2 | Graduate AP-3: semver-checks advisory to gated | DRAFT | 2027-01-27 | engineering-standards | API-STANDARD AP-3; release-gate 2a63c2d |
 | R3 | estate-strategies scaffold, port, publish | DRAFT | 2027-01-31 | engineering-standards | sweep doc §third pass (EP-3 fired, name reserved) |
 | R4 | #263 completion: sys-check asserts repo-lease presence | DRAFT | 2027-01-15 | dotfiles owner | SimpleInfrastructureStack#263; dotfiles 5315b0c |
