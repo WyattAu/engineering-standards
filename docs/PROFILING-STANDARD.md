@@ -173,6 +173,20 @@ decides), `TEST`, `MEASURE`, `REVIEW`.
   long as the ADR is active. A rejected optimization keeps its evidence
   (MS-11); deleting the artifact that justified a decision deletes the
   decision's audit trail.
+- **PF-19** (`REVIEW`) Mechanism-engagement precondition. Before an A/B
+  comparison is recorded as an optimization result, the lane proves the
+  optimized mechanism ENGAGED under the measurement, with a probe named in
+  the record. A probe is mechanism-specific and direct: huge pages show
+  `FilePmdMapped`/`KernelPageSize` from smaps; PGO shows profile coverage of
+  the hot path (a training workload that never executed the instrumented
+  binary through the hot path covers nothing); prefetch hints show the hint
+  firing in a hardware counter. A wash (or win) recorded while the probe
+  shows non-engagement is a HARNESS result, not an optimization result: it
+  must be recorded as "mechanism did not engage", and it cannot be cited
+  later as evidence that the technique does not help. Evidence this rule
+  exists for: tape-kit file-THP (host `always`, file pages stayed 4 KiB —
+  wash was non-engagement), clawdius PGO W8 (training workload ran only
+  `--help`; artifact showed ~0% delta).
 
 ## What a profile may prove
 
