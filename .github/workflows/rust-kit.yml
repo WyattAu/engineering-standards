@@ -1434,6 +1434,16 @@ jobs:
         # errors on ANY runner/library version delta, so CI and local must
         # agree. Bump together with the iai-callgrind locks (num-kit, ds-kit).
         run: cargo install --locked --version 0.16.1 iai-callgrind-runner
+      - name: install valgrind (iai needs the instrumented binary; GH images dropped it)
+        if: ${{ inputs.iai && runner.os == 'Linux' }}
+        shell: bash
+        run: |
+          SUDO=""
+          [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+          if ! command -v valgrind >/dev/null 2>&1; then
+            $SUDO apt-get update
+            $SUDO apt-get install -y valgrind
+          fi
       - name: budget file syntax gate (M-5/M-6)
         if: ${{ inputs.budgets }}
         run: |
