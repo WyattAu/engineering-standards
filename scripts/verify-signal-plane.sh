@@ -32,7 +32,7 @@ if [ "$have_bus" = no ] && [ "$have_py" = no ]; then
 fi
 
 WORK="$(mktemp -d /tmp/signal-plane-verify.XXXXXX)"
-trap 'kill "${BUS_PID:-0}" 2>/dev/null || true; rm -rf "$WORK"' EXIT
+trap '[ -n "${BUS_PID:-}" ] && kill "$BUS_PID" 2>/dev/null; rm -rf "$WORK"' EXIT
 PORT="${PORT:-19731}"
 TOKEN="verify-token-$$"
 BASE="http://127.0.0.1:$PORT"
@@ -45,7 +45,7 @@ else
 import hashlib, json, sys
 from pathlib import Path
 
-sys.path.insert(0, sys.argv[1] + "/src/estate_data")
+sys.path.insert(0, sys.argv[1] + "/src")
 import estate_data as ed
 
 work = Path(sys.argv[2])
@@ -59,8 +59,8 @@ man = ed.ManifestData(
     sha256=ed.sha256_file(spool), as_of="2026-12-31T00:00:00Z",
     producer="verify-signal-plane",
 )
-mpath = ed.write_manifest(spool, man)
-env = json.loads(mpath.read_text())
+mpath = ed.write_manifest(spool, man, kind="selftest.raw.manifest")
+env = json.loads(Path(mpath).read_text())
 assert env["fmt"] == "estate.data" and env["ver"] == 1, env
 assert env["kind"] == "selftest.raw.manifest", env
 assert env["data"]["records"] == 3, env
@@ -68,11 +68,11 @@ assert ed.verify_manifest(spool, mpath), "verify must pass on intact batch"
 
 # refusal path: flip a byte's worth of truth, verify must fail
 man2 = ed.ManifestData(**{**man.__dict__, "records": 4})
-m2 = ed.write_manifest(spool, man2)
+m2 = ed.write_manifest(spool, man2, kind="selftest.raw.manifest")
 assert not ed.verify_manifest(spool, m2), "verify must fail on wrong count"
 print("PASS: spool+manifest+verify (SIG-2, SIG-3)")
-(json.dumps({"kind": env["kind"], "sha256": env["data"]["sha256"]})
- .write_text(work / "envelope-for-bus.json"))
+# The bus payload IS the manifest envelope (SIG-4): write it verbatim.
+(work / "envelope-for-bus.json").write_text(json.dumps(env))
 PY
 fi
 
@@ -80,7 +80,7 @@ fi
 if [ "$have_bus" = no ]; then
   echo "SKIP: eventbusd absent; bus steps skipped"
 else
-  BIN="$EVENTBUSD/target/release/eventbusd"
+  BIN="${EVENTBUSD_BIN:-$EVENTBUSD/target/release/eventbusd}"
   if [ ! -x "$BIN" ]; then
     (cd "$EVENTBUSD" && cargo build --release -p eventbusd >/dev/null)
   fi
