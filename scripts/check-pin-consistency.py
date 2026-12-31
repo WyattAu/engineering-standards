@@ -14,6 +14,15 @@ back unnoticed.
 Deliberately excluded: actions pinned to a moving branch (`master`, `stable`,
 `release/v1` -- e.g. dtolnay/rust-toolchain for the MSRV gate), where two SHAs
 mean two branches, not two versions.
+
+Second invariant (DD2, 2026-12-30): every SHA-pinned dtolnay/rust-toolchain
+step must declare `toolchain:` explicitly. A SHA pin discards the action's
+ref-as-selector rule, so the step falls back to the `toolchain` input
+default -- whatever branch the pinned SHA came from (nightly branch HEAD
+means floating nightly). webauthn-kit lost its `@nightly-2026-12-15` this
+way: the `# nightly 2026-12-15` comment kept the intent, the step installed
+the latest nightly, and the locked asn1-rs stopped compiling (fixed in
+dc0a399). A comment is documentation, not semantics.
 """
 
 from __future__ import annotations
@@ -52,6 +61,41 @@ PINS = re.compile(
 )
 # Refs that track a branch by design; two SHAs there are two branches.
 MOVING_REFS = {"master", "stable", "main", "release/v1", "nightly"}
+
+# DD2 invariant: SHA-pinned dtolnay usage whose step declares no `toolchain:`
+# input. The selector must live in the input because the SHA erased the ref.
+DTOLNAY_SHA = re.compile(r"uses:\s*dtolnay/rust-toolchain@[0-9a-f]{40}")
+STEP_START = re.compile(r"^\s*-\s+")
+
+
+def missing_toolchain_lines(text: str) -> list[int]:
+    """1-based line numbers of SHA-pinned dtolnay steps with no `toolchain:` input."""
+    lines = text.splitlines()
+    missing: list[int] = []
+    i = 0
+    while i < len(lines):
+        if DTOLNAY_SHA.search(lines[i]):
+            step_indent = len(lines[i]) - len(lines[i].lstrip())
+            j = i + 1
+            has_toolchain = False
+            while j < len(lines):
+                line = lines[j]
+                # end of the step: a new list item at/below step indent, or any
+                # unindented (mapping-level) line
+                if line.strip() and (
+                    STEP_START.match(line) and len(line) - len(line.lstrip()) <= step_indent
+                    or not line[0].isspace()
+                ):
+                    break
+                if re.match(r"\s+toolchain:", line):
+                    has_toolchain = True
+                j += 1
+            if not has_toolchain:
+                missing.append(i + 1)
+            i = j
+        else:
+            i += 1
+    return missing
 
 
 def workflow_paths(paths: list[pathlib.Path]) -> list[pathlib.Path]:
@@ -155,6 +199,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     pins: dict[str, dict[str, list[str]]] = {}
+    floats: list[str] = []  # where strings: SHA-pinned dtolnay without toolchain input
     scanned = 0
     if args.estate:
         for owner, repo in repos_from_manifest(args.estate):
@@ -167,15 +212,37 @@ def main(argv: list[str] | None = None) -> int:
                     if comment and comment in MOVING_REFS:
                         continue
                     pins.setdefault(action, {}).setdefault(sha, []).append(f"{repo}/{name}")
+                floats.extend(
+                    f"{repo}/{name}:{line}"
+                    for line in missing_toolchain_lines(body)
+                )
     else:
         if not args.paths:
             parser.error("pass repo roots/files or --estate MANIFEST")
         files = workflow_paths(args.paths)
         scanned = len(files)
         pins = collect(files)
+        for wf in files:
+            floats.extend(
+                f"{wf.name}:{line}" for line in missing_toolchain_lines(wf.read_text(encoding="utf-8"))
+            )
 
     split = {a: v for a, v in pins.items() if len(v) > 1}
     distinct = sum(len(v) for v in pins.values())
+    if floats:
+        print("dtolnay toolchain selector FAILED (SHA pins drop ref-as-selector):",
+              file=sys.stderr)
+        for where in floats:
+            print(f"  {where}: SHA-pinned dtolnay step without explicit "
+                  "`toolchain:` input", file=sys.stderr)
+        print(
+            "\nThe action falls back to its `toolchain` input default, which is\n"
+            "whatever branch the pinned SHA came from (nightly branch HEAD ->\n"
+            "floating nightly). Pass the selector explicitly, e.g.\n"
+            "`with: {toolchain: nightly-2026-12-15}`. webauthn-kit dc0a399.",
+            file=sys.stderr,
+        )
+        return 1
     if split:
         print("pin consistency FAILED:", file=sys.stderr)
         for action, shas in sorted(split.items()):
