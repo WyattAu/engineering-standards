@@ -6,6 +6,21 @@ Material change means version bump + ADR + entry here
 (`STANDARDS-MODEL.md` SM-7, SPEC-CORE §5, AGENTS.md rule 6). A version bump
 lands in the header of every document that changed.
 
+## 0.10.3 - 2026-12-31
+
+- `.github/workflows/{rust-kit,release-kit,attest,deps-health}.yml`: every
+  SHA-pinned `dtolnay/rust-toolchain` step now declares `toolchain:` (
+  21 steps; `stable` where the comment says stable, existing `nightly`
+  legs already explicit). A SHA pin discards the action's ref-as-selector
+  rule, so the step silently used the `toolchain` input default of
+  whichever branch the pinned SHA came from - webauthn-kit's fuzz-smoke
+  lost its `@nightly-2026-12-15` this way and floated onto a nightly that
+  cannot compile locked asn1-rs 0.7.2 (E0308, fixed there in dc0a399).
+  `scripts/check-pin-consistency.py` now fails any SHA-pinned dtolnay
+  step without the explicit input, so the next sweep cannot regress.
+  `kit-v1` may move to this release per ADR-0031 (backwards compatible:
+  same effective selector); moving the tag is an operator step.
+
 ## 0.10.2 - 2026-12-19
 
 - `.github/workflows/rust-kit.yml`: targets and components now reach the
