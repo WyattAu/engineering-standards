@@ -15,6 +15,12 @@ Deliberately excluded: actions pinned to a moving branch (`master`, `stable`,
 `release/v1` -- e.g. dtolnay/rust-toolchain for the MSRV gate), where two SHAs
 mean two branches, not two versions.
 
+Third invariant (Loop 26 re-run): splits are counted per action *repo*
+(owner/repo), not per uses-path. `owner/repo/.github/workflows/kit.yml@sha`
+keys separately from a direct `owner/repo@sha`, so two subpaths of one
+action repo pinned to different commits pass the per-path check while the
+repo still ships two versions of itself.
+
 Second invariant (DD2, 2026-12-30): every SHA-pinned dtolnay/rust-toolchain
 step must declare `toolchain:` explicitly. A SHA pin discards the action's
 ref-as-selector rule, so the step falls back to the `toolchain` input
@@ -228,6 +234,15 @@ def main(argv: list[str] | None = None) -> int:
             )
 
     split = {a: v for a, v in pins.items() if len(v) > 1}
+    # ACTION-SHA SPLIT (repo-level): normalize every pin to owner/repo before
+    # splitting, so a split hidden behind different reusable-workflow subpaths
+    # of one repo (or direct-use vs reusable-use) still counts as a split.
+    repo_pins: dict[str, dict[str, list[str]]] = {}
+    for action, shas in pins.items():
+        repo = "/".join(action.split("/")[:2])
+        for sha, where in shas.items():
+            repo_pins.setdefault(repo, {}).setdefault(sha, []).extend(where)
+    repo_split = {a: v for a, v in repo_pins.items() if len(v) > 1}
     distinct = sum(len(v) for v in pins.values())
     if floats:
         print("dtolnay toolchain selector FAILED (SHA pins drop ref-as-selector):",
@@ -243,13 +258,27 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 1
-    if split:
+    if split or repo_split:
         print("pin consistency FAILED:", file=sys.stderr)
         for action, shas in sorted(split.items()):
             print(f"  {action}:", file=sys.stderr)
             for sha, where in shas.items():
                 print(f"    {sha[:12]}... in {len(where)} file(s): {', '.join(where[:3])}",
                       file=sys.stderr)
+        if repo_split:
+            per_path_repos = {"/".join(a.split("/")[:2]) for a in split}
+            hidden = {a: v for a, v in repo_split.items() if a not in per_path_repos}
+            print(
+                f"  ACTION-SHA SPLIT (repo-level): {len(repo_split)} action repo(s) "
+                f"reference >1 distinct SHA ({len(hidden)} invisible to the "
+                "per-path check above):",
+                file=sys.stderr,
+            )
+            for repo, shas in sorted(hidden.items()):
+                shas_s = ", ".join(
+                    f"{s[:12]}... x{len(w)}" for s, w in sorted(shas.items())
+                )
+                print(f"    {repo}: {shas_s}", file=sys.stderr)
         print(
             "\nConverge to one SHA per action (one version of the estate's own\n"
             "automation) before shipping. Loop 26 converged 79 such pins.",
