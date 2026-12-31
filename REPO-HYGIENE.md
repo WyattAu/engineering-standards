@@ -79,6 +79,20 @@ lockfile, but then the repo records the exception in the estate
 `ci-audit-exceptions.yml` (declared, dated, owned) and is excluded from
 estate advisory totals rather than silently averaged in.
 
+## RH-6. Advisory state recorded in the estate warehouse
+
+Machine check: the estate-metrics daily ingest records
+`security.vulns` + `security.warnings` per repo (the two-tier
+reachability doctrine: the audit count is the upper bound, the
+default-graph count is what default builds carry). The warehouse's
+freshness (the newest advisory row per repo within 7 days) is the
+gate; repos without a tracked Cargo.lock (RH-5) are excluded from the
+estate advisory totals rather than silently averaged in.
+
+Estate lesson (2026-12-27..30, the remediation campaign): the
+66-advisory fog was unmeasurable until the reachability triage; the
+66→14 burn-down was only visible through the daily warehouse pulse.
+
 ## Scope and limits
 
 `check-hygiene.py` validates presence and minimal shape in one target
