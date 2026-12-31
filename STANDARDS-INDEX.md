@@ -24,10 +24,10 @@ printed, never silently passed.
 
 | Metric | Value |
 |---|---|
-| Concerns listed | 86 |
-| With a standard | 81 |
-| With a machine check | 58 |
-| Gated | 33 |
+| Concerns listed | 88 |
+| With a standard | 83 |
+| With a machine check | 60 |
+| Gated | 35 |
 | Advisory | 20 |
 | Declared only | 29 |
 | No standard | 4 |
@@ -56,6 +56,8 @@ assertion this index exists to prevent.
 | Whether third-party code may enter the estate | ADOPTION.md | AD-1..AD-9 | scripts/check-adoption.py | advisory | 25 candidates, 1 adopted (2026-11-09) |
 | Artifact format and field representation | docs/FORMAT-STANDARD.md | FM-1..FM-12 | none | declared | 0 repos (2026-12-21) |
 | Repo constraints manifest | docs/CONSTRAINTS-STANDARD.md | CN-1..CN-12 | none | declared | 0 repos (2026-12-21) |
+| Durable state envelope | docs/data-envelope.md | 1..7 | tool:estate-data-kit conformance tests | gated | 8 repos with envelope impls (2026-12-31 measured) |
+| Scrape signal plane (spool, manifest, topics, retention, PII gate) | docs/SIGNAL-STANDARD.md | SIG-1..SIG-10 | scripts/verify-signal-plane.sh | gated | 3 producers (2026-12-31) |
 
 ## Supply chain and releases
 

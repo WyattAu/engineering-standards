@@ -1,5 +1,9 @@
 # The estate data envelope (estate.data v1)
 
+Status: adopted 2026-11-25 · index row: `STANDARDS-INDEX.md` · oracle:
+conformance tests beside the reference implementation
+(`clawdius-core::datafmt`).
+
 Every file a clawdius component writes as **durable runtime state**  - 
 configs, caches, indexes, session stores, anything saved and read back
 later  -  uses one self-describing JSON envelope. No bare payload blobs.

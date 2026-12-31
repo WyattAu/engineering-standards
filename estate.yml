@@ -4272,6 +4272,11 @@ repos:
     crates:
       - estate-data-kit
       - estate-data-derive
+  estate-data-py:
+    area: data
+    status: support
+    notes: "Canonical Python estate.data module: envelope save/load, scrape spool (JSONL), batch manifest + sha256 verify, best-effort eventbusd emit; stdlib-only single file that Python consumers vendor and pin by sha256. Extracted 2026-12-31 per EP-3 from trade-tester datafmt.py + reggap emit.py (5 hand-rolled envelope impls counted); SIGNAL-STANDARD SIG-1..SIG-5 producer reference; adopted by reggap (1227106) and trade-tester (d818964). Registered on sight 2026-12-31."
+    crates: []
   opphub:
     area: app
     status: personal
