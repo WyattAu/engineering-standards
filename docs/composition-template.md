@@ -13,15 +13,27 @@
 - **Relates to**: ADR-0040 (consumer gate), docs/layers.md,
   ADR-0059 (template pilot), the ingredient kits' ADRs
 
-## Composition
+## Context
+
+<The gap: what the ingredient kits each do, what nobody owns between
+them, and the estate-first search result. The contract sentence below
+is the gate - "it bundles X and Y" rejects; a composite exists to
+guarantee something no single ingredient does.>
+
+## Decision
 
 | Field | Value |
 |---|---|
 | Ingredient kits | <kit-a> <semver>, <kit-b> <semver> (crates.io, pinned) |
-| Resulting contract | One paragraph: what the composite guarantees that NO single ingredient does. If nothing, it is not a composite - it is a dependency, and it does not exist. |
+| Resulting contract | One paragraph: what the composite guarantees that NO single ingredient does. |
 | Declared layer | L<n>: ceiling rule `layer >= max(layer(deps))` verified; same-layer and downward edges only (docs/layers.md rule 1) |
 | Refusals | What the composite does NOT absorb (no second config path, no new transport, no indicator math that belongs to another kit). A composite that absorbs everything is a god-crate. |
 | Non-duplication | The estate kit / canon search already performed (estate-first); why existing composites do not cover this |
+
+### <Design note heading when a conversion/validation semantic needs recording>
+
+<Record hard-won semantics here - the analysis that took test
+iterations is cheaper to read than to repeat.>
 
 ## First consumer (ADR-0040 gate - mechanical)
 
@@ -31,7 +43,7 @@
 | The dependency edge | <crate path/manifest that gains the dep> |
 | Landing loop | <the loop in which the edge lands; publish and edge land in the SAME loop or the kit is a gate finding> |
 
-## Acceptance
+## Consequences
 
 - [ ] Ceiling rule verified: estate-tiers.json entry + estate-wide layer gate green (estate-registries check_tiers)
 - [ ] Consumer dependency edge landed (estate-audit sees the pin)
