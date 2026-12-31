@@ -1,12 +1,11 @@
 {
   "_comment": "WyattAu estate layer table: crate -> L0|L1|L2|L3. Authoritative source: docs/layers.md classification in this repo. Regenerate after any reclassification.",
-  "aperture-vault": "L3",
-  "cuesheet-core": "L0",
   "tiers": {
     "a11y-kit": "L1",
     "a2l-parse": "L1",
     "accessctl": "L3",
     "actor-kit": "L2",
+    "aperture-vault": "L3",
     "algo-accum": "L0",
     "algo-rng": "L0",
     "algo-search": "L0",
@@ -39,6 +38,7 @@
     "crawlkit-engine": "L3",
     "crawlkit-plugin-sdk": "L0",
     "crdts-kit": "L0",
+    "cuesheet-core": "L0",
     "cryptkit": "L0",
     "dbc-parse": "L0",
     "decimal-money": "L0",
