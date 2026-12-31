@@ -8403,6 +8403,12 @@ repos:
     notes: "Detect real-world needs, map them onto the estate, and propose responses (demand-signal pipeline)."
     _seen:
       last_push: "2026-12-23"
+  eventgap:
+    area: ops
+    status: draft
+    notes: "Event/OSINT-driven business opportunity pipeline: ingest (gdelt/rss/CH/tenders/complaints) -> cluster -> LLM hypotheses (provider-relay) -> 2-evidence gate -> explainable rank -> telegram digest -> outcome eval loop; dogfooded estate-data-kit/fetch-kit/alertkit/civil-date/typedids."
+    _seen:
+      last_push: "2026-12-31"
   tool-call-discipline:
     area: dx
     status: support
