@@ -1,8 +1,8 @@
 # 0031: kit release cadence: frozen major, rolling within it
 
-- **Status**: Proposed
+- **Status**: Accepted (2026-12-31): ratified by operator instruction in the centralization implementation session
 - **Date**: 2026-12-13
-- **Deciders**: Wyatt Au (pending)
+- **Deciders**: Wyatt Au (operator instruction, 2026-12-31 session)
 - **Relates to**: CI-CORE.md C2, ADR-0030, `check-pin-consistency.py`
 
 ## Context

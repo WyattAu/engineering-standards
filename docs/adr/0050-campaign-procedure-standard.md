@@ -1,5 +1,7 @@
 # ADR-0050: adopt the campaign development procedure as an estate standard
 
+- **Date**: 2026-12-25
+
 ## Status
 
 PROPOSED (2026-12-25)

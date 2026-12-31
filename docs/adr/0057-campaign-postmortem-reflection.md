@@ -1,4 +1,6 @@
-# ADR-0051: reflect the campaign post-mortem into the development procedure and the pitfalls
+# ADR-0057: reflect the campaign post-mortem into the development procedure and the pitfalls
+
+- **Date**: 2026-12-26
 
 ## Status
 
