@@ -1787,16 +1787,25 @@ jobs:
     # tag-baseline `semver` job above is untouched). Only fires on
     # pull_request events whose diff touches any Cargo.toml; the hashFiles
     # guard skips non-Rust callers.
-    if: ${{ inputs.semver-pr && github.event_name == 'pull_request' && hashFiles('Cargo.toml') != '' }}
+    if: ${{ inputs.semver-pr && github.event_name == 'pull_request' }}
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
+      - name: guard — skip when the caller has no Cargo.toml (hashFiles is
+          invalid in a caller-job if; issue #23)
+        id: rust_guard
+        shell: bash
+        run: |
+          if [ ! -f Cargo.toml ]; then
+            echo "::notice::no Cargo.toml in caller repo — job skipped"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
-        if: ${{ inputs.harden-runner }}
+        if: ${{ inputs.harden-runner && steps.rust_guard.outputs.skip != 'true' }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
-        if: ${{ inputs.estate-siblings != '' }}
+        if: ${{ inputs.estate-siblings != '' && steps.rust_guard.outputs.skip != 'true' }}
         env:
           ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
@@ -1812,15 +1821,16 @@ jobs:
             git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        if: ${{ steps.rust_guard.outputs.skip != 'true' }}
         with:
           persist-credentials: false
           fetch-depth: 0
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
-        if: ${{ inputs.install-toolchain }}
+        if: ${{ inputs.install-toolchain && steps.rust_guard.outputs.skip != 'true' }}
         with:
           toolchain: stable
       - name: provision Linux build headers (ALSA, fontconfig)
-        if: runner.os == 'Linux'
+        if: ${{ runner.os == 'Linux' && steps.rust_guard.outputs.skip != 'true' }}
         shell: bash
         run: |
           need=0
@@ -1835,12 +1845,14 @@ jobs:
             $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev protobuf-compiler $EXTRA_APT
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
-        if: ${{ inputs.use-cache-action }}
+        if: ${{ inputs.use-cache-action && steps.rust_guard.outputs.skip != 'true' }}
       - name: install cargo-semver-checks
+        if: ${{ steps.rust_guard.outputs.skip != 'true' }}
         uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
         with:
           tool: cargo-semver-checks
       - name: semver-checks (baseline origin/<base>, Cargo.toml-touching PRs only)
+        if: ${{ steps.rust_guard.outputs.skip != 'true' }}
         # BASE_REF arrives as an env, never interpolated into run: text
         # (zizmor template-injection rule, same as the coverage job).
         env:
@@ -1866,26 +1878,38 @@ jobs:
     # graduation idiom above). Tolerates a missing deny.toml (skips with a
     # warning, like the `deny` job) and a missing Cargo.lock (cargo deny
     # cannot run without one).
-    if: ${{ inputs.deny-strict && hashFiles('Cargo.toml') != '' }}
+    if: ${{ inputs.deny-strict }}
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
+      - name: guard — skip when the caller has no Cargo.toml (hashFiles is
+          invalid in a caller-job if; issue #23)
+        id: rust_guard
+        shell: bash
+        run: |
+          if [ ! -f Cargo.toml ]; then
+            echo "::notice::no Cargo.toml in caller repo — job skipped"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
-        if: ${{ inputs.harden-runner }}
+        if: ${{ inputs.harden-runner && steps.rust_guard.outputs.skip != 'true' }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        if: ${{ steps.rust_guard.outputs.skip != 'true' }}
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
-        if: ${{ inputs.install-toolchain }}
+        if: ${{ inputs.install-toolchain && steps.rust_guard.outputs.skip != 'true' }}
         with:
           toolchain: stable
       - name: install cargo-deny
+        if: ${{ steps.rust_guard.outputs.skip != 'true' }}
         uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
         with:
           tool: cargo-deny
       - name: cargo-deny (advisories hard; licenses+sources warn)
+        if: ${{ steps.rust_guard.outputs.skip != 'true' }}
         run: |
           if [ ! -f deny.toml ]; then
             echo "::warning::no deny.toml — adopt templates/deny.toml; deny-strict skipped"
@@ -1907,16 +1931,25 @@ jobs:
     # cargo build --timings HTML artifact, MAIN pushes only (PRs would churn
     # the artifact store). hashFiles guard skips non-Rust callers; the report
     # lands in $CARGO_TARGET_DIR/cargo-timings/ (workflow-level env).
-    if: ${{ inputs.build-timings && github.event_name == 'push' && github.ref == 'refs/heads/main' && hashFiles('Cargo.toml') != '' }}
+    if: ${{ inputs.build-timings && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
+      - name: guard — skip when the caller has no Cargo.toml (hashFiles is
+          invalid in a caller-job if; issue #23)
+        id: rust_guard
+        shell: bash
+        run: |
+          if [ ! -f Cargo.toml ]; then
+            echo "::notice::no Cargo.toml in caller repo — job skipped"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
-        if: ${{ inputs.harden-runner }}
+        if: ${{ inputs.harden-runner && steps.rust_guard.outputs.skip != 'true' }}
         with:
           egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
       - name: check out estate siblings (when the caller names any)
-        if: ${{ inputs.estate-siblings != '' }}
+        if: ${{ inputs.estate-siblings != '' && steps.rust_guard.outputs.skip != 'true' }}
         env:
           ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
           ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
@@ -1932,14 +1965,15 @@ jobs:
             git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        if: ${{ steps.rust_guard.outputs.skip != 'true' }}
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
-        if: ${{ inputs.install-toolchain }}
+        if: ${{ inputs.install-toolchain && steps.rust_guard.outputs.skip != 'true' }}
         with:
           toolchain: stable
       - name: provision Linux build headers (ALSA, fontconfig)
-        if: runner.os == 'Linux'
+        if: ${{ runner.os == 'Linux' && steps.rust_guard.outputs.skip != 'true' }}
         shell: bash
         run: |
           need=0
@@ -1954,10 +1988,12 @@ jobs:
             $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev protobuf-compiler $EXTRA_APT
           fi
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
-        if: ${{ inputs.use-cache-action }}
+        if: ${{ inputs.use-cache-action && steps.rust_guard.outputs.skip != 'true' }}
       - name: build (timings)
+        if: ${{ steps.rust_guard.outputs.skip != 'true' }}
         run: cargo build --timings $PKG_FLAG
       - name: upload timings report
+        if: ${{ steps.rust_guard.outputs.skip != 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: cargo-timings
