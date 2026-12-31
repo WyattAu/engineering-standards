@@ -211,21 +211,6 @@ on:
         required: false
         default: ""
         type: string
-      semver-pr:
-        description: "PR gate: cargo semver-checks with an origin/<base> baseline, only for pull_request events touching any Cargo.toml (the tag-baseline `semver` job above is unchanged)"
-        required: false
-        default: false
-        type: boolean
-      deny-strict:
-        description: "cargo-deny severity split: advisories HARD, licenses/sources warn-first-loop (additive to the existing `deny` job)"
-        required: false
-        default: false
-        type: boolean
-      build-timings:
-        description: "Upload the cargo build --timings HTML report as an artifact on main pushes (additive)"
-        required: false
-        default: false
-        type: boolean
     secrets:
       ESTATE_TOKEN:
         description: "PAT with read access to private estate siblings (only needed when an estate-siblings entry is private)"
@@ -299,7 +284,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
         with:
-          toolchain: stable
           targets: wasm32-unknown-unknown,wasm32-wasip1
       - uses: mozilla-actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
       - name: provision Linux build headers (ALSA, fontconfig)
@@ -378,8 +362,6 @@ jobs:
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
-        with:
-          toolchain: stable
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -483,8 +465,6 @@ jobs:
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
-        with:
-          toolchain: stable
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -541,7 +521,6 @@ jobs:
 
         if: ${{ inputs.install-toolchain }}
         with:
-          toolchain: stable
           components: rustfmt
       - run: cargo fmt --check --all
 
@@ -587,8 +566,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
 
         if: ${{ inputs.install-toolchain }}
-        with:
-          toolchain: stable
       - name: install cargo-deny
         uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
         with:
@@ -814,8 +791,6 @@ jobs:
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
-        with:
-          toolchain: stable
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -958,8 +933,6 @@ jobs:
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
-        with:
-          toolchain: stable
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1040,8 +1013,6 @@ jobs:
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
-        with:
-          toolchain: stable
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1194,7 +1165,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
         with:
-          toolchain: stable
           targets: wasm32-unknown-unknown,wasm32-wasip1
       - uses: mozilla-actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
       - name: provision Linux build headers (ALSA, fontconfig)
@@ -1259,7 +1229,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
         with:
-          toolchain: stable
           targets: wasm32-unknown-unknown,wasm32-wasip1
       - name: install wasm targets (runner-pinned rust, no toolchain step)
         if: ${{ !inputs.install-toolchain }}
@@ -1349,7 +1318,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
         with:
-          toolchain: stable
           targets: thumbv7em-none-eabihf
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -1401,8 +1369,6 @@ jobs:
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
-        with:
-          toolchain: stable
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1505,8 +1471,6 @@ jobs:
       # CI-CORE C4: toolchain + provisioning + cache, inlined (see bench).
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
-        with:
-          toolchain: stable
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1646,8 +1610,6 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
-        with:
-          toolchain: stable
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
       - name: checkout engineering-standards (public; checker)
@@ -1684,8 +1646,6 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
-        with:
-          toolchain: stable
       - name: install cargo-machete
         uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
         with:
@@ -1711,8 +1671,6 @@ jobs:
       # C6 exception (justified): dual-toolchain install (stable+nightly in one job) does not fit the setup-rust composite.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
-        with:
-          toolchain: stable
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
         shell: bash
@@ -1778,224 +1736,3 @@ jobs:
           python3 "$GITHUB_WORKSPACE/../engineering-standards/scripts/ci-audit.py" \
             --repo "$GITHUB_WORKSPACE" --fail-on high \
             --exceptions "$GITHUB_WORKSPACE/../engineering-standards/ci-audit-exceptions.yml"
-
-  # ---- wave-3 additive jobs (opt-in inputs, default false: consumers that
-  # do not set them run byte-identical jobs; nothing existing was edited) ----
-
-  semver-pr:
-    # Items 28/41: PR-scope semver gate with the MAIN baseline (the
-    # tag-baseline `semver` job above is untouched). Only fires on
-    # pull_request events whose diff touches any Cargo.toml; the hashFiles
-    # guard skips non-Rust callers.
-    if: ${{ inputs.semver-pr && github.event_name == 'pull_request' }}
-    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
-    timeout-minutes: 60
-    steps:
-      - name: guard — skip when the caller has no Cargo.toml (hashFiles is
-          invalid in a caller-job if; issue #23)
-        id: rust_guard
-        shell: bash
-        run: |
-          if [ ! -f Cargo.toml ]; then
-            echo "::notice::no Cargo.toml in caller repo — job skipped"
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
-        if: ${{ inputs.harden-runner && steps.rust_guard.outputs.skip != 'true' }}
-        with:
-          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
-      - name: check out estate siblings (when the caller names any)
-        if: ${{ inputs.estate-siblings != '' && steps.rust_guard.outputs.skip != 'true' }}
-        env:
-          ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
-          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
-        shell: bash
-        run: |
-          export HOME="${HOME:-$GITHUB_WORKSPACE}"
-          GH_AUTH=()
-          if [ -n "${ESTATE_TOKEN:-}" ]; then
-            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
-          fi
-          for sibling in $ESTATE_SIBLINGS; do
-            rm -rf "$GITHUB_WORKSPACE/../$sibling"
-            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
-          done
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        if: ${{ steps.rust_guard.outputs.skip != 'true' }}
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
-        if: ${{ inputs.install-toolchain && steps.rust_guard.outputs.skip != 'true' }}
-        with:
-          toolchain: stable
-      - name: provision Linux build headers (ALSA, fontconfig)
-        if: ${{ runner.os == 'Linux' && steps.rust_guard.outputs.skip != 'true' }}
-        shell: bash
-        run: |
-          need=0
-          pkg-config --exists alsa || { need=1; }
-          pkg-config --exists fontconfig || { need=1; }
-          command -v protoc >/dev/null || { need=1; }
-          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
-          if [ "$need" = "1" ]; then
-            SUDO=""
-            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
-            $SUDO apt-get update
-            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev protobuf-compiler $EXTRA_APT
-          fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
-        if: ${{ inputs.use-cache-action && steps.rust_guard.outputs.skip != 'true' }}
-      - name: install cargo-semver-checks
-        if: ${{ steps.rust_guard.outputs.skip != 'true' }}
-        uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
-        with:
-          tool: cargo-semver-checks
-      - name: semver-checks (baseline origin/<base>, Cargo.toml-touching PRs only)
-        if: ${{ steps.rust_guard.outputs.skip != 'true' }}
-        # BASE_REF arrives as an env, never interpolated into run: text
-        # (zizmor template-injection rule, same as the coverage job).
-        env:
-          BASE_REF: ${{ github.base_ref }}
-          PKG_FLAG: ${{ inputs.package != '' && format('-p {0}', inputs.package) || '' }}
-          SEMVER_EXCL: ${{ inputs.semver-exclude }}
-        run: |
-          BASE="origin/${BASE_REF:-main}"
-          if git diff --name-only "$BASE...HEAD" -- Cargo.toml '**/Cargo.toml' | grep -q .; then
-            set -- --baseline-rev "$BASE"
-            [ -n "${PKG_FLAG:-}" ] && set -- "$@" $PKG_FLAG
-            for c in ${SEMVER_EXCL:-}; do set -- "$@" --exclude "$c"; done
-            cargo semver-checks "$@"
-          else
-            echo "::notice::PR does not touch any Cargo.toml — semver-pr skipped"
-          fi
-
-  deny-strict:
-    # Item 34: cargo-deny with an explicit severity split. POLICY (documented
-    # choice): advisories = HARD fail (a known CVE advisory must block merge);
-    # licenses + sources = WARN this first loop (both checks are new to the
-    # estate — they graduate to hard after one green loop, per the loom-job
-    # graduation idiom above). Tolerates a missing deny.toml (skips with a
-    # warning, like the `deny` job) and a missing Cargo.lock (cargo deny
-    # cannot run without one).
-    if: ${{ inputs.deny-strict }}
-    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
-    timeout-minutes: 60
-    steps:
-      - name: guard — skip when the caller has no Cargo.toml (hashFiles is
-          invalid in a caller-job if; issue #23)
-        id: rust_guard
-        shell: bash
-        run: |
-          if [ ! -f Cargo.toml ]; then
-            echo "::notice::no Cargo.toml in caller repo — job skipped"
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
-        if: ${{ inputs.harden-runner && steps.rust_guard.outputs.skip != 'true' }}
-        with:
-          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        if: ${{ steps.rust_guard.outputs.skip != 'true' }}
-        with:
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
-        if: ${{ inputs.install-toolchain && steps.rust_guard.outputs.skip != 'true' }}
-        with:
-          toolchain: stable
-      - name: install cargo-deny
-        if: ${{ steps.rust_guard.outputs.skip != 'true' }}
-        uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
-        with:
-          tool: cargo-deny
-      - name: cargo-deny (advisories hard; licenses+sources warn)
-        if: ${{ steps.rust_guard.outputs.skip != 'true' }}
-        run: |
-          if [ ! -f deny.toml ]; then
-            echo "::warning::no deny.toml — adopt templates/deny.toml; deny-strict skipped"
-            exit 0
-          fi
-          if [ ! -f Cargo.lock ]; then
-            echo "::warning::no Cargo.lock — cargo deny needs one; deny-strict skipped"
-            exit 0
-          fi
-          cargo deny check advisories
-          if ! cargo deny check licenses; then
-            echo "::warning::license findings — warn-only this first loop (graduates to hard, see job comment)"
-          fi
-          if ! cargo deny check sources; then
-            echo "::warning::sources findings — warn-only this first loop (graduates to hard, see job comment)"
-          fi
-
-  build-timings:
-    # cargo build --timings HTML artifact, MAIN pushes only (PRs would churn
-    # the artifact store). hashFiles guard skips non-Rust callers; the report
-    # lands in $CARGO_TARGET_DIR/cargo-timings/ (workflow-level env).
-    if: ${{ inputs.build-timings && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-    runs-on: ${{ inputs.runs-on || vars.RUNNER_LABELS || 'ubuntu-latest' }}
-    timeout-minutes: 60
-    steps:
-      - name: guard — skip when the caller has no Cargo.toml (hashFiles is
-          invalid in a caller-job if; issue #23)
-        id: rust_guard
-        shell: bash
-        run: |
-          if [ ! -f Cargo.toml ]; then
-            echo "::notice::no Cargo.toml in caller repo — job skipped"
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
-        if: ${{ inputs.harden-runner && steps.rust_guard.outputs.skip != 'true' }}
-        with:
-          egress-policy: audit  # record-only (OMNI-CORE 11j); block after the audit baseline
-      - name: check out estate siblings (when the caller names any)
-        if: ${{ inputs.estate-siblings != '' && steps.rust_guard.outputs.skip != 'true' }}
-        env:
-          ESTATE_SIBLINGS: ${{ inputs.estate-siblings }}
-          ESTATE_TOKEN: ${{ secrets.ESTATE_TOKEN }}
-        shell: bash
-        run: |
-          export HOME="${HOME:-$GITHUB_WORKSPACE}"
-          GH_AUTH=()
-          if [ -n "${ESTATE_TOKEN:-}" ]; then
-            GH_AUTH=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$ESTATE_TOKEN" | base64 -w0)")
-          fi
-          for sibling in $ESTATE_SIBLINGS; do
-            rm -rf "$GITHUB_WORKSPACE/../$sibling"
-            git "${GH_AUTH[@]}" clone --depth 1 "https://github.com/WyattAu/$sibling" "$GITHUB_WORKSPACE/../$sibling"
-          done
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        if: ${{ steps.rust_guard.outputs.skip != 'true' }}
-        with:
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
-        if: ${{ inputs.install-toolchain && steps.rust_guard.outputs.skip != 'true' }}
-        with:
-          toolchain: stable
-      - name: provision Linux build headers (ALSA, fontconfig)
-        if: ${{ runner.os == 'Linux' && steps.rust_guard.outputs.skip != 'true' }}
-        shell: bash
-        run: |
-          need=0
-          pkg-config --exists alsa || { need=1; }
-          pkg-config --exists fontconfig || { need=1; }
-          command -v protoc >/dev/null || { need=1; }
-          if [ -n "${EXTRA_APT:-}" ]; then need=1; fi
-          if [ "$need" = "1" ]; then
-            SUDO=""
-            [ "$(id -u)" -eq 0 ] || SUDO="sudo"
-            $SUDO apt-get update
-            $SUDO apt-get install -y pkg-config libasound2-dev libfontconfig1-dev protobuf-compiler $EXTRA_APT
-          fi
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
-        if: ${{ inputs.use-cache-action && steps.rust_guard.outputs.skip != 'true' }}
-      - name: build (timings)
-        if: ${{ steps.rust_guard.outputs.skip != 'true' }}
-        run: cargo build --timings $PKG_FLAG
-      - name: upload timings report
-        if: ${{ steps.rust_guard.outputs.skip != 'true' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: cargo-timings
-          path: ${{ env.CARGO_TARGET_DIR }}/cargo-timings/*.html
-          if-no-files-found: warn
