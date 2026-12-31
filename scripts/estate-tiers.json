@@ -102,6 +102,7 @@
     "otel-stack": "L2",
     "otelkit": "L2",
     "outbox-kit": "L2",
+    "ohlcv-kit": "L2",
     "percentile-kit": "L2",
     "pid-manager": "L2",
     "pipe-async": "L1",
