@@ -284,6 +284,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
         with:
+          toolchain: stable
           targets: wasm32-unknown-unknown,wasm32-wasip1
       - uses: mozilla-actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
       - name: provision Linux build headers (ALSA, fontconfig)
@@ -361,6 +362,8 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        with:
+          toolchain: stable
         if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -464,6 +467,8 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        with:
+          toolchain: stable
         if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -521,6 +526,7 @@ jobs:
 
         if: ${{ inputs.install-toolchain }}
         with:
+          toolchain: stable
           components: rustfmt
       - run: cargo fmt --check --all
 
@@ -564,6 +570,8 @@ jobs:
           persist-credentials: false
 
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        with:
+          toolchain: stable
 
         if: ${{ inputs.install-toolchain }}
       - name: install cargo-deny
@@ -790,6 +798,8 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        with:
+          toolchain: stable
         if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -932,6 +942,8 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        with:
+          toolchain: stable
         if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -1012,6 +1024,8 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        with:
+          toolchain: stable
         if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -1165,6 +1179,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
         with:
+          toolchain: stable
           targets: wasm32-unknown-unknown,wasm32-wasip1
       - uses: mozilla-actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
       - name: provision Linux build headers (ALSA, fontconfig)
@@ -1229,6 +1244,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
         with:
+          toolchain: stable
           targets: wasm32-unknown-unknown,wasm32-wasip1
       - name: install wasm targets (runner-pinned rust, no toolchain step)
         if: ${{ !inputs.install-toolchain }}
@@ -1318,6 +1334,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
         if: ${{ inputs.install-toolchain }}
         with:
+          toolchain: stable
           targets: thumbv7em-none-eabihf
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -1368,6 +1385,8 @@ jobs:
       # the CALLER repo (empirical, three repos, 2026-12-13), so the
       # kit cannot reference its own .github/actions from here.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        with:
+          toolchain: stable
         if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -1470,6 +1489,8 @@ jobs:
 
       # CI-CORE C4: toolchain + provisioning + cache, inlined (see bench).
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        with:
+          toolchain: stable
         if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
@@ -1609,6 +1630,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        with:
+          toolchain: stable
         if: ${{ inputs.install-toolchain }}
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         if: ${{ inputs.use-cache-action }}
@@ -1645,6 +1668,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        with:
+          toolchain: stable
         if: ${{ inputs.install-toolchain }}
       - name: install cargo-machete
         uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad  # v2
@@ -1670,6 +1695,8 @@ jobs:
           persist-credentials: false
       # C6 exception (justified): dual-toolchain install (stable+nightly in one job) does not fit the setup-rust composite.
       - uses: dtolnay/rust-toolchain@89b12181fb390509a0842a86cc55eeb8eb928c1d # stable
+        with:
+          toolchain: stable
         if: ${{ inputs.install-toolchain }}
       - name: provision Linux build headers (ALSA, fontconfig)
         if: runner.os == 'Linux'
